@@ -196,6 +196,7 @@ node canvas/desktop/gemini-driver.js --fetch https://gemini.google.com/app/<id> 
 - **Chỉ tạo sau khi người dùng duyệt kịch bản**: mỗi lần gửi tốn một lượt. Chỉ chọn được 16:9 hoặc 9:16, không chọn được số giây và độ phân giải. Video thử ra 720×1280, 10 giây, có tiếng, có dấu ngôi sao ở góc dưới phải.
 - Lỗi thì **không tự tạo lại**. Hết giờ chờ hoặc lỗi tải: dùng `--fetch` với địa chỉ cuộc trò chuyện đã in ra. Gemini báo hết hạn mức thì đổi tài khoản khác.
 - Gặp captcha, xác minh, điều khoản mới: dừng, để người dùng xử lý. Tự động hoá trang web có rủi ro điều khoản.
+- Sắp hết hạn mức, Gemini **làm mờ mục "Tạo video"** (thấy 2026-11-28 khi khung hiện tại đã dùng 78%): driver coi là tạm hết lượt, chưa gửi gì, chuyển tài khoản khác; lần sau vẫn thử lại tài khoản đó.
 - **AI agent không tạo Gemini qua canvas** (như Flow, người dùng chốt 2026-11-27). Model dưới đây chỉ để người dùng tự bấm tay.
 - Canvas: model **Gemini web (tự động)** → `gemini-web-video` (script `canvas/flow-canvas/gemini-video-script.js`).
 - **Đã chạy thật:** `--make-video` trọn một lệnh (prompt không ảnh, 9:16), tải video bằng `--fetch`. **Chưa thử:** ảnh tham chiếu, 16:9, nhận báo hết hạn mức, đổi tài khoản, tạo từ canvas. Tài khoản thử là gói Pro; hạn mức tài khoản miễn phí (người dùng cho biết 3–4/ngày) chưa kiểm chứng.

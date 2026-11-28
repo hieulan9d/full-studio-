@@ -138,6 +138,15 @@ async function submit(job, id) {
     for (let i = 0; i < 40 && !(await page.$(TOOLS)); i++) await sleep(500);
     if (/accounts\.google\.com/.test(page.url()) || (await visibleClickable(page, "Đăng nhập"))) throw new Error("Cần đăng nhập Google trong cửa sổ Gemini.");
     await waitClick(page, TOOLS, "", "nút công cụ");
+    // sắp hết hạn mức: Gemini làm mờ mục "Tạo video", bấm vào không có gì xảy ra
+    const locked = () => page.evaluate(() => [...document.querySelectorAll(".cdk-overlay-container [role^=menuitem]")].some((e) => e.innerText.trim() === "Tạo video" && e.getAttribute("aria-disabled") === "true"));
+    for (let i = 0; i < 10 && (await locked()); i++) await sleep(500);
+    if (await locked()) {
+      await page.close().catch(() => {});
+      const e = new Error('Gemini đang khoá mục "Tạo video" trên tài khoản này, coi như tạm hết lượt (chưa gửi). Xem gemini.google.com/usage.');
+      e.limit = e.temporary = true;
+      throw e;
+    }
     await waitClick(page, MENU, "Tạo video", 'mục "Tạo video"');
     await sleep(2000);
     await visibleClick(page, "button", "Dùng thử"); // hộp giới thiệu tính năng, chỉ hiện lần đầu
@@ -250,7 +259,7 @@ async function generate(job) {
     } catch (e) {
       if (!e.limit) throw e;
       last = e.message;
-      patch(a.id, { limitedDay: today });
+      if (!e.temporary) patch(a.id, { limitedDay: today }); // khoá tạm thì lần sau vẫn thử lại tài khoản này
     } finally {
       release();
     }
