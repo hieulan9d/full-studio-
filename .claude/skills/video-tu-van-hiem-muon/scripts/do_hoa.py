@@ -14,7 +14,7 @@ DO_HOA = {"08": {
     (5, "Hãy để lại", {"kieu": "moi", "dong": ["BẠN CHƯA BIẾT TÍNH?", "Để lại ...", "..."]}),
   ]}}
 "anh" cung co the la duong dan tep anh."""
-import math, re, subprocess
+import math, os, re, subprocess
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -34,10 +34,12 @@ def canvas(w=W, h=H):
 
 
 def text(d, xy, s, size, fill, width=None, bold=False, anchor="mm", **kw):
-    f = font(size, bold)
+    # Segoe UI khong co dau tich: ve bang Segoe UI Symbol, neu khong se ra o vuong
+    make = (lambda z: ImageFont.truetype("C:/Windows/Fonts/seguisym.ttf", z)) if "✓" in s or "✕" in s else (lambda z: font(z, bold))
+    f = make(size)
     while width and d.textlength(s, font=f) > width and size > 20:
         size -= 2
-        f = font(size, bold)
+        f = make(size)
     d.text(xy, s, font=f, fill=fill, anchor=anchor, **kw)
 
 
@@ -158,6 +160,19 @@ def punch(lines):
     return np.array(im)
 
 
+ICON_DIR = os.path.abspath(os.path.dirname(__file__) + "/../../../../phong-cach/tu-van-hiem-muon/assets/icon")
+ICON_SIZE, ICON_Y = 220, 660
+
+
+def side_icon(name, right):
+    """Icon 3D hai ben nguoi dan (ngang mat den vai), lop toan khung."""
+    im = Image.open(f"{ICON_DIR}/{name}.png").convert("RGBA").resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
+    lay, _ = canvas(ICON_SIZE + 16, ICON_SIZE + 20)
+    ImageDraw.Draw(lay).ellipse([8, 16, ICON_SIZE + 8, ICON_SIZE + 16], fill=(0, 0, 0, 60))
+    lay.alpha_composite(im, (4, 4))
+    return place([(lay, W - 36 - lay.width if right else 36, ICON_Y - ICON_SIZE // 2)])
+
+
 def render(s, folder):
     if s["kieu"] == "the":
         return place([(card(s, folder), 40 if s["ben"] == "trai" else W - 40 - CW - 24, TOP)])
@@ -212,6 +227,11 @@ def problems(video, spec):
         if any(c == clip and (p == place_ or "ca hai" in (p, place_)) for c, p in used):
             out.append(tag + ": de len the khac trong cung clip")
         used.append((clip, place_))
+    for clip, phrase, name in spec.get("icon", []):
+        if not 1 <= clip <= len(clips) or find(clips[clip - 1][0].split(), phrase) is None:
+            out.append(f"icon clip{clip} '{phrase}': khong thay cum tu trong cau thoai")
+        elif not os.path.exists(f"{ICON_DIR}/{name}.png"):
+            out.append(f"icon '{name}': khong co tep trong {ICON_DIR}")
     return out
 
 

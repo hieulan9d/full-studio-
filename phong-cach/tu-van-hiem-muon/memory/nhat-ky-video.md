@@ -22,3 +22,18 @@
 - 2026-11-27: dựng xong video 18 (35,7 s, -14,5 LUFS; clip 1-2 Gemini, 3-5 người dùng bấm tạo Flow qua canvas), khớp lời 100%. Clip 2 (Gemini) có lịch kèm số và chữ tiếng Anh. Chờ người dùng xem.
 - 2026-11-27: dựng xong video 19 (34,7 s, -14,4 LUFS, khớp 100%; 5 clip người dùng bấm tạo). Clip 3: bàn trơn, không ghế, sổ, laptop; có lời Flow chế thêm ở đuôi (script chỉ giữ đoạn có lời kịch bản). Chờ người dùng xem.
 - 2026-11-27: dựng xong video 20 (37,0 s, -14,4 LUFS, khớp 99%, máy không nhận chữ 'xơ'; 5 clip người dùng bấm tạo). Clip 2, 3 không thấy ghế. Clip 2 Flow đọc lặp 'không', cần nghe lại. Chờ người dùng xem.
+- 2026-11-28: soạn kịch bản 18 video theo 18 mẫu mới (`output/phu-khoa-18/`, 94 clip), chờ người dùng duyệt. Lời mẫu: `output/ref-phu-khoa-2/`.
+- 2026-11-28: người dùng **duyệt** kịch bản loạt phụ khoa 18 video; đã xuất `output/phu-khoa-18/tao-tay/prompts.html` (94 prompt), chờ người dùng tạo video 01.
+- 2026-11-28: đưa 94 node video (chưa chạy) lên canvas "Canvas vô hạn 1" bằng `output/phu-khoa-18/len_canvas.py`; chờ người dùng bấm tạo video 01.
+- 2026-11-28: loạt phụ khoa: theo yêu cầu người dùng, AI bấm tạo từng node canvas (5 clip video 01, ~90 s/clip, không cảnh báo) và dựng xong video 01 (khớp lời 100%), chờ người dùng xem.
+- 2026-11-28: dựng xong phụ khoa video 02 (6 clip tạo qua node canvas, không cảnh báo, 43,9 s, -14,4 LUFS). Clip 3 máy không nghe chữ "là" (riêng clip), cả video khớp 100%. Chờ người dùng xem.
+- 2026-11-28: phụ khoa 03: clip1 xong; clip2 Flow báo "Không thành công… được hoàn tiền" (lỗi chung, không phải cảnh báo hoạt động bất thường), lệnh dừng, hỏi người dùng. Node canvas sau khi chạy mất `composerContent`: tạo lại phải gán lại prompt.
+- 2026-11-28: dựng xong phụ khoa video 03 (38,4 s, -14,4 LUFS, khớp 100%); clip2 tạo lại một lần thì được. Đã bấm tạo 22 lượt trong ngày, đề nghị nghỉ trước video 04.
+- 2026-11-28: loạt tự động (flow-cli, hieulan15d) tạo được 8 clip (04 đủ, 05 clip1-3) rồi Flow báo "hoạt động bất thường" ở 05/clip4. Dừng hẳn, không đổi tài khoản. Xong video 01-04; còn 70 clip. Giá đo: 30 điểm/clip Omni 10 s 720p.
+- 2026-11-28: dựng xong phụ khoa 05-08 từ clip người dùng tạo trên canvas (tệp nằm ở E:\XUAT-VIDEO\AI tên `*_video.mp4`, xếp theo lời bằng whisper). 05: 45,3 s, 07: 36,2 s, 08: 46,2 s, 06: 38,1 s; khớp 98-99%. Còn thiếu 30 clip của 09-18. Chờ người dùng xem.
+- 2026-11-29: dựng xong phụ khoa 09-18, đủ **18/18** ở `output/phu-khoa-18/xong/` (34-46 s, -14,4 đến -14,5 LUFS, khớp lời 96-100%). 12 clip cuối lấy từ `canvas/exports` (người dùng xuất canvas, tên `*_PKxx-cN*.mp4`). Sửa dấu ✕ thành ô vuông (video 16). 16/clip2 Flow vẽ **nang tóc** thay vì nang trứng, cần tạo lại. Chờ người dùng xem.
+- 2026-11-29: đã đổi prompt biến thể nang trong `kich_ban.py`; prompt tạo lại ở `output/phu-khoa-18/tao-tay/lam-lai.md` (12/clip4, 16/clip2), chưa tạo lại.
+- 2026-11-30: người dùng tạo lại 12/clip4 và 16/clip2 bằng prompt "ovary cut open ... small round fluid sacs, no hair, no skin" — Flow vẽ đúng buồng trứng. Đã dựng lại video 12 và 16; clip cũ giữ ở `<id>/clipN.nang-toc.cu.mp4`. Đủ 18/18, chờ người dùng xem.
+- 2026-11-30: người dùng đổi số thứ tự video xong của loạt phụ khoa thành **21-38** (= id 01-18 cộng 20), gồm cả ảnh bìa; id thư mục và `kich_ban.py` giữ nguyên. `done()` nhận tệp xong theo cả tên video.
+- 2026-11-30: dựng lại video 32 có 12 lượt icon theo lời (35,8 s). Chờ người dùng xem.
+- 2026-11-30: gắn icon 3D theo lời cho cả 18 video phụ khoa (21-38), 27 icon từ 3 ảnh lưới (gốc, A, D); lưới B, C chưa tạo (giấc ngủ, đau bụng, đồ ngọt, rau quả, vận động, hồ lô chưa có icon). Prompt và công cụ: `output/phu-khoa-18/tao-tay/{icon_luoi,icon_cat,dung_icon}.py`. Bản không icon: `ban-khong-icon/`. Chờ người dùng xem.

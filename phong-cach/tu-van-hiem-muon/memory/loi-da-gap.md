@@ -19,3 +19,12 @@
 - 2026-11-27: thay nền bằng RVM thì ghế màu kem còn dính mảng hai bên khuỷu tay: xoá điểm sáng ở hai rìa trước khi ghép (xem `dung_08.py`). Vẽ ImageDraw màu có alpha thấp lên ảnh RGBA sẽ đục lỗ thẻ: dùng màu đặc.
 - 2026-11-27: Gemini hết lượt video thì mục "Tạo video" bị mờ, `gemini-driver.js` báo nhầm "không thấy nút tỷ lệ khung hình". Chụp cửa sổ để kiểm; đổi tài khoản bằng biến `GEMINI_ACCOUNT`.
 - 2026-11-27: node cấu hình canvas có composerContent thì chỉ gửi ảnh được gọi bằng thẻ @[node:<id>] trong prompt; chỉ nối dây là mất ảnh tham chiếu (tốn 2 clip sai người). Đặt tên node ảnh ngắn, không ngoặc (vd nguoi-dan).
+- 2026-11-28: "blank calendar pages" vẫn có lúc ra lịch có số (phụ khoa 02 clip 1).
+- 2026-11-28: Flow cảnh báo "hoạt động bất thường" sau khoảng 31 lượt bấm tạo tự động trong buổi sáng (canvas + flow-cli, cùng tài khoản). Không chạy loạt dài.
+- 2026-11-28: thẻ ở clip 1 đè lên chữ chốt lớn (05, 07, 08) → chữ chốt hiện ít nhất 1 s sau thẻ hook rồi thẻ mới vào (đã sửa trong hiem_muon.py).
+- 2026-11-28: dấu ✓ trên thẻ ra ô vuông vì Segoe UI không có → do_hoa.py vẽ bằng Segoe UI Symbol. Ảnh xem nhanh 180 px không đủ để thấy lỗi chữ: phóng khung ở đoạn đầu video.
+- 2026-11-28: nghe whisper hàng chục tệp trong một tiến trình có thể chết vì hết bộ nhớ (mkl_malloc) ở tệp ~30; ghi kết quả từng tệp để chạy tiếp được.
+- 2026-11-29: prompt nền có chữ `follicle` đứng riêng ("a close up 3D follicle with a golden core") bị Flow vẽ **nang tóc**. Viết rõ `ovarian follicle inside an ovary, no hair, no skin` và xem nền từng clip trước khi giao.
+- 2026-11-29: Segoe UI không có ✓ ✕, thẻ hiện ô vuông; `do_hoa.py` dùng `seguisym.ttf` cho hai ký hiệu này. Ký hiệu mới thì kiểm bằng ảnh.
+- 2026-11-29: thiếu tệp clip trong `E:\XUAT-VIDEO\AI` không có nghĩa là chưa tạo: nhờ người dùng xuất canvas ra `canvas/exports` (tệp đặt tên theo node).
+- 2026-11-30: icon theo lời phải đúng nghĩa; từng gán nhiệt kế cho "mệt mỏi", bụng bầu cho "đầy bụng", lọ viên bổ cho "uống nước". Không có icon đúng thì bỏ trống, đừng lấy icon gần giống.

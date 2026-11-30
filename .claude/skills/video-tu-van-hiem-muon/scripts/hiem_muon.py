@@ -309,8 +309,21 @@ def build(vid, hook, recs, folder, out):
     items = [(dh.render(s, folder), at(c - 1, phrase), clip_end(c - 1)) for c, phrase, s in spec.get("the", [])]
     chot = None
     if "chot" in spec:
-        chot = (dh.punch(spec["chot"][1]), at(0, spec["chot"][0]), clip_end(0))
+        start, stop = at(0, spec["chot"][0]), clip_end(0)
+        first = [t for _, t, _ in items if t < clip_end(0)]
+        if first:                                # the o clip 1 de len chu chot: chu chot hien du 1 s (sau the hook) roi the moi vao
+            stop = min(stop, max(min(first), max(start, hook_end) + 1.0))
+            items = [(im, max(t, stop), end) if t < clip_end(0) else (im, t, end) for im, t, end in items]
+        chot = (dh.punch(spec["chot"][1]), start, stop)
+        print(f"  chu chot hien {max(start, hook_end):.1f}-{stop:.1f} s", flush=True)
     icons = dh.hook_icons(spec["o_hook"]) if spec.get("o_hook") else None
+
+    # icon theo loi: luan phien trai/phai, giu 1,8 s, khong qua het clip
+    marks = sorted((at(c - 1, phrase), clip_end(c - 1), name) for c, phrase, name in spec.get("icon", []))
+    side = []
+    for k, (a, stop, name) in enumerate(marks):
+        end = min(a + 1.8, stop, marks[k + 2][0] if k + 2 < len(marks) else total)
+        side.append((dh.side_icon(name, k % 2), a, end))
 
     # sfx
     events = [(0.05, "pop_b", -9, False), (hook_end, "pop_a", -10, False)]
@@ -320,6 +333,7 @@ def build(vid, hook, recs, folder, out):
     events += [(t, "whoosh_a", -17, True) for t in whooshes if min(abs(t - s) for s in starts) > 1.0]
     events.append((max(0.0, total - 1.1), "sparkle_a", -14, False))
     events += [(a, "pop_c", -13, False) for _, a, _ in items]
+    events += [(a, "pop_a", -18, False) for _, a, _ in side]
     if chot:
         events.append((chot[1], "whoosh_b", -14, False))
     mix = audio(tmp, SR, 2)
@@ -365,6 +379,9 @@ def build(vid, hook, recs, folder, out):
                         cache[key] = caption(words, on)
                     hu.caption_in(frame, cache[key], t - st[0], over)
                     break
+        for k, (im, a, b) in enumerate(side):
+            if a <= t < b:
+                hu.show(frame, im, t - a, left=b - t, glint=False, bob=8 if k % 2 else -8)
         for im, a, b in items:
             if a <= t < b:
                 hu.show(frame, im, t - a, enter="slide")
@@ -422,7 +439,9 @@ def load(project):
 
 
 def done(vid):
-    return any(glob.glob(f"{D}/{d}/{vid}.mp4") + glob.glob(f"{D}/{d}/{vid} - *.mp4") for d in ("xong", "hoan-thanh"))
+    ten = glob.escape(VIDEOS[vid]["ten"])        # tep xong co the da duoc doi so thu tu
+    return any(glob.glob(f"{D}/{d}/{vid}.mp4") + glob.glob(f"{D}/{d}/{vid} - *.mp4")
+               + glob.glob(f"{D}/{d}/* - {ten}.mp4") for d in ("xong", "hoan-thanh"))
 
 
 def seconds(line):
