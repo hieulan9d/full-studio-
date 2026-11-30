@@ -396,6 +396,11 @@ export default {
             geminiAccounts: "Tài khoản Gemini",
         },
         gemini: {
+            maxParallel: "Số tài khoản chạy cùng lúc",
+            maxParallelHint: "Mỗi tài khoản một cửa sổ Brave, mỗi cửa sổ một video. Bấm nhiều node thì app tự chia.",
+            busy: "Đang tạo",
+            limited: "Hết lượt hôm nay",
+            blocked: "Đã dừng",
             title: "Tài khoản Gemini",
             description: "Mỗi tài khoản có một profile trình duyệt riêng. Bấm Thêm tài khoản, tự đăng nhập Google trong cửa sổ vừa mở, rồi bấm Kiểm tra. Phiên đăng nhập được giữ lại. Chưa tạo được video từ đây.",
             add: "Thêm tài khoản",
@@ -424,6 +429,10 @@ export default {
             creditsUnknown: "Chưa đọc điểm",
             noProject: "Chưa chọn project: bấm Mở Flow, đăng nhập rồi mở hoặc tạo một project",
             confirmRemove: "Xóa tài khoản này khỏi danh sách? Dữ liệu đăng nhập trong thư mục profile không bị xóa.",
+            maxParallel: "Số tài khoản tạo cùng lúc",
+            maxParallelHint: "Mỗi tài khoản một cửa sổ Brave. Nhiều quá dễ bị Google đòi xác minh; nên bắt đầu với 2.",
+            busy: "Đang tạo",
+            blocked: "Tạm dừng: bấm Mở Flow để xử lý",
             desktopOnly: "Chỉ dùng được trong app desktop.",
         },
         proxy: {

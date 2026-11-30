@@ -384,6 +384,11 @@ export default {
             geminiAccounts: "Gemini accounts",
         },
         gemini: {
+            maxParallel: "Accounts running at once",
+            maxParallelHint: "One Brave window per account, one video per window. Run several nodes and the app splits them.",
+            busy: "Generating",
+            limited: "Out of quota today",
+            blocked: "Stopped",
             title: "Gemini accounts",
             description: "Each account has its own browser profile. Click Add account, sign in to Google yourself in the window that opens, then click Check. The session is kept. Video generation is not available here yet.",
             add: "Add account",
@@ -412,6 +417,10 @@ export default {
             creditsUnknown: "Credits not read yet",
             noProject: "No project yet: click Open Flow, sign in, then open or create a project",
             confirmRemove: "Remove this account from the list? Sign-in data in the profile folder is kept.",
+            maxParallel: "Accounts generating at once",
+            maxParallelHint: "One Brave window per account. Too many can trigger Google verification; start with 2.",
+            busy: "Generating",
+            blocked: "Paused: click Open Flow to fix",
             desktopOnly: "Available in the desktop app only.",
         },
         proxy: {

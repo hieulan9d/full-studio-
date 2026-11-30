@@ -10,6 +10,7 @@ const path = require("node:path");
 const { saveOutput, outputDir } = require("./output-dir");
 const { lockAccount } = require("./account-lock");
 const { cleanTabs } = require("./clean-tabs");
+const { createFlowPool } = require("./flow-pool");
 
 const BASE_PORT = 9400; // mỗi tài khoản một cổng riêng (khác dải của Flow)
 const HOME = "https://gemini.google.com/app?hl=vi";
@@ -26,10 +27,11 @@ const BROWSERS = [
 let dir = "";
 let store = { accounts: [], active: "" }; // accounts: [{ id, name, email, profile, loggedIn, checkedAt }]
 let queue = Promise.resolve();
+let pool = null; // chỉ app bật: mỗi tài khoản một cửa sổ, chạy song song
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const file = () => path.join(dir, "gemini-driver.json");
-const load = () => { try { const raw = JSON.parse(fs.readFileSync(file(), "utf8")); if (Array.isArray(raw.accounts)) store = raw; } catch {} };
+const load = () => { try { const raw = JSON.parse(fs.readFileSync(file(), "utf8")); if (Array.isArray(raw.accounts)) store = raw; } catch {} }; // đang bị ghi dở thì giữ bản trong bộ nhớ
 const save = () => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file(), JSON.stringify(store, null, 2)); };
 const find = (key) => store.accounts.find((a) => [a.id, a.name, a.email].includes(key));
 // nhiều tiến trình cùng ghi: đọc lại rồi chỉ sửa tài khoản của mình
@@ -136,6 +138,7 @@ async function submit(job, id) {
     await page.goto(HOME, { waitUntil: "domcontentloaded" });
     await page.bringToFront();
     for (let i = 0; i < 40 && !(await page.$(TOOLS)); i++) await sleep(500);
+    if (/google\.com\/sorry\//.test(page.url())) throw new Error("Google đòi xác minh (captcha) trong cửa sổ Gemini. Chưa gửi.");
     if (/accounts\.google\.com/.test(page.url()) || (await visibleClickable(page, "Đăng nhập"))) throw new Error("Cần đăng nhập Google trong cửa sổ Gemini.");
     await waitClick(page, TOOLS, "", "nút công cụ");
     // sắp hết hạn mức: Gemini làm mờ mục "Tạo video", bấm vào không có gì xảy ra
@@ -154,7 +157,11 @@ async function submit(job, id) {
 
     await waitClick(page, 'button[aria-label^="Tỷ lệ khung hình"]', "", "nút tỷ lệ khung hình");
     const ratio = job.aspect === "16:9" ? "16:9" : "9:16";
-    if (!(await page.evaluate((r) => { const el = [...document.querySelectorAll("[role=menuitemradio]")].find((e) => e.innerText.includes(r)); el?.click(); return !!el; }, ratio))) throw new Error("Gemini: không chọn được tỷ lệ " + ratio);
+    // menu tỷ lệ có lúc hiện chậm hơn nhịp chờ ở trên: đợi tới khi thấy mục rồi mới bấm
+    const pick = () => page.evaluate((r) => { const el = [...document.querySelectorAll("[role=menuitemradio]")].find((e) => e.innerText.includes(r)); el?.click(); return !!el; }, ratio);
+    let picked = await pick();
+    for (let i = 0; i < 20 && !picked; i++) { await sleep(500); picked = await pick(); }
+    if (!picked) throw new Error("Gemini: không chọn được tỷ lệ " + ratio + " (chưa gửi, không tốn lượt).");
     await sleep(800);
 
     if (job.images?.length) {
@@ -267,9 +274,34 @@ async function generate(job) {
   throw new Error("Không còn tài khoản Gemini nào dùng được hôm nay (hết hạn mức, đang bận hoặc chưa đăng nhập). " + last);
 }
 
+const maxParallel = () => store.maxParallel || 3;
+
 const status = () => ({
-  accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", loggedIn: a.loggedIn ?? null, active: a.id === store.active, limitedToday: a.limitedDay === new Date().toDateString() })),
+  maxParallel: maxParallel(),
+  accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", loggedIn: a.loggedIn ?? null, active: a.id === store.active, limitedToday: a.limitedDay === new Date().toDateString(), ...(pool ? pool.state(a.id) : {}) })),
 });
+
+// ───────── Song song (canvas) ─────────
+// tài khoản còn dùng được hôm nay, tài khoản đang chọn đứng đầu
+function readyAccounts() {
+  load();
+  const today = new Date().toDateString();
+  return store.accounts.filter((a) => a.limitedDay !== today && a.loggedIn !== false).sort((a, b) => (b.id === store.active) - (a.id === store.active)).map((a) => a.id);
+}
+
+async function runOnAccount(id, job) {
+  const release = lockAccount(dir, id); // cùng khoá với dòng lệnh
+  try {
+    const chat = await submit(job, id);
+    console.error("[gemini] đã gửi: " + chat);
+    return { ...(await download(chat, id, job.timeoutMin)), chat };
+  } catch (e) {
+    if (e.limit && !e.temporary) patch(id, { limitedDay: new Date().toDateString() });
+    throw e;
+  } finally {
+    release();
+  }
+}
 
 // Nút "Kiểm tra": cửa sổ đã đóng thì mở lại profile đang dùng, đợi trang tải xong rồi đọc.
 async function verify() {
@@ -295,7 +327,7 @@ async function generateFromCanvas(job) {
       fs.writeFileSync(target, Buffer.from(img.base64, "base64"));
       return target;
     });
-    const r = await generate({ ...job, images });
+    const r = await (pool ? pool.submit({ ...job, images }) : generate({ ...job, images }));
     return { ok: true, data: r.data, mime: r.mime };
   } catch (e) {
     return { ok: false, error: String(e.message || e) };
@@ -305,10 +337,17 @@ async function generateFromCanvas(job) {
 }
 
 const api = {
-  generateVideo: (job) => inQueue(() => generateFromCanvas(job)),
+  // có pool: không xếp hàng chung, pool tự chia mỗi tài khoản một việc
+  generateVideo: (job) => (pool ? generateFromCanvas(job) : inQueue(() => generateFromCanvas(job))),
   fetchVideo: (chatUrl) => inQueue(() => download(chatUrl, process.env.GEMINI_ACCOUNT ? find(process.env.GEMINI_ACCOUNT)?.id : store.active)),
   generate: (job) => inQueue(() => generate(job)),
-  setup(userData) { dir = userData; load(); },
+  setup(userData, { parallel = false } = {}) {
+    dir = userData;
+    load();
+    // hết lượt / đang bận: chuyển việc sang tài khoản khác. Captcha, đòi đăng nhập: pool dừng tài khoản đó, không gửi lại.
+    if (parallel && !process.env.GEMINI_ACCOUNT) pool = createFlowPool({ accounts: readyAccounts, limit: maxParallel, run: runOnAccount, name: "Gemini", moveOn: (e) => !!e.limit || /đang bận tạo/.test(String(e.message || e)) });
+  },
+  setMaxParallel: (n) => { load(); store.maxParallel = Math.min(10, Math.max(1, Math.floor(Number(n) || 1))); save(); pool?.kick(); return status(); },
   accounts: () => inQueue(async () => { for (const a of [...store.accounts]) await check(a.id).catch(() => {}); return status(); }),
   check: () => inQueue(async () => { await verify(); return status(); }),
   add: (name) => inQueue(async () => {
@@ -318,17 +357,21 @@ const api = {
     await openWindow(id);
     return status();
   }),
-  open: (id) => inQueue(async () => { await openWindow(id); return status(); }),
-  use: (id) => inQueue(() => { const a = find(id); if (a) { store.active = a.id; save(); } return status(); }),
+  open: (id) => inQueue(async () => { await openWindow(id); pool?.unblock(id); return status(); }),
+  use: (id) => inQueue(() => { const a = find(id); if (a) { store.active = a.id; save(); pool?.unblock(a.id); } return status(); }),
   rename: (id, name) => inQueue(() => { const a = find(id); if (a && String(name || "").trim()) { a.name = String(name).trim(); save(); } return status(); }),
   // chỉ bỏ khỏi danh sách, không xoá thư mục profile (còn phiên đăng nhập)
-  remove: (id) => inQueue(async () => {
-    if (find(id)) await closeBrowser(id);
-    load();
-    store.accounts = store.accounts.filter((a) => a.id !== id);
-    if (store.active === id) store.active = store.accounts[0]?.id || "";
-    save();
-    return status();
+  remove: (id) => inQueue(() => {
+    const drop = async () => {
+      load();
+      if (find(id)) await closeBrowser(id);
+      load();
+      store.accounts = store.accounts.filter((a) => a.id !== id);
+      if (store.active === id) store.active = store.accounts[0]?.id || "";
+      save();
+      return status();
+    };
+    return pool ? pool.exclusive(id, drop) : drop(); // đang tạo thì đợi xong mới đóng cửa sổ
   }),
 };
 module.exports = api;

@@ -7,9 +7,12 @@ const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const { cleanTabs } = require("./clean-tabs");
+const { createFlowPool } = require("./flow-pool");
+const { lockAccount } = require("./account-lock");
 
 const DEBUG_PORT = 9333; // tài khoản đầu; tài khoản thêm sau có cổng riêng (9340 trở đi) để mở nhiều cửa sổ cùng lúc
-const pinned = () => process.env.FLOW_ACCOUNT || ""; // chỉ dùng đúng một tài khoản (chạy song song)
+let pin = process.env.FLOW_ACCOUNT || ""; // chỉ dùng đúng một tài khoản (chạy song song)
+const pinned = () => pin;
 const debugPort = () => acct()?.port || DEBUG_PORT;
 const HOME = "https://flow.google.com/";
 const BROWSERS = [
@@ -40,12 +43,14 @@ let child = null;
 let browser = null; // puppeteer Browser
 let queue = Promise.resolve();
 let pageDriverSrc = "";
+let pool = null; // chỉ app bật: chia việc cho nhiều tài khoản chạy song song
+const workers = new Map(); // id tài khoản -> bản driver riêng (trình duyệt, trạng thái riêng)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const loadConfig = () => {
   let raw = {};
-  try { raw = JSON.parse(fs.readFileSync(configPath, "utf8")); } catch {}
-  if (Array.isArray(raw.accounts) && raw.accounts.length) store = { accounts: raw.accounts, active: raw.active, minCredits: raw.minCredits };
+  try { raw = JSON.parse(fs.readFileSync(configPath, "utf8")); } catch { if (store.accounts.length) return; } // đang bị ghi dở: giữ bản trong bộ nhớ
+  if (Array.isArray(raw.accounts) && raw.accounts.length) store = { accounts: raw.accounts, active: raw.active, minCredits: raw.minCredits, maxParallel: raw.maxParallel };
   else store = { accounts: [{ id: "a1", name: "Tài khoản 1", profile: "flow-browser-profile", projectId: raw.projectId || "" }], active: "a1", minCredits: raw.minCredits }; // bản cũ: một tài khoản
   if (!acct() || acct().id !== store.active) store.active = store.accounts[0].id;
   let next = Math.max(9339, ...store.accounts.map((a) => a.port || 0));
@@ -67,6 +72,9 @@ const saveConfig = () => {
     fs.writeFileSync(configPath, JSON.stringify(out, null, 2));
   } catch {}
 };
+
+// nhiều tài khoản chạy cùng lúc cùng ghi một tệp: luôn đọc lại, sửa, rồi ghi
+const mutate = (fn) => { loadConfig(); fn(); saveConfig(); };
 
 async function debugAlive() {
   try { const r = await fetch(`http://127.0.0.1:${debugPort()}/json/version`, { signal: AbortSignal.timeout(1500) }); return r.ok ? await r.json() : null; } catch { return null; }
@@ -141,7 +149,7 @@ async function ensureBrowser({ visible = true } = {}) {
   // nhớ project ngay khi bạn mở một project trong cửa sổ Flow (không cần đợi lần tạo tiếp theo)
   browser.on("targetchanged", (t) => {
     const id = projectOf(t.url());
-    if (id && id !== config.projectId) { config.projectId = id; saveConfig(); }
+    if (id && id !== config.projectId) mutate(() => { config.projectId = id; });
   });
   return browser;
 }
@@ -163,7 +171,7 @@ async function flowPage(create, opts) {
   if (!page && create) { page = await b.newPage(); await fixHeadlessUA(page); await page.goto(config.projectId ? `${HOME}project/${config.projectId}` : HOME).catch(() => {}); }
   if (page) await fixHeadlessUA(page);
   const id = page && projectOf(page.url());
-  if (id && id !== config.projectId) { config.projectId = id; saveConfig(); }
+  if (id && id !== config.projectId) mutate(() => { config.projectId = id; });
   return page || null;
 }
 
@@ -200,10 +208,15 @@ async function inject(page) {
 // link video là flow.google.com/asb/... cần cookie phiên; fetch trong trang bị chặn nên tải từ Node kèm cookie của trình duyệt
 async function downloadVideo(page, url) {
   const cookies = await page.cookies(url);
-  const res = await fetch(url, {
-    headers: { Cookie: cookies.map((c) => `${c.name}=${c.value}`).join("; "), Referer: HOME, "User-Agent": await page.browser().userAgent() },
-  });
-  if (!res.ok) throw new Error("Tải video thất bại: HTTP " + res.status);
+  const headers = { Cookie: cookies.map((c) => `${c.name}=${c.value}`).join("; "), Referer: HOME, "User-Agent": await page.browser().userAgent() };
+  // ảnh trên lưới có đuôi "=s512-rw" (bản thu nhỏ cạnh dài 512); "=s0" trả đúng bản gốc
+  const original = url.replace(/=s\d+(-[a-z]+)*$/i, "=s0");
+  let res = await fetch(original, { headers });
+  if (!res.ok && original !== url) {
+    console.log(`[flow] không tải được ảnh gốc (HTTP ${res.status}), lấy bản thu nhỏ`);
+    res = await fetch(url, { headers });
+  }
+  if (!res.ok) throw new Error("Tải ảnh thất bại: HTTP " + res.status);
   return { data: Buffer.from(await res.arrayBuffer()), mime: res.headers.get("content-type") || "video/mp4" };
 }
 
@@ -307,12 +320,53 @@ async function generate(job, onProgress) {
   }
 }
 
-function setup(app) {
+// bản driver dùng cho đúng một tài khoản, chạy song song với các bản khác
+function init(dir, accountId) {
+  userData = dir;
+  configPath = path.join(userData, "flow-driver.json");
+  pin = accountId;
+  loadConfig();
+}
+
+function workerFor(id) {
+  if (!workers.has(id)) {
+    const file = require.resolve("./flow-driver");
+    const cached = require.cache[file];
+    delete require.cache[file]; // nạp một bản mới: biến trạng thái tách biệt
+    const worker = require(file);
+    require.cache[file] = cached;
+    worker.init(userData, id);
+    workers.set(id, worker);
+  }
+  return workers.get(id);
+}
+
+async function runOnAccount(id, job) {
+  const release = lockAccount(userData, "flow-" + id); // trùng khoá với flow-cli/ai-batch
+  try {
+    return await workerFor(id).generateAs(job);
+  } finally {
+    release();
+    onChange();
+  }
+}
+const generateAs = (job) => { loadConfig(); return generate(job); };
+
+// tài khoản đã có project, tài khoản đang chọn đứng đầu
+function readyAccounts() {
+  loadConfig();
+  return store.accounts.filter((a) => a.projectId).sort((a, b) => (b.id === store.active) - (a.id === store.active)).map((a) => a.id);
+}
+const maxParallel = () => store.maxParallel || 2;
+
+function setup(app, { parallel = false } = {}) {
   userData = app.getPath("userData");
   configPath = path.join(userData, "flow-driver.json");
   loadConfig();
+  if (parallel && !pinned()) pool = createFlowPool({ accounts: readyAccounts, limit: maxParallel, run: runOnAccount });
 
   ipcMain.handle("flow:status", async () => {
+    loadConfig();
     const alive = !!(await debugAlive());
     const page = alive ? await flowPage(false).catch(() => null) : null;
     return { account: acct().name, accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", credits: a.credits ?? null, creditsAt: a.creditsAt || null, active: a.id === store.active, hasProject: !!a.projectId })), projectId: config.projectId || "", browserOpen: alive, onFlow: !!page, loggedIn: page ? !/accounts\.google\.com/.test(page.url()) : null };
@@ -325,11 +379,13 @@ function setup(app) {
   ipcMain.handle("flow:open-account", (_e, id) => openAccount(id).then(status));
   ipcMain.handle("flow:refresh-credits", () => refreshAllCredits().then(status));
   ipcMain.handle("flow:set-min-credits", (_e, n) => { setMinCredits(n); return status(); });
+  ipcMain.handle("flow:set-max-parallel", (_e, n) => { setMaxParallel(n); return status(); });
   ipcMain.handle("flow:show", () => show().catch((e) => { dialog.showErrorBox("Flow", String(e.message || e)); return false; }));
   // job: {prompt, model, mode, aspect, resolution, seconds, count, images:[{base64,mime,name}]}
+  const serial = (job) => { const p = queue.then(() => generate(job)); queue = p.catch(() => {}); return p; };
   const enqueue = (kind) => (_e, job) => {
-    const p = queue.then(() => generate({ ...job, kind }));
-    queue = p.catch(() => {});
+    // chưa tài khoản nào có project: đi đường cũ để mở cửa sổ và báo người dùng chọn project
+    const p = pool && readyAccounts().length ? pool.submit({ ...job, kind }) : serial({ ...job, kind });
     return p.then((items) => ({ ok: true, items, data: items[0].data, mime: items[0].mime }), (e) => ({ ok: false, error: String(e.message || e), stage: e.stage }));
   };
   ipcMain.handle("flow:generate-video", enqueue("video"));
@@ -383,6 +439,7 @@ async function refreshCredits(page) {
       if (back && back !== page.url()) await page.goto(back, { waitUntil: "domcontentloaded" }).catch(() => {});
     }
     if (!r) return null;
+    loadConfig();
     const a = acct();
     a.credits = r.credits; a.creditsAt = Date.now();
     if (r.email) { a.email = r.email; if (/^Tài khoản \d+$/.test(a.name)) a.name = r.email; } // đặt tên theo email để dễ nhận ra
@@ -405,7 +462,7 @@ async function pickAccountWithCredits(job) {
     const a = store.accounts.find((x) => x.id === id);
     if (id !== store.active) {
       if (!a.projectId) { notes.push(`${a.name}: chưa chọn project`); continue; }
-      store.active = id; saveConfig();
+      mutate(() => { store.active = id; });
       await stopOwnBrowser();
       onChange();
       console.log(`[flow] đổi sang ${a.name}`);
@@ -415,22 +472,29 @@ async function pickAccountWithCredits(job) {
     if (credits == null || credits >= need) return await ensureProjectPage(); // đọc không được thì cứ chạy, nếu hết điểm Flow sẽ tự báo. Đọc điểm có thể đã chuyển trang: đợi ô nhập sẵn sàng
     notes.push(`${a.name}: còn ${credits} điểm`);
   }
-  store.active = original; saveConfig(); onChange();
+  mutate(() => { store.active = original; }); onChange();
   throw new Error(`Tất cả tài khoản Flow đều không đủ điểm (cần ≥ ${need}). ${notes.join("; ")}`);
 }
 
 // ───────── Nhiều tài khoản ─────────
 // Chạy trong hàng đợi tạo để không đổi tài khoản giữa lúc đang tạo.
-const inQueue = (fn) => { const p = queue.then(fn); queue = p.catch(() => {}); return p; };
+// id: tài khoản cần rảnh; "" = mọi tài khoản; null = không đụng cửa sổ nào đang chạy
+const inQueue = (fn, id = null) => {
+  const run = () => { loadConfig(); return fn(); };
+  const p = queue.then(() => (pool && id !== null ? pool.exclusive(id, run) : run()));
+  queue = p.catch(() => {});
+  return p;
+};
 const fail = (e) => dialog.showErrorBox("Flow", String(e.message || e));
 
 function switchAccount(id) {
   return inQueue(async () => {
     if (!store.accounts.some((a) => a.id === id) || id === store.active) return;
-    store.active = id; saveConfig();
+    mutate(() => { store.active = id; });
     await stopOwnBrowser(); // lần tạo sau sẽ mở trình duyệt với profile của tài khoản này
     onChange();
-  });
+    pool?.unblock(id);
+  }, id);
 }
 
 // đọc điểm của mọi tài khoản (lần lượt đổi qua từng tài khoản), xong quay về tài khoản đang dùng.
@@ -440,7 +504,7 @@ function refreshAllCredits() {
     const original = store.active;
     const problems = [];
     for (const a of [...store.accounts]) {
-      if (a.id !== store.active) { store.active = a.id; await stopOwnBrowser(); }
+      if (a.id !== store.active) { mutate(() => { store.active = a.id; }); await stopOwnBrowser(); }
       try {
         const page = a.projectId ? await ensureProjectPage() : await flowPage(true);
         await page.bringToFront().catch(() => {});
@@ -450,18 +514,22 @@ function refreshAllCredits() {
         else if (!config.projectId) problems.push(`${a.name}: đã đọc được ${credits} điểm nhưng chưa có project. Mở hoặc tạo một project trong cửa sổ Flow.`);
       } catch (e) { problems.push(`${a.name}: ${e.message || e}`); }
     }
-    if (store.active !== original) { store.active = original; saveConfig(); await stopOwnBrowser(); }
+    if (store.active !== original) { mutate(() => { store.active = original; }); await stopOwnBrowser(); }
     onChange();
+    pool?.unblock();
     if (problems.length) throw new Error(problems.join(" | "));
-  });
+  }, "");
 }
 
 function addAccount() {
   return inQueue(async () => {
     const n = store.accounts.length + 1;
     const id = "a" + Date.now().toString(36);
-    store.accounts.push({ id, name: "Tài khoản " + n, profile: "flow-browser-profile-" + id, projectId: "" });
-    store.active = id; saveConfig();
+    mutate(() => {
+      store.accounts.push({ id, name: "Tài khoản " + n, profile: "flow-browser-profile-" + id, projectId: "" });
+      store.active = id;
+    });
+    loadConfig(); // cấp cổng debug riêng cho tài khoản mới
     await stopOwnBrowser();
     onChange();
     await show(); // mở cửa sổ thật để đăng nhập Google rồi mở/tạo project
@@ -472,14 +540,19 @@ function removeAccount(id) {
   return inQueue(async () => {
     if (store.accounts.length <= 1 || !store.accounts.some((a) => a.id === id)) return;
     const wasActive = id === store.active;
-    store.accounts = store.accounts.filter((x) => x.id !== id);
-    if (wasActive) { store.active = store.accounts[0].id; await stopOwnBrowser(); }
-    saveConfig();
+    mutate(() => {
+      store.accounts = store.accounts.filter((x) => x.id !== id);
+      if (wasActive) store.active = store.accounts[0].id;
+    });
+    if (wasActive) await stopOwnBrowser();
+    workers.get(id)?.destroy();
+    workers.delete(id);
     onChange();
-  });
+  }, "");
 }
 
 function renameAccount(id, name) {
+  loadConfig();
   const a = store.accounts.find((x) => x.id === id);
   if (a && String(name || "").trim()) { a.name = String(name).trim(); saveConfig(); onChange(); }
 }
@@ -488,19 +561,28 @@ function renameAccount(id, name) {
 function openAccount(id) {
   return inQueue(async () => {
     if (!store.accounts.some((a) => a.id === id)) return;
-    if (id !== store.active) { store.active = id; saveConfig(); await stopOwnBrowser(); onChange(); }
+    if (id !== store.active) { mutate(() => { store.active = id; }); await stopOwnBrowser(); onChange(); }
     await show();
-  });
+    pool?.unblock(id);
+  }, id);
 }
 
 function status() {
+  loadConfig();
   return {
+    maxParallel: maxParallel(),
     minCredits: { image: minCredits("image"), video: minCredits("video") },
-    accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", credits: a.credits ?? null, creditsAt: a.creditsAt || null, active: a.id === store.active, hasProject: !!a.projectId })),
+    accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", credits: a.credits ?? null, creditsAt: a.creditsAt || null, active: a.id === store.active, hasProject: !!a.projectId, ...(pool ? pool.state(a.id) : {}) })),
   };
 }
 
+function setMaxParallel(n) {
+  mutate(() => { store.maxParallel = Math.min(10, Math.max(1, Math.floor(Number(n) || 1))); });
+  pool?.kick();
+}
+
 function setMinCredits(n) {
+  loadConfig();
   const v = Math.max(0, Math.floor(Number(n) || 0));
   store.minCredits = { image: v, video: v };
   saveConfig();
@@ -508,6 +590,7 @@ function setMinCredits(n) {
 
 
 function destroy() {
+  workers.forEach((w) => w.destroy());
   // trình duyệt ẩn do app mở phải tắt theo app, kẻo chạy ngầm không ai thấy
   if (mode === "headless" && child) { try { child.kill(); } catch {} }
   try { browser?.disconnect(); } catch {}
@@ -524,4 +607,4 @@ async function fetchVideo(index = 0) {
   return downloadVideoViaUi(page, key, urls.filter((_, i) => i !== index));
 }
 
-module.exports = { setup, destroy, fetchVideo, closeBrowser: stopOwnBrowser };
+module.exports = { setup, init, generateAs, destroy, fetchVideo, closeBrowser: stopOwnBrowser };

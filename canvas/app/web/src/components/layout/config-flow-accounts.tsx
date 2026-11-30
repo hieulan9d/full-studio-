@@ -3,8 +3,8 @@ import { LogIn, Plus, RefreshCw, Trash2, UserCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-type FlowAccount = { id: string; name: string; email: string; credits: number | null; active: boolean; hasProject: boolean };
-type FlowState = { minCredits: { image: number; video: number }; accounts: FlowAccount[] };
+type FlowAccount = { id: string; name: string; email: string; credits: number | null; active: boolean; hasProject: boolean; busy?: boolean; blocked?: string };
+type FlowState = { maxParallel: number; minCredits: { image: number; video: number }; accounts: FlowAccount[] };
 type FlowApi = {
     accounts: () => Promise<FlowState>;
     switchAccount: (id: string) => Promise<FlowState>;
@@ -14,6 +14,7 @@ type FlowApi = {
     openAccount: (id: string) => Promise<FlowState>;
     refreshCredits: () => Promise<FlowState>;
     setMinCredits: (n: number) => Promise<FlowState>;
+    setMaxParallel: (n: number) => Promise<FlowState>;
 };
 const flow = (window as unknown as { desktop?: { flow?: FlowApi } }).desktop?.flow;
 
@@ -73,6 +74,17 @@ export function ConfigFlowAccounts({ active }: { active: boolean }) {
                     />
                     <span className="text-xs text-stone-500">{t("config.flow.minCreditsHint")}</span>
                 </div>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <span className="text-sm">{t("config.flow.maxParallel")}</span>
+                    <InputNumber
+                        min={1}
+                        max={10}
+                        value={state?.maxParallel ?? 2}
+                        onChange={(value) => setState((prev) => (prev ? { ...prev, maxParallel: Number(value) || 1 } : prev))}
+                        onBlur={() => state && void run("parallel", () => flow.setMaxParallel(state.maxParallel))}
+                    />
+                    <span className="text-xs text-stone-500">{t("config.flow.maxParallelHint")}</span>
+                </div>
             </section>
             {state?.accounts.map((account) => (
                 <section key={account.id} className="rounded-lg border border-stone-200 p-4 dark:border-stone-800">
@@ -86,9 +98,12 @@ export function ConfigFlowAccounts({ active }: { active: boolean }) {
                                     onBlur={(event) => event.target.value.trim() && event.target.value !== account.name && void run("rename", () => flow.renameAccount(account.id, event.target.value))}
                                 />
                                 {account.active ? <Tag color="green">{t("config.flow.active")}</Tag> : null}
+                                {account.busy ? <Tag color="blue">{t("config.flow.busy")}</Tag> : null}
+                                {account.blocked ? <Tag color="red">{t("config.flow.blocked")}</Tag> : null}
                             </div>
                             <div className="mt-1.5 text-sm font-medium tabular-nums">{account.credits != null ? t("config.flow.credits", { count: account.credits }) : t("config.flow.creditsUnknown")}</div>
                             {account.email && account.email !== account.name ? <div className="text-xs text-stone-500">{account.email}</div> : null}
+                            {account.blocked ? <div className="mt-1 text-xs text-red-600">{account.blocked.split("\n")[0]}</div> : null}
                             {!account.hasProject ? <div className="mt-1 text-xs text-amber-600">{t("config.flow.noProject")}</div> : null}
                         </div>
                         <div className="flex shrink-0 gap-2">

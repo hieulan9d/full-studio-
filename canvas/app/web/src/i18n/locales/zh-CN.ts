@@ -384,6 +384,11 @@ export default {
             geminiAccounts: "Gemini 账号",
         },
         gemini: {
+            maxParallel: "同时运行的账号数",
+            maxParallelHint: "每个账号一个 Brave 窗口，每个窗口一次生成一个视频。运行多个节点时应用会自动分配。",
+            busy: "生成中",
+            limited: "今日额度已用完",
+            blocked: "已停止",
             title: "Gemini 账号",
             description: "每个账号使用独立的浏览器配置文件。点击添加账号，在打开的窗口中自行登录 Google，然后点击检查。登录状态会保留。目前还不能在此生成视频。",
             add: "添加账号",
@@ -412,6 +417,10 @@ export default {
             creditsUnknown: "尚未读取积分",
             noProject: "尚未选择项目：点击打开 Flow，登录后打开或新建一个项目",
             confirmRemove: "从列表中删除该账号？profile 文件夹里的登录数据不会被删除。",
+            maxParallel: "同时生成的账号数",
+            maxParallelHint: "每个账号一个 Brave 窗口。过多容易触发 Google 验证，建议从 2 开始。",
+            busy: "生成中",
+            blocked: "已暂停：点击打开 Flow 处理",
             desktopOnly: "仅桌面应用可用。",
         },
         proxy: {

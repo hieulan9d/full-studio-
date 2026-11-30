@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld("desktop", {
   saveOutput: (data, name, mime) => ipcRenderer.invoke("desktop:save-output", data, name, mime),
   gemini: {
     generateVideo: (job) => ipcRenderer.invoke("gemini:generateVideo", job),
+    setMaxParallel: (n) => ipcRenderer.invoke("gemini:setMaxParallel", n),
     accounts: () => ipcRenderer.invoke("gemini:accounts"),
     check: () => ipcRenderer.invoke("gemini:check"),
     add: () => ipcRenderer.invoke("gemini:add"),
@@ -26,6 +27,7 @@ contextBridge.exposeInMainWorld("desktop", {
     openAccount: (id) => ipcRenderer.invoke("flow:open-account", id),
     refreshCredits: () => ipcRenderer.invoke("flow:refresh-credits"),
     setMinCredits: (n) => ipcRenderer.invoke("flow:set-min-credits", n),
+    setMaxParallel: (n) => ipcRenderer.invoke("flow:set-max-parallel", n),
     generateVideo: (job) => ipcRenderer.invoke("flow:generate-video", job),
     generateImage: (job) => ipcRenderer.invoke("flow:generate-image", job),
   },

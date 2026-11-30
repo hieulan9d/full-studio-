@@ -119,3 +119,19 @@ Chưa kiểm tra hoặc chưa chắc:
 - Chế độ Khung hình 2 ảnh, `count > 1`, Omni 1.1 Flash, 15 giây.
 - Flow hay đổi giao diện: khi hỏng, kiểm tra mục 4 trước (chạy script ở `page.evaluate` để xem selector nào không còn).
 - Menu tài khoản Google (xem điểm) nằm ở góc phải trang Flow; nút đóng là `button` có chữ "close".
+
+## Canvas chạy song song nhiều tài khoản (2026-11-28)
+
+- `desktop/flow-pool.js` chia việc; mỗi tài khoản là một bản `flow-driver.js` nạp riêng (ghim tài khoản, cổng, cửa sổ Brave riêng). Chỉ app bật (`flow.setup(app, { parallel: true })`); `flow-cli.js` chạy như cũ.
+- Số tài khoản cùng lúc: Cài đặt → Tài khoản Flow, mặc định 2 (`maxParallel` trong `flow-driver.json`). Chỉ tài khoản đã có project được dùng.
+- Hết điểm hoặc đang bị `flow-cli.js`/`ai-batch.js` giữ khoá: việc chuyển sang tài khoản khác. Captcha, "hoạt động bất thường", đòi đăng nhập: tài khoản tạm dừng, việc đó báo lỗi và không gửi lại; bấm **Mở Flow** (hoặc **Cập nhật điểm**) để dùng lại.
+- Mở/đổi tài khoản đợi tài khoản đó rảnh; xoá tài khoản và cập nhật điểm đợi mọi tài khoản rảnh.
+- Thêm kênh IPC `flow:set-max-parallel`. Sửa main process: phải đóng hẳn và mở lại app.
+- Đã chạy thật (2026-11-28): 2 ảnh trên 2 tài khoản cùng lúc, cả hai xong sau ~36 giây, điểm không đổi. Gọi driver ngoài app, chưa bấm trên giao diện canvas. Chưa thử video song song, 3 tài khoản, captcha và hết điểm thật.
+
+## GPT ảnh qua 9router (2026-11-30)
+
+- Kênh canvas `9router` ("GPT ảnh (9router)"), model `cx/gpt-image-*`, script `flow-canvas/9router-image-script.js`. `desktop/main.js` tự thêm kênh lúc mở app **nếu 9router đang chạy** ở `http://localhost:20128`.
+- 9router không có `/v1/images/edits` (lỗi 500): ảnh tham chiếu gửi trong JSON `images` của `/v1/images/generations`. `size` không được bám theo, tỉ lệ ghi vào prompt (9:16 ra 941×1672).
+- Bật "Require API key" trong 9router thì người dùng tự dán key vào ô API Key của kênh.
+- Đã chạy thật: tạo ảnh, sửa ảnh theo ảnh tham chiếu bằng `cx/gpt-image-2` (script chạy ngoài app). Chưa bấm thử trên giao diện canvas, chưa thử model khác.

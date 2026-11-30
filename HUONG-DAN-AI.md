@@ -177,7 +177,7 @@ node canvas/desktop/flow-cli.js --fetch 1 --name <slug>_c01
 
 - Lệnh tự mở Brave đúng profile, tải ảnh tham chiếu, điền prompt, bấm tạo, chờ và tải file về. Tài khoản đang dùng thiếu điểm (mặc định dưới 50) thì tự đổi profile. Chọn tay: `--account "ten|email|id"`.
 - Thêm tài khoản: `--add-account "ten"`, **người dùng tự đăng nhập Google** và mở một project, rồi chạy `--status`.
-- Tạo tuần tự từng clip. Không chạy hai lệnh cùng lúc, không dùng Flow trong canvas song song. Không đóng, thu nhỏ hay tải lại cửa sổ Brave khi đang tạo.
+- Tạo tuần tự từng clip. Không chạy hai lệnh cùng lúc, không dùng Flow trong canvas song song (người dùng tự bấm trong canvas thì canvas tự chạy nhiều tài khoản cùng lúc, xem `canvas/FLOW-KIEN-THUC.md`; mới chạy thật với 2 ảnh). Không đóng, thu nhỏ hay tải lại cửa sổ Brave khi đang tạo.
 - Nhắc đúng **tên tệp ảnh (cả đuôi)** trong prompt để chèn `@`. Cảnh không lời thì ghi rõ trong prompt.
 - **Flow báo lỗi thì không dừng** (người dùng chốt 2026-11-26): `flow-cli.js` tự đóng Brave, mở lại và tạo lại, tối đa 2 lần tạo lại (đổi bằng `--retries N`). Đừng tắt hay chạy lại tay khi lệnh đang tự thử. Hết lượt mà vẫn lỗi: ghi vào `job.json`, làm tiếp cảnh khác, cuối cùng báo người dùng cảnh còn thiếu.
 - Chỉ dừng khi: đăng nhập, captcha, "hoạt động bất thường" (không né), hết điểm, chưa chọn project, không có trình duyệt. Bị chính sách chặn: sửa prompt (ghi lại thay đổi) rồi chạy lại, không gửi nguyên prompt cũ.
@@ -199,6 +199,7 @@ node canvas/desktop/gemini-driver.js --fetch https://gemini.google.com/app/<id> 
 - Sắp hết hạn mức, Gemini **làm mờ mục "Tạo video"** (thấy 2026-11-28 khi khung hiện tại đã dùng 78%): driver coi là tạm hết lượt, chưa gửi gì, chuyển tài khoản khác; lần sau vẫn thử lại tài khoản đó.
 - **AI agent không tạo Gemini qua canvas** (như Flow, người dùng chốt 2026-11-27). Model dưới đây chỉ để người dùng tự bấm tay.
 - Canvas: model **Gemini web (tự động)** → `gemini-web-video` (script `canvas/flow-canvas/gemini-video-script.js`).
+- **Canvas tạo song song** (2026-11-28, mới thử bằng gửi giả): người dùng bấm nhiều node Gemini thì app chia cho nhiều tài khoản, mỗi tài khoản một cửa sổ Brave và một video; chỉnh số chạy cùng lúc ở Cài đặt → Tài khoản Gemini (mặc định 3). Tài khoản hết lượt thì chuyển việc; captcha hoặc đòi đăng nhập thì dừng tài khoản đó, không gửi lại.
 - **Đã chạy thật:** `--make-video` trọn một lệnh (prompt không ảnh, 9:16), tải video bằng `--fetch`. **Chưa thử:** ảnh tham chiếu, 16:9, nhận báo hết hạn mức, đổi tài khoản, tạo từ canvas. Tài khoản thử là gói Pro; hạn mức tài khoản miễn phí (người dùng cho biết 3–4/ngày) chưa kiểm chứng.
 
 ### 6.1e Tạo nhiều video một lượt, nhiều cửa sổ Brave [2026-11-27, mới thử bằng tạo giả]

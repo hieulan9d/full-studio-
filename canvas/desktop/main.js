@@ -12,7 +12,7 @@ const flow = require("./flow-driver");
 const gemini = require("./gemini-driver");
 const output = require("./output-dir");
 ipcMain.handle("desktop:save-output", (_e, data, name, mime) => output.saveOutput(data, name, mime));
-for (const name of ["generateVideo", "accounts", "check", "add", "open", "use", "rename", "remove"]) ipcMain.handle(`gemini:${name}`, (_e, ...args) => gemini[name](...args));
+for (const name of ["generateVideo", "accounts", "check", "add", "open", "use", "rename", "remove", "setMaxParallel"]) ipcMain.handle(`gemini:${name}`, (_e, ...args) => gemini[name](...args));
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".wasm": "application/wasm" };
 
@@ -209,14 +209,23 @@ function stopAll() {
   if (server) server.close();
 }
 
+// Model ảnh GPT mà 9router đang có (rỗng nếu 9router chưa chạy)
+async function listRouterImageModels() {
+  try {
+    const res = await fetch("http://localhost:20128/v1/models/image", { signal: AbortSignal.timeout(3000) });
+    return (await res.json()).data.map((m) => m.id).filter((id) => id.startsWith("cx/gpt-") && id.includes("image"));
+  } catch { return []; }
+}
+
 // Giữ script Flow trong cài đặt nhà cung cấp (channel "flow") luôn khớp với thư mục flow-canvas/,
 // để sửa script trong repo là app dùng ngay, không phải dán/nhập lại cấu hình.
 async function syncFlowScripts() {
   let scripts;
   try {
     const dir = path.join(root, "flow-canvas");
-    scripts = { image: fs.readFileSync(path.join(dir, "flow-image-script.js"), "utf8"), video: fs.readFileSync(path.join(dir, "flow-video-script.js"), "utf8"), gemini: fs.readFileSync(path.join(dir, "gemini-video-script.js"), "utf8") };
+    scripts = { image: fs.readFileSync(path.join(dir, "flow-image-script.js"), "utf8"), video: fs.readFileSync(path.join(dir, "flow-video-script.js"), "utf8"), gemini: fs.readFileSync(path.join(dir, "gemini-video-script.js"), "utf8"), router: fs.readFileSync(path.join(dir, "9router-image-script.js"), "utf8") };
   } catch { return; }
+  const routerModels = await listRouterImageModels();
   const changed = await win.webContents.executeJavaScript(`(() => {
     const key = "infinite-canvas:ai_config_store";
     const raw = localStorage.getItem(key);
@@ -236,6 +245,22 @@ async function syncFlowScripts() {
     for (const m of gem.models) if (m.script !== scripts.gemini) { m.script = scripts.gemini; changed = true; }
     const all = data.state.config.models;
     if (Array.isArray(all) && !all.includes("gemini-web::gemini-web-video")) { all.push("gemini-web::gemini-web-video"); changed = true; }
+    // 9router (ảnh GPT): chỉ thêm khi 9router đang chạy; giữ nguyên Base URL / API Key người dùng đã sửa
+    const routerModels = ${JSON.stringify(routerModels)};
+    let router = channels.find((c) => c.id === "9router");
+    if (!router && routerModels.length) {
+      router = { id: "9router", name: "GPT ảnh (9router)", baseUrl: "http://localhost:20128", apiKey: "9router", apiFormat: "openai", models: [] };
+      channels.push(router);
+      changed = true;
+    }
+    if (router) {
+      for (const name of routerModels) {
+        if (!router.models.some((m) => m.name === name)) { router.models.push({ name, capability: "image" }); changed = true; }
+        const value = "9router::" + name;
+        if (Array.isArray(all) && !all.includes(value)) { all.push(value); changed = true; }
+      }
+      for (const m of router.models) if (m.capability === "image" && m.script !== scripts.router) { m.script = scripts.router; changed = true; }
+    }
     for (const ch of channels) {
       if (ch.id !== "flow") continue;
       if (ch.name !== "Google Flow (tự động)") { ch.name = "Google Flow (tự động)"; changed = true; }
@@ -266,8 +291,8 @@ async function syncFlowScripts() {
 
 async function main() {
   await startWebServer();
-  flow.setup(app);
-  gemini.setup(app.getPath("userData"));
+  flow.setup(app, { parallel: true });
+  gemini.setup(app.getPath("userData"), { parallel: true });
   startMuse2api();
   startVoiceStudio();
   startProxy();

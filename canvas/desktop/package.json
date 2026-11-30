@@ -19,6 +19,7 @@
       "main.js",
       "preload.js",
       "flow-driver.js",
+      "flow-pool.js",
       "gemini-driver.js",
       "output-dir.js",
       "account-lock.js",
