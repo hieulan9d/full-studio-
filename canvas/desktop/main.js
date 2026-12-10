@@ -18,6 +18,7 @@ for (const name of ["generateVideo", "accounts", "check", "add", "open", "use", 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".wasm": "application/wasm", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
 
 let server;
+let activeWebPort = WEB_PORT;
 let muse2api;
 let voiceStudio; // only set when this shell started it
 let proxy;
@@ -45,6 +46,20 @@ function writeConfig(cfg) { fs.mkdirSync(path.dirname(configFile), { recursive: 
     console.error("Cannot use data folder", cfg.dataDir, e);
   }
 })();
+
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.exit(0);
+} else {
+  app.on("second-instance", () => {
+    if (win && !win.isDestroyed()) {
+      if (win.isMinimized()) win.restore();
+      app.focus({ steal: true });
+      win.show();
+      win.focus();
+    }
+  });
+}
 
 async function chooseDataDir() {
   // returns false when the user cancels; on success the app relaunches
@@ -116,8 +131,25 @@ function startWebServer() {
       res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
       fs.createReadStream(file).pipe(res);
     });
-    server.once("error", reject);
-    server.listen(WEB_PORT, "127.0.0.1", resolve);
+    const tryListen = (port) => {
+      const onError = (err) => {
+        server.removeListener("listening", onListening);
+        if (err && err.code === "EADDRINUSE" && port < WEB_PORT + 10) {
+          tryListen(port + 1);
+          return;
+        }
+        reject(err);
+      };
+      const onListening = () => {
+        server.removeListener("error", onError);
+        activeWebPort = port;
+        resolve();
+      };
+      server.once("error", onError);
+      server.once("listening", onListening);
+      server.listen(port, "127.0.0.1");
+    };
+    tryListen(WEB_PORT);
   });
 }
 
@@ -372,7 +404,7 @@ async function main() {
   buildMenu();
   win = new BrowserWindow({ width: 1440, height: 900, title: "Infinite Canvas Flow", autoHideMenuBar: true, backgroundColor: "#0a0a0a", webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true } });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });
-  await win.loadURL(`http://127.0.0.1:${WEB_PORT}`);
+  await win.loadURL(`http://127.0.0.1:${activeWebPort}`);
   await Promise.race([syncFlowScripts(), new Promise((r) => setTimeout(r, 8000))]).catch((e) => console.error("sync flow scripts:", e));
   console.log("[flow] đồng bộ script xong");
   connectCanvasAgent(false).catch((e) => console.error("canvas-agent connect:", e));
@@ -380,12 +412,14 @@ async function main() {
   setInterval(() => agentReady().then((ok) => { if (!ok) startCanvasAgent().catch(() => {}); }), 30000);
 }
 
-app.whenReady().then(main).catch((e) => { dialog.showErrorBox("Lỗi khởi động", String(e)); app.quit(); });
-app.on("window-all-closed", () => app.quit());
-let quitting = false;
-app.on("before-quit", (e) => {
-  if (quitting) return;
-  quitting = true;
-  e.preventDefault();
-  Promise.race([stopAll(), new Promise((r) => setTimeout(r, 6000))]).finally(() => app.exit(0));
-});
+if (gotSingleInstanceLock) {
+  app.whenReady().then(main).catch((e) => { dialog.showErrorBox("Lỗi khởi động", String(e)); app.quit(); });
+  app.on("window-all-closed", () => app.quit());
+  let quitting = false;
+  app.on("before-quit", (e) => {
+    if (quitting) return;
+    quitting = true;
+    e.preventDefault();
+    Promise.race([stopAll(), new Promise((r) => setTimeout(r, 6000))]).finally(() => app.exit(0));
+  });
+}

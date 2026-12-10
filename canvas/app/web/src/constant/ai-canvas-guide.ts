@@ -3,7 +3,7 @@ import { CanvasNodeType, type CanvasNodeData } from "@/types/canvas";
 export const AI_GUIDE_NODE_TITLE = "📖 HƯỚNG DẪN AI — CÁCH DÙNG CANVAS";
 
 export const AI_COPY_PROMPT =
-    'Đọc thẻ "📖 HƯỚNG DẪN AI — CÁCH DÙNG CANVAS" đang có trên Canvas (qua MCP infinite-canvas: canvas_get_summary / canvas_get_nodes, hoặc đọc http://127.0.0.1:3100/huong-dan-ai.md) để nắm đủ cách tạo ảnh, video, giọng đọc và xuất file cho dự án này (không cần đọc thư mục full studio).';
+    'Đọc thẻ "📖 HƯỚNG DẪN AI — CÁCH DÙNG CANVAS" đang có trên Canvas (qua MCP infinite-canvas: canvas_get_summary / canvas_get_nodes, hoặc đọc http://127.0.0.1:3100/huong-dan-ai.md) để nắm đủ cách tạo ảnh, video, giọng đọc, dùng các plugin mới (sơ đồ, tài liệu, 3D, 360°, ghi chú) và xuất file cho dự án này (không cần đọc thư mục full studio).';
 
 export const AI_CANVAS_GUIDE_CONTENT = `# HƯỚNG DẪN AI — CÁCH DÙNG INFINITE CANVAS
 
@@ -59,10 +59,20 @@ Bản đầy đủ (có ví dụ MCP/curl/Python/CLI): http://127.0.0.1:3100/huo
 - Với clip không có lời thoại, thêm vào prompt: \`no speech, mouth closed, no talking, no text overlays, no captions, no logos\`.
 - Tránh các từ liên quan đến trẻ em, bạo lực hoặc máu me trên Google Flow để không bị chặn chính sách.
 
-## 8. Tính năng mới trên Workbench
+## 8. Hướng dẫn dùng các Plugin trên Canvas (\`canvas_apply_ops\` → \`add_node\`)
+Cả **7 plugin cục bộ** đều tự động bật sẵn; AI tạo trực tiếp bằng \`add_node\` (hoặc \`create_diagram_node\` trong Trợ lý Kênh AI):
+- **\`markdown:doc\`** (Tài liệu Markdown / Bảng phân cảnh, \`480x420\`): \`metadata: { content }\`. Hỗ trợ bảng, checklist, heading và xuất \`resource\` văn bản để nối sang node sinh ảnh/video.
+- **\`svg:vector\`** (Sơ đồ Vector SVG, \`520x360\`): \`metadata: { content: "<svg ...>...</svg>" }\`. Có nút **📸 Xuất PNG** 2× tạo node Ảnh nối sẵn.
+- **\`html:render\`** (Thẻ HTML / Infographic tương tác, \`560x400\`): \`metadata: { content: "<!doctype html>..." }\`. Có nút **Tương tác ⇄ Di chuyển** & **📸 Xuất PNG** 2×.
+- **\`director-desk:studio\`** (Bàn Đạo Diễn 3D, \`350x290\`): \`metadata: {}\`. Nối ảnh thường hoặc \`panorama:viewer\` vào làm nền 360°; chụp góc máy hoặc quay 3D tự tách \`Khung đầu (3D)\` + \`Khung cuối (3D)\`, có 2 nút 1-click **\`🎬 Video Flow\`** (\`frames\`) và **\`🎬 Video Muse\`**. *Lưu ý cho AI*: truyền ID **ảnh góc máy** vào \`referenceNodeIds\` của Flow/Muse, **KHÔNG** truyền video \`.webm\`.
+- **\`panorama:viewer\`** (Ảnh toàn cảnh 360°, \`480x300\`): \`metadata: {}\`. Nhận ảnh equirectangular tỉ lệ 2:1 từ node Ảnh nối vào, có thể nối tiếp sang \`director-desk:studio\`.
+- **\`sticky-note:note\`** (Ghi chú dán màu, \`240x200\`): \`metadata: { content, pluginColor }\`. 6 mã màu gợi ý: \`#fde68a\` (vàng), \`#fca5a5\` (đỏ nhạt), \`#fdba74\` (cam), \`#a7f3d0\` (xanh lá), \`#bfdbfe\` (xanh dương), \`#ddd6fe\` (tím).
+- **\`export:folder\`** (Xuất file chủ động theo nhóm chọn): chọn node + cập nhật \`metadata.exportRequest\` để tải lô qua \`:23210/__export\` (phân biệt với Tự lưu tự động ghi sẵn \`metadata.diskPath\` khi sinh media xong).
+
+## 9. Tính năng mới trên Workbench
 - **Tự lưu media dự án ra đĩa**: mọi ảnh/video/âm thanh vừa tạo tự lưu vào \`<outputDir>/projects/<slug>/\` kèm \`manifest.json\` và gắn \`metadata.diskPath\` / \`metadata.projectExportDir\`.
 - **MCP tiết kiệm token & chống ghi nhầm dự án**: \`canvas_get_state\` hỗ trợ lọc/phân trang (\`types\`, \`status\`, \`keyword\`, \`limit\`), \`canvas_get_nodes\` đọc chi tiết theo ID, ghi ops trả biên nhận delta gọn và kiểm tra \`projectId\`.
-- **Plugin dựng sẵn (tự bật)**: \`export:folder\`, \`svg:vector\`, \`html:render\` (có nút Xuất PNG), \`markdown:doc\` và **Bàn Đạo Diễn 3D** (\`director-desk:studio\`).
+- **Đủ 7 plugin cục bộ tự bật**: \`export:folder\`, \`svg:vector\`, \`html:render\`, \`markdown:doc\`, \`director-desk:studio\`, \`panorama:viewer\`, \`sticky-note:note\`.
 - **Thống kê API & Sức khỏe tài khoản**: bấm nút **Thống kê** trên thanh trên cùng để xem tỉ lệ thành công, độ trễ từng kênh và trạng thái Flow / Gemini Web.
 - **Trợ lý Kênh AI**: mở panel **Agent** bên phải (tab mặc định **Trợ lý Kênh AI**) để chat trực tiếp bằng kênh văn bản đã cấu hình mà vẫn giữ kết nối MCP \`:17371\` sống ở tab **Codex CLI**.`;
 

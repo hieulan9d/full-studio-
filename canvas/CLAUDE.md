@@ -175,10 +175,28 @@ node desktop/ai-batch.js jobs.json --source gemini --parallel 3
 
 ---
 
-## 8. Tính năng mới của Workbench & MCP
+## 8. Hướng dẫn chi tiết 7 Plugin Canvas (`canvas_apply_ops` → `add_node`)
+
+Cả **7 plugin cục bộ** đều tự động bật sẵn trên Canvas (đồng bộ với `http://127.0.0.1:3100/huong-dan-ai.md`). AI tạo trực tiếp bằng `canvas_apply_ops` (`type: "add_node"`) hoặc `create_diagram_node` trong Trợ lý Kênh AI:
+
+| `nodeType` | Kích thước mặc định | `metadata` chính | Công dụng & lưu ý |
+|---|---|---|---|
+| `markdown:doc` | `480x420` | `{ "content": "# ..." }` | Tài liệu Markdown / Bảng phân cảnh; xuất `resource` văn bản để nối sang node sinh ảnh/video. |
+| `svg:vector` | `520x360` | `{ "content": "<svg ...>...</svg>" }` | Sơ đồ Vector SVG; có nút **📸 Xuất PNG** 2× tạo node Ảnh nối sẵn. |
+| `html:render` | `560x400` | `{ "content": "<!doctype html>..." }` | Thẻ HTML / Infographic tương tác; có nút **Tương tác ⇄ Di chuyển** & **📸 Xuất PNG** 2×. |
+| `director-desk:studio` | `350x290` | `{}` | Bàn Đạo Diễn 3D: nối ảnh hoặc `panorama:viewer` vào làm nền 360°; chụp góc máy / quay 3D tự tách `Khung đầu (3D)` + `Khung cuối (3D)`, có 2 nút 1-click **`🎬 Video Flow`** (`frames`) và **`🎬 Video Muse`**. **Lưu ý:** chỉ truyền ID **ảnh góc máy** vào `referenceNodeIds` của Flow/Muse, **KHÔNG** truyền video `.webm`. |
+| `panorama:viewer` | `480x300` | `{}` | Ảnh toàn cảnh 360°: nhận ảnh equirectangular 2:1 từ node Ảnh nối vào, có thể nối tiếp sang `director-desk:studio`. |
+| `sticky-note:note` | `240x200` | `{ "content": "...", "pluginColor": "#fde68a" }` | Ghi chú dán màu. 6 mã màu gợi ý: `#fde68a` (vàng), `#fca5a5` (đỏ nhạt), `#fdba74` (cam), `#a7f3d0` (xanh lá), `#bfdbfe` (xanh dương), `#ddd6fe` (tím). |
+| `export:folder` | `320x240` | `{ "exportRequest": "...", "exportAll": false }` | Xuất file chủ động theo nhóm node đang chọn qua `:23210/__export` (phân biệt với Tự lưu tự động `metadata.diskPath`). |
+
+- **Chuỗi dựng cảnh 3D chuẩn:** `Ảnh 360° (equirectangular 2:1)` → `panorama:viewer` → `director-desk:studio` → chụp `Ảnh góc máy` / `Khung đầu (3D)` + `Khung cuối (3D)` → gọi `canvas_generate_video` (`flow::*` chế độ `frames` hoặc `muse::muse-video`) với `referenceNodeIds` là ID các node ảnh vừa chụp (không truyền `.webm`).
+
+---
+
+## 9. Tính năng mới của Workbench & MCP
 
 - **Tự lưu media dự án ra đĩa:** mọi node Ảnh/Video/Âm thanh hoàn tất (`status === "success"`) tự lưu về `<outputDir>/projects/<slug>/` + `manifest.json` và cập nhật `metadata.diskPath`, `metadata.projectExportDir`.
 - **MCP cục bộ tối ưu token & khóa `projectId`:** `canvas_get_state` hỗ trợ lọc/phân trang (`types`, `status`, `keyword`, `selectedOnly`, `offset`, `limit`), `canvas_get_nodes` đọc chi tiết theo ID, và thao tác ghi trả biên nhận delta rút gọn (đã lược `data:` URL) kèm kiểm tra `projectId`.
-- **Plugin dựng sẵn tự bật:** `export:folder`, `svg:vector`, `html:render` (có nút Xuất PNG ra node Ảnh), `markdown:doc` và **Bàn Đạo Diễn 3D** (`director-desk:studio`).
+- **Đủ 7 plugin cục bộ tự bật:** `export:folder`, `svg:vector`, `html:render`, `markdown:doc`, `director-desk:studio`, `panorama:viewer`, `sticky-note:note`.
 - **Thống kê API & Sức khỏe tài khoản:** nút **Thống kê** trên thanh trên cùng hiển thị số lượt gọi, tỉ lệ thành công, thời gian trung bình theo kênh và tình trạng tài khoản Google Flow / Gemini Web.
 - **Trợ lý Kênh AI (panel phải):** tab **Trợ lý Kênh AI** dùng trực tiếp model văn bản đã cấu hình với tool-calling trên Canvas, chạy song song mà không làm ngắt kết nối MCP `:17371` ở tab **Codex CLI**.

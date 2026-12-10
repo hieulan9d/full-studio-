@@ -5,7 +5,7 @@ import type { CanvasPlugin } from "@/types/canvas-plugin";
 import i18n from "@/i18n";
 
 const cleanups = new Map<string, () => void>();
-const DEFAULT_ENABLED_LOCAL_PLUGINS = new Set(["export", "html", "markdown", "svg", "director-desk"]);
+const DEFAULT_ENABLED_LOCAL_PLUGINS = new Set(["export", "html", "markdown", "svg", "director-desk", "panorama", "sticky-note"]);
 
 // A remote plugin may export CanvasPlugin directly or a factory that receives runtime and returns CanvasPlugin.
 // The factory uses runtime.React so the bundle does not need its own React copy.

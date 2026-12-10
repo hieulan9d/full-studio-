@@ -221,13 +221,136 @@ node "<canvas>\desktop\ai-batch.js" --help
 
 ---
 
-## 8. Các tính năng Workbench mới
+## 8. Hướng dẫn chi tiết các Plugin Canvas cho AI (kèm Payload JSON mẫu)
+
+Cả **7 plugin cục bộ** đều được tự động bật sẵn trên Canvas. AI có thể tạo trực tiếp bằng `canvas_apply_ops` (`type: "add_node"`) hoặc qua công cụ `create_diagram_node` trong Trợ lý Kênh AI:
+
+| `nodeType` | Kích thước mặc định | `metadata` chính | Công dụng & lưu ý quan trọng |
+|---|---|---|---|
+| `markdown:doc` | `480x420` | `{ "content": "# ..." }` | Tài liệu Markdown, bảng phân cảnh, checklist; xuất `resource` văn bản để nối thẳng sang node sinh ảnh/video. |
+| `svg:vector` | `520x360` | `{ "content": "<svg ...>...</svg>" }` | Sơ đồ luồng, wireframe, biểu đồ vector sắc nét; có nút **📸 Xuất PNG** 2× tạo node Ảnh nối sẵn. |
+| `html:render` | `560x400` | `{ "content": "<!doctype html>..." }` | Thẻ HTML/CSS/JS, infographic, dashboard tương tác; có nút **Tương tác ⇄ Di chuyển** & **📸 Xuất PNG** 2×. |
+| `director-desk:studio` | `350x290` | `{}` | Bàn Đạo Diễn 3D: nối ảnh thường hoặc `panorama:viewer` vào làm nền 360°; chụp góc máy hoặc quay 3D tự tách `Khung đầu (3D)` + `Khung cuối (3D)`, có 2 nút 1-click **`🎬 Video Flow`** (`frames`) và **`🎬 Video Muse`**. **Lưu ý cho AI:** truyền ID **ảnh góc máy** vào `referenceNodeIds` của Flow/Muse, **KHÔNG** truyền video `.webm`. |
+| `panorama:viewer` | `480x300` | `{}` | Trình xem ảnh toàn cảnh 360°: nhận ảnh equirectangular tỉ lệ 2:1 từ node Ảnh nối vào, có thể nối tiếp sang `director-desk:studio`. |
+| `sticky-note:note` | `240x200` | `{ "content": "...", "pluginColor": "#fde68a" }` | Ghi chú dán màu để đánh dấu trạng thái/phân nhóm. 6 mã màu gợi ý: `#fde68a` (vàng), `#fca5a5` (đỏ nhạt), `#fdba74` (cam), `#a7f3d0` (xanh lá), `#bfdbfe` (xanh dương), `#ddd6fe` (tím). |
+| `export:folder` | `320x240` | `{ "exportRequest": "...", "exportAll": false }` | Xuất file chủ động theo nhóm node đang chọn qua proxy `:23210/__export` (khác với Tự lưu tự động ghi `metadata.diskPath` ngay khi tạo media xong). |
+
+### a) Tạo bảng phân cảnh `markdown:doc` + nhãn `sticky-note:note` (`canvas_apply_ops`)
+```json
+{
+  "ops": [
+    {
+      "type": "add_node",
+      "id": "sb-ep01",
+      "nodeType": "markdown:doc",
+      "title": "Bảng phân cảnh Tập 01",
+      "position": { "x": 0, "y": 0 },
+      "width": 480,
+      "height": 420,
+      "metadata": {
+        "content": "## Phân cảnh Tập 01\n\n| Cảnh | Góc máy | Thời lượng | Ghi chú |\n|---|---|---|---|\n| C01 | Toàn cảnh bình minh | 6s | Nền 360° |\n| C02 | Cận cảnh nhân vật | 5s | Không lời thoại |"
+      }
+    },
+    {
+      "type": "add_node",
+      "id": "note-c01",
+      "nodeType": "sticky-note:note",
+      "title": "Nhãn C01",
+      "position": { "x": 520, "y": 0 },
+      "width": 240,
+      "height": 200,
+      "metadata": {
+        "content": "ƯU TIÊN: Chốt nền 360° trước khi quay góc máy 3D.",
+        "pluginColor": "#fde68a"
+      }
+    }
+  ]
+}
+```
+
+### b) Vẽ sơ đồ `svg:vector` và thẻ `html:render` (`canvas_apply_ops`)
+```json
+{
+  "ops": [
+    {
+      "type": "add_node",
+      "id": "flow-svg",
+      "nodeType": "svg:vector",
+      "title": "Sơ đồ quy trình sản xuất",
+      "position": { "x": 0, "y": 480 },
+      "width": 520,
+      "height": 360,
+      "metadata": {
+        "content": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 200'><rect x='16' y='64' width='130' height='64' rx='12' fill='#bfdbfe'/><text x='81' y='101' text-anchor='middle' font-size='15' font-family='sans-serif'>1. Kịch bản</text><rect x='195' y='64' width='130' height='64' rx='12' fill='#a7f3d0'/><text x='260' y='101' text-anchor='middle' font-size='15' font-family='sans-serif'>2. Ảnh / 3D</text><rect x='374' y='64' width='130' height='64' rx='12' fill='#fde68a'/><text x='439' y='101' text-anchor='middle' font-size='15' font-family='sans-serif'>3. Video</text><path d='M146 96 H195 M325 96 H374' stroke='#334155' stroke-width='2.5'/></svg>"
+      }
+    },
+    {
+      "type": "add_node",
+      "id": "card-html",
+      "nodeType": "html:render",
+      "title": "Thẻ tổng quan tiến độ",
+      "position": { "x": 560, "y": 480 },
+      "width": 560,
+      "height": 400,
+      "metadata": {
+        "content": "<!doctype html><html><body style='margin:0;padding:20px;font-family:sans-serif;background:#0f172a;color:#f8fafc'><h2 style='margin:0 0 12px'>Tiến độ Tập 01</h2><div style='display:grid;grid-template-columns:1fr 1fr;gap:12px'><div style='background:#1e293b;padding:14px;border-radius:12px'><b>Ảnh khóa</b><div>12 / 12</div></div><div style='background:#1e293b;padding:14px;border-radius:12px'><b>Video AI</b><div>6 / 12</div></div></div></body></html>"
+      }
+    }
+  ]
+}
+```
+
+### c) Chuỗi dựng cảnh 3D: `Ảnh 360° -> panorama:viewer -> director-desk:studio -> Ảnh góc máy -> Video Flow (frames) / Video Muse`
+1. Tạo ảnh toàn cảnh 360° (equirectangular 2:1) bằng `canvas_generate_image` (ví dụ `id` trả về là `<pano-img-id>`).
+2. Tạo node `panorama:viewer` + `director-desk:studio` và nối dây bằng `canvas_apply_ops`:
+```json
+{
+  "ops": [
+    {
+      "type": "add_node",
+      "id": "pano-view-1",
+      "nodeType": "panorama:viewer",
+      "title": "Xem 360° Bối cảnh",
+      "position": { "x": 520, "y": 0 },
+      "width": 480,
+      "height": 300,
+      "metadata": {}
+    },
+    {
+      "type": "add_node",
+      "id": "desk-3d-1",
+      "nodeType": "director-desk:studio",
+      "title": "Bàn Đạo Diễn 3D",
+      "position": { "x": 1060, "y": 0 },
+      "width": 350,
+      "height": 290,
+      "metadata": {}
+    },
+    { "type": "connect_nodes", "fromNodeId": "<pano-img-id>", "toNodeId": "pano-view-1" },
+    { "type": "connect_nodes", "fromNodeId": "pano-view-1", "toNodeId": "desk-3d-1" }
+  ]
+}
+```
+3. Trong `director-desk:studio`, người dùng xoay máy quay để chụp **Ảnh góc máy** hoặc quay 3D (tự tách 2 node ảnh `Khung đầu (3D)` và `Khung cuối (3D)`), rồi có thể bấm trực tiếp **`🎬 Video Flow`** (`frames`) / **`🎬 Video Muse`**, hoặc AI gọi `canvas_generate_video` với ID ảnh góc máy:
+```json
+{
+  "prompt": "Smooth cinematic dolly shot moving forward through the sunlit courtyard, natural wind motion, no speech, mouth closed, no talking, no text overlays, no captions, no logos",
+  "model": "flow::flow-omni-1.2-flash",
+  "seconds": "6",
+  "size": "16:9",
+  "referenceNodeIds": ["<start-frame-image-id>", "<end-frame-image-id>"]
+}
+```
+*(Bắt buộc truyền ID **node Ảnh góc máy / Khung đầu–Khung cuối**, tuyệt đối KHÔNG truyền node video `.webm` quay từ 3D vào `referenceNodeIds` của Flow/Muse.)*
+
+---
+
+## 9. Các tính năng Workbench mới
 
 1. **Tự động lưu media dự án ra đĩa**: khi tạo xong Ảnh, Video hoặc Âm thanh trên Canvas, hệ thống tự động lưu file vào `<outputDir>/projects/<slug>/` kèm `manifest.json` (qua Electron IPC hoặc dự phòng `POST http://127.0.0.1:23210/__export?project=...`) và ghi `diskPath` + `projectExportDir` lên `node.metadata`.
 2. **MCP `canvas-agent` cục bộ gọn nhẹ & an toàn**:
    - Hỗ trợ `canvas_get_state` với bộ lọc (`projectId`, `ids`, `types`, `status`, `keyword`, `selectedOnly`, `offset`, `limit`) và `canvas_get_nodes` để đọc chi tiết node không kèm `data:` khổng lồ.
    - Các lệnh ghi (`canvas_apply_ops` / `canvas_create_attachment_nodes`) kiểm tra `projectId` / `targetProjectId` chống ghi nhầm dự án và trả biên nhận delta gọn nhẹ.
-3. **Bàn Đạo Diễn 3D (`director-desk:studio`)**: plugin 3D dựng bối cảnh, đặt máy quay, ghi hình / chụp góc máy trực tiếp trên Canvas.
-4. **Plugin tài liệu & sơ đồ tự động bật**: `svg:vector` (Sơ đồ Vector SVG), `html:render` (Thẻ HTML / Infographic), `markdown:doc` (Bảng Markdown / Phân cảnh) và `export:folder`; trong đó `svg:vector` và `html:render` có nút **Xuất PNG** tạo node ảnh nối sẵn.
-5. **Thống kê API & Sức khỏe tài khoản**: bấm nút **Thống kê** trên thanh công cụ trên cùng để xem tổng lượt gọi, tỉ lệ thành công, độ trễ theo kênh, trạng thái điểm/hạn mức trực tiếp của tài khoản Google Flow & Gemini Web và nhật ký gọi API.
-6. **Trợ lý Kênh AI ngay cạnh phải**: mở bảng **Agent** và dùng tab **Trợ lý Kênh AI** (mặc định) để chat trực tiếp bằng kênh văn bản OpenAI-compatible đã cấu hình, có tool-calling thao tác trực tiếp trên Canvas; tab **Codex CLI** vẫn giữ nguyên kết nối MCP `:17371` chạy nền.
+3. **Đủ 7 plugin cục bộ tự động bật**: `export:folder`, `svg:vector`, `html:render` (có nút Xuất PNG 2×), `markdown:doc`, `director-desk:studio` (Bàn Đạo Diễn 3D), `panorama:viewer` (Ảnh 360°) và `sticky-note:note` (Ghi chú dán màu).
+4. **Thống kê API & Sức khỏe tài khoản**: bấm nút **Thống kê** trên thanh công cụ trên cùng để xem tổng lượt gọi, tỉ lệ thành công, độ trễ theo kênh, trạng thái điểm/hạn mức trực tiếp của tài khoản Google Flow & Gemini Web và nhật ký gọi API.
+5. **Trợ lý Kênh AI ngay cạnh phải**: mở bảng **Agent** và dùng tab **Trợ lý Kênh AI** (mặc định) để chat trực tiếp bằng kênh văn bản OpenAI-compatible đã cấu hình, có tool-calling thao tác trực tiếp trên Canvas; tab **Codex CLI** vẫn giữ nguyên kết nối MCP `:17371` chạy nền.

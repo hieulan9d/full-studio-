@@ -56,8 +56,8 @@ Hãy trả lời người dùng bằng tiếng Việt ngắn gọn, rõ ràng v�
 Quy tắc quan trọng:
 - Trước khi chỉnh sửa hoặc kết nối node có sẵn, gọi get_canvas_state hoặc get_nodes để lấy đúng ID và vị trí.
 - Khi tạo nhiều node, xếp gọn theo lưới (cách nhau ~420px ngang, ~340px dọc) để tránh chồng lên nhau.
-- Với diagram/sơ đồ/giao diện/ghi chú định dạng, dùng create_diagram_node với nodeType là "svg:vector", "html:render" hoặc "markdown:doc".
-- Khi tạo ảnh/video/âm thanh, dùng generate_image, generate_video, generate_audio; có thể truyền referenceNodeIds để nối ảnh tham chiếu.
+- Với plugin Canvas, dùng create_diagram_node cho 6 loại: "svg:vector" (sơ đồ SVG), "html:render" (thẻ HTML/infographic), "markdown:doc" (tài liệu/phân cảnh Markdown), "sticky-note:note" (ghi chú dán màu, hỗ trợ pluginColor), "director-desk:studio" (bàn đạo diễn 3D), "panorama:viewer" (xem ảnh toàn cảnh 360°). Ngoài ra hệ thống còn có plugin "export:folder" để xuất file theo nhóm chọn.
+- Khi tạo ảnh/video/âm thanh, dùng generate_image, generate_video, generate_audio; có thể truyền referenceNodeIds để nối ảnh tham chiếu (với 3D, chỉ truyền ID ảnh góc máy, không truyền video .webm).
 - Sau khi hoàn thành thao tác công cụ, tóm tắt ngắn gọn kết quả cho người dùng.`;
 
 const TOOL_DEFINITIONS = [
@@ -115,15 +115,19 @@ const TOOL_DEFINITIONS = [
         type: "function",
         function: {
             name: "create_diagram_node",
-            description: "Tạo node sơ đồ/tài liệu tương tác bằng plugin: svg:vector (SVG), html:render (HTML/CSS/JS), hoặc markdown:doc (Markdown).",
+            description: "Tạo node plugin trên Canvas: svg:vector (SVG), html:render (HTML/CSS/JS), markdown:doc (Markdown), sticky-note:note (ghi chú dán màu), director-desk:studio (bàn đạo diễn 3D), hoặc panorama:viewer (xem ảnh toàn cảnh 360°).",
             parameters: {
                 type: "object",
-                required: ["nodeType", "content"],
+                required: ["nodeType"],
                 properties: {
                     id: { type: "string" },
-                    nodeType: { type: "string", enum: ["svg:vector", "html:render", "markdown:doc"] },
+                    nodeType: {
+                        type: "string",
+                        enum: ["svg:vector", "html:render", "markdown:doc", "sticky-note:note", "director-desk:studio", "panorama:viewer"],
+                    },
                     title: { type: "string" },
-                    content: { type: "string", description: "Mã SVG, mã HTML hoặc nội dung Markdown." },
+                    content: { type: "string", description: "Mã SVG, mã HTML, nội dung Markdown hoặc chữ trên ghi chú (tùy chọn với director-desk:studio và panorama:viewer)." },
+                    pluginColor: { type: "string", description: "Mã màu nền tùy chọn cho sticky-note:note (ví dụ: #fde68a, #fca5a5, #fdba74, #a7f3d0, #bfdbfe, #ddd6fe)." },
                     x: { type: "number" },
                     y: { type: "number" },
                     width: { type: "number" },
@@ -420,24 +424,40 @@ function executeCanvasTool(name: string, rawArgs: string): { ok: boolean; data: 
     }
 
     if (name === "create_diagram_node") {
+        const pluginDefaults: Record<string, { title: string; width: number; height: number }> = {
+            "svg:vector": { title: "SVG Vector", width: 520, height: 360 },
+            "html:render": { title: "HTML Render", width: 560, height: 400 },
+            "markdown:doc": { title: "Tài liệu Markdown", width: 480, height: 420 },
+            "sticky-note:note": { title: "Ghi chú dán", width: 240, height: 200 },
+            "director-desk:studio": { title: "Bàn Đạo Diễn 3D", width: 350, height: 290 },
+            "panorama:viewer": { title: "Ảnh toàn cảnh 360°", width: 480, height: 300 },
+        };
         const nodeType = String(args.nodeType || "markdown:doc");
-        if (!["svg:vector", "html:render", "markdown:doc"].includes(nodeType)) {
+        const defaults = pluginDefaults[nodeType];
+        if (!defaults) {
             return { ok: false, data: { error: `nodeType không hợp lệ: ${nodeType}` }, summary: "Sai loại node" };
         }
         const id = typeof args.id === "string" && args.id.trim() ? args.id.trim() : `${nodeType.split(":")[0]}-${nanoid(8)}`;
         const fallbackPos = nextAutoPosition(snap, 0);
-        const content = String(args.content ?? "");
-        const defaultTitle = nodeType === "svg:vector" ? "SVG Vector" : nodeType === "html:render" ? "HTML Render" : "Ghi chú Markdown";
+        const metadata: Record<string, unknown> = { status: "idle" };
+        if (typeof args.content === "string") {
+            metadata.content = args.content;
+        } else if (nodeType !== "director-desk:studio" && nodeType !== "panorama:viewer") {
+            metadata.content = "";
+        }
+        if (nodeType === "sticky-note:note" && typeof args.pluginColor === "string" && args.pluginColor.trim()) {
+            metadata.pluginColor = args.pluginColor.trim();
+        }
         ctx.applyOps([
             {
                 type: "add_node",
                 id,
                 nodeType,
-                title: typeof args.title === "string" && args.title.trim() ? args.title.trim() : defaultTitle,
+                title: typeof args.title === "string" && args.title.trim() ? args.title.trim() : defaults.title,
                 position: { x: typeof args.x === "number" ? args.x : fallbackPos.x, y: typeof args.y === "number" ? args.y : fallbackPos.y },
-                width: typeof args.width === "number" ? args.width : 520,
-                height: typeof args.height === "number" ? args.height : 380,
-                metadata: { content, status: "idle" },
+                width: typeof args.width === "number" ? args.width : defaults.width,
+                height: typeof args.height === "number" ? args.height : defaults.height,
+                metadata,
             },
         ]);
         return { ok: true, data: { createdNodeId: id, nodeType }, summary: `Tạo ${nodeType}` };
