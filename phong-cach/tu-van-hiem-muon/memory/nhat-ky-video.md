@@ -37,3 +37,14 @@
 - 2026-11-30: người dùng đổi số thứ tự video xong của loạt phụ khoa thành **21-38** (= id 01-18 cộng 20), gồm cả ảnh bìa; id thư mục và `kich_ban.py` giữ nguyên. `done()` nhận tệp xong theo cả tên video.
 - 2026-11-30: dựng lại video 32 có 12 lượt icon theo lời (35,8 s). Chờ người dùng xem.
 - 2026-11-30: gắn icon 3D theo lời cho cả 18 video phụ khoa (21-38), 27 icon từ 3 ảnh lưới (gốc, A, D); lưới B, C chưa tạo (giấc ngủ, đau bụng, đồ ngọt, rau quả, vận động, hồ lô chưa có icon). Prompt và công cụ: `output/phu-khoa-18/tao-tay/{icon_luoi,icon_cat,dung_icon}.py`. Bản không icon: `ban-khong-icon/`. Chờ người dùng xem.
+- 2026-12-01: soạn kịch bản 20 video mới (id và số **39-58**, `output/phu-khoa-20/`, 100 clip 10 s, có sẵn DO_HOA và icon), không trùng lời hai loạt cũ. **Chờ người dùng duyệt** (`KICH-BAN-DUYET.md`); người dùng bảo duyệt xong thì tạo video và dựng luôn.
+- 2026-12-01: người dùng **duyệt** 20 video 39-58; đã đưa 100 node video (chưa chạy) lên canvas (`output/phu-khoa-20/len_canvas.py`, id `pk20-<số>-c<n>`). Chờ người dùng bấm tạo.
+- 2026-12-01: người dùng muốn tiết kiệm điểm: gộp 20 video 39-58 còn **4 clip** (80 clip 10 s, 23-28 âm tiết), `output/phu-khoa-20/gop4.py` (bản 5 clip: `kich_ban_5clip.py`). Chờ duyệt; 100 node cũ trên canvas chưa chạy, chưa thay.
+- 2026-12-01: người dùng **duyệt bản 4 clip**; đã thay 100 node cũ bằng 80 node (chưa chạy). Chờ người dùng bấm tạo, đề nghị video 39 trước.
+- 2026-12-01: dựng xong video **39-49** (4 clip/video, 26,4-29,5 s, -14,4 LUFS, khớp lời 98-100%, có thẻ chữ và icon) ở `output/phu-khoa-20/xong/`. 44 clip lấy từ `E:\XUAT-VIDEO\AI` (khớp bằng whisper). Còn 36 clip của 50-58 chưa tạo. Chờ người dùng xem.
+- 2026-12-02: dựng lại video 21–49 với SFX gọn (pop/ting), -14,4 LUFS; video 21–38 đổi tên từ 01–18.
+- 2026-12-07: dựng video 50–58 (phu-khoa-20) từ 36 clip canvas, SFX gọn pop/ting; 25–29 s, -14,4 LUFS, khớp lời 96–100%. Từ máy chưa nghe ra: 50 "rưỡi đến phần trăm", 51 "hai trăm miligam caffein", 53 "đến", 54 "beta", 55 "chần chừ".
+- 2026-12-07: người dùng xin thêm 20 video (59–78, output/phu-khoa-20b): đã viết kịch bản 4 clip, kiểm 0 cảnh báo, tạo 80 node trên canvas (pk20b-<id>-c<n>, hàng dưới các node cũ, Y=5600). Chờ người dùng duyệt kịch bản rồi bấm tạo.
+- 2026-12-07: dung video 59-71 (output/phu-khoa-20b/xong), -14.4 LUFS, 24-29 s; cho clip 72 (c3, c4) va 73-78.
+- 2026-12-07: dung them video 72-77; 78 cho node PK78-c1 (chua chay tren canvas).
+- 2026-12-07: dung video 78, du loat 59-78 (20 video).

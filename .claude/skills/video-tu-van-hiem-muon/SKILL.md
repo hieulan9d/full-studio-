@@ -11,7 +11,7 @@ Rút từ lần làm thật 16 video (2026-11-26). Công thức mẫu gốc: `ph
 - Người dẫn AI từ ảnh người dùng đưa (`output/hiem-muon-v01/ref/nguoi-dan.jpg`): áo blazer xanh đậm, bàn trắng.
 - Flow tạo **liền một lần** người dẫn + nền động + hình minh hoạ. Không tạo ảnh nền riêng, không tách nền.
 - Flow **không vẽ chữ**. Thẻ hook và phụ đề chèn lúc dựng.
-- Có SFX nhẹ; nhanh **1,1×**; cắt hết khoảng nghỉ.
+- Có SFX nhẹ, ít, tiếng phổ thông (chỉ pop và ting, không whoosh; chốt 2026-12-02); nhanh **1,1×**; cắt hết khoảng nghỉ.
 - Kiểu đồ hoạ duyệt 2026-11-27 (theo mẫu HTPM ngắn): thẻ hook vàng + 2 ô hình, chữ chốt lớn, thẻ ảnh hai bên đầu, dải ngày, thẻ mời bình luận, phụ đề tô vàng.
 - Hiệu ứng chữ duyệt 2026-11-27 (`scripts/hieu_ung.py`): bật phóng, thẻ trượt từ hai bên, vệt sáng quét, hạt lấp lánh, sóng chấm sau chữ chốt, phụ đề phóng nhoè, từ chưa đọc tô xám.
 - **Giữ nguyên nền AI của clip**: không thay nền, không tách người ghép nền, không làm tối hay làm mờ nền.

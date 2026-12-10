@@ -326,19 +326,16 @@ def build(vid, hook, recs, folder, out):
         side.append((dh.side_icon(name, k % 2), a, end))
 
     # sfx
-    events = [(0.05, "pop_b", -9, False), (hook_end, "pop_a", -10, False)]
-    for k, s in enumerate(starts[1:]):
-        events.append((s, "whoosh_b" if k % 2 else "whoosh_a", -15, True))
-        events.append((s + 0.08, "pop_c" if k % 2 else "pop_a", -11, False))
-    events += [(t, "whoosh_a", -17, True) for t in whooshes if min(abs(t - s) for s in starts) > 1.0]
-    events.append((max(0.0, total - 1.1), "sparkle_a", -14, False))
-    events += [(a, "pop_c", -13, False) for _, a, _ in items]
-    events += [(a, "pop_a", -18, False) for _, a, _ in side]
+    # SFX toi gian (2026-12-02): chi pop o hook + the chu, ting o icon va chot cuoi; khong whoosh
+    events = [(0.05, "pop_b", -11, False)]
+    events += [(a, "pop_a", -14, False) for _, a, _ in items]
+    events += [(a, "ting", -17, False) for _, a, _ in side]
+    events.append((max(0.0, total - 1.1), "ting", -15, False))
     if chot:
-        events.append((chot[1], "whoosh_b", -14, False))
+        events.append((chot[1], "pop_c", -14, False))
     mix = audio(tmp, SR, 2)
     for t, name, db, at_peak in events:
-        s = audio(f"{SFXDIR}/{name}.wav", SR, 2)
+        s = audio(f"{SFXDIR if name != 'ting' else ROOT + '/phong-cach/tu-van-hiem-muon/assets/sfx'}/{name}.wav", SR, 2)
         s *= 10 ** ((-3 + db) / 20) / float(np.abs(s).max())
         lead = int(np.argmax(np.abs(s).max(axis=1))) if at_peak else 0
         i = max(0, int(t * SR) - lead)
