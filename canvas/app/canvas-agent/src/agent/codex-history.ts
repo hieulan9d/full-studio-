@@ -92,7 +92,7 @@ export function threadMessages(thread: unknown, planUpdates: CodexPlanUpdate[] =
                 if (text) push({ id, role: "assistant", title: "Codex", text });
             }
             if (type === "mcpToolCall") {
-                const tool = String(field(item, "tool") || "工具调用");
+                const tool = String(field(item, "tool") || "Gọi công cụ");
                 const error = String(field(field(item, "error"), "message") || "");
                 const input = toolArguments(field(item, "arguments"));
                 push({ id, role: "tool", title: toolName(tool), text: error || toolHistorySummary(tool, item, input), detail: toolHistoryDetail(tool, item, input, error) });
@@ -100,39 +100,39 @@ export function threadMessages(thread: unknown, planUpdates: CodexPlanUpdate[] =
             if (type === "commandExecution") {
                 const command = String(field(item, "command") || "").trim();
                 const detail = commandDetail(item);
-                push({ id, role: "tool", title: "执行命令", text: command || (detail.status === "failed" ? "命令执行失败" : "命令已完成"), detail });
+                push({ id, role: "tool", title: "Chạy lệnh", text: command || (detail.status === "failed" ? "Thực thi lệnh thất bại" : "Đã hoàn thành lệnh"), detail });
             }
             if (type === "fileChange") {
                 const changes = arrayValue(field(item, "changes"));
                 const error = itemErrorMessage(item);
-                push({ id, role: "tool", title: "修改文件", text: error || fileChangeSummary(changes), detail: { kind: "file", status: itemStatus(item, error), files: changes.map((change) => ({ path: String(field(change, "path") || "未知文件"), action: changeKind(field(change, "kind")) })), ...(error ? { output: error } : {}) } });
+                push({ id, role: "tool", title: "Sửa tệp", text: error || fileChangeSummary(changes), detail: { kind: "file", status: itemStatus(item, error), files: changes.map((change) => ({ path: String(field(change, "path") || "Tệp không xác định"), action: changeKind(field(change, "kind")) })), ...(error ? { output: error } : {}) } });
             }
             if (type === "reasoning" && reasoningText && !reasoningAdded) {
                 const sourceItemIds = reasoningItems.map((item) => item.id);
-                push({ id: "synthetic:reasoning", role: "tool", title: "思考摘要", text: reasoningText, activityItems: Object.fromEntries(reasoningItems.map((item) => [item.id, item.text])), detail: { kind: "reasoning", status: reasoningStatus, sourceItemIds } });
+                push({ id: "synthetic:reasoning", role: "tool", title: "Tóm tắt suy luận", text: reasoningText, activityItems: Object.fromEntries(reasoningItems.map((item) => [item.id, item.text])), detail: { kind: "reasoning", status: reasoningStatus, sourceItemIds } });
                 reasoningAdded = true;
             }
             if (type === "plan") {
                 const text = String(field(item, "text") || "").trim();
                 const error = itemErrorMessage(item);
-                if (text || error) push({ id, role: "tool", title: "执行计划", text: error || text, detail: { kind: "plan", status: itemStatus(item, error), ...(error ? { output: error } : {}) } });
+                if (text || error) push({ id, role: "tool", title: "Kế hoạch thực hiện", text: error || text, detail: { kind: "plan", status: itemStatus(item, error), ...(error ? { output: error } : {}) } });
             }
             if (type === "webSearch") {
                 const error = itemErrorMessage(item);
-                push({ id, role: "tool", title: "搜索资料", text: error || webSearchSummary(item), detail: { kind: "search", status: itemStatus(item, error), rows: webSearchRows(item), ...(error ? { output: error } : {}) } });
+                push({ id, role: "tool", title: "Tìm kiếm thông tin", text: error || webSearchSummary(item), detail: { kind: "search", status: itemStatus(item, error), rows: webSearchRows(item), ...(error ? { output: error } : {}) } });
             }
             if (type === "imageView") {
                 const error = itemErrorMessage(item);
-                push({ id, role: "tool", title: "查看图片", text: error || String(field(item, "path") || "已查看图片"), detail: { kind: "image", status: itemStatus(item, error), ...(error ? { output: error } : {}) } });
+                push({ id, role: "tool", title: "Xem ảnh", text: error || String(field(item, "path") || "Đã xem ảnh"), detail: { kind: "image", status: itemStatus(item, error), ...(error ? { output: error } : {}) } });
             }
             if (type === "imageGeneration") {
                 const error = String(field(field(item, "error"), "message") || "");
                 const normalizedStatus = itemStatus(item, error);
-                push({ id, role: "tool", title: "内置生图", text: error || (normalizedStatus === "failed" ? "图片生成失败" : "图片生成完成"), detail: { kind: "image", status: normalizedStatus, savedPath: field(item, "savedPath"), ...(error ? { output: error } : {}) } });
+                push({ id, role: "tool", title: "Tạo ảnh tích hợp", text: error || (normalizedStatus === "failed" ? "Tạo ảnh thất bại" : "Đã tạo ảnh xong"), detail: { kind: "image", status: normalizedStatus, savedPath: field(item, "savedPath"), ...(error ? { output: error } : {}) } });
             }
             if (type === "contextCompaction") {
                 const error = itemErrorMessage(item);
-                push({ id, role: "tool", title: "整理上下文", text: error || "已整理当前对话，继续处理任务", detail: { kind: "context", status: itemStatus(item, error), ...(error ? { output: error } : {}) } });
+                push({ id, role: "tool", title: "Tối ưu ngữ cảnh", text: error || "Đã tối ưu ngữ cảnh hội thoại, tiếp tục xử lý tác vụ", detail: { kind: "context", status: itemStatus(item, error), ...(error ? { output: error } : {}) } });
             }
             if (type === "dynamicToolCall") {
                 const tool = String(field(item, "tool") || "");
@@ -143,7 +143,7 @@ export function threadMessages(thread: unknown, planUpdates: CodexPlanUpdate[] =
             if (type === "collabToolCall" || type === "collabAgentToolCall") {
                 const error = String(field(field(item, "error"), "message") || "");
                 const normalizedStatus = itemStatus(item, error);
-                push({ id, role: "tool", title: "协作处理", text: error || (normalizedStatus === "failed" ? "协作任务失败" : "已完成协作任务"), detail: { kind: "tool", status: normalizedStatus, ...(error ? { output: error } : {}) } });
+                push({ id, role: "tool", title: "Xử lý cộng tác", text: error || (normalizedStatus === "failed" ? "Tác vụ cộng tác thất bại" : "Đã hoàn thành tác vụ cộng tác"), detail: { kind: "tool", status: normalizedStatus, ...(error ? { output: error } : {}) } });
             }
         });
         if (planMessage && !planAdded) messages.push(planMessage);
@@ -432,8 +432,8 @@ function structuredPlanMessage(update: CodexPlanUpdate, threadId: string): Agent
         threadId,
         turnId: update.turnId,
         role: "tool",
-        title: "任务进度",
-        text: `已完成 ${completed}/${tasks.length} 项`,
+        title: "Tiến độ tác vụ",
+        text: `Đã hoàn thành ${completed}/${tasks.length} mục`,
         detail: { kind: "todo", status: planStatus(tasks, update.turnStatus), tasks, explanation: update.explanation || "" },
     };
 }
@@ -453,8 +453,8 @@ function planStatus(tasks: Array<{ status: string }>, turnStatus?: string) {
 
 /** 将常见 Codex 错误转换为普通用户可理解的提示。 */
 function userFacingCodexError(message: string) {
-    if (/selected model is at capacity/i.test(message)) return { title: "模型暂时繁忙", text: "当前选择的模型请求量过大，暂时无法处理。请稍后重试，或切换其他模型后再试。" };
-    return { title: "任务失败", text: message || "Codex 未能完成本次任务，请稍后重试。" };
+    if (/selected model is at capacity/i.test(message)) return { title: "Mô hình đang bận", text: "Mô hình hiện tại đang quá tải yêu cầu và tạm thời không thể xử lý. Vui lòng thử lại sau hoặc chuyển sang mô hình khác." };
+    return { title: "Tác vụ thất bại", text: message || "Codex không thể hoàn thành tác vụ này, vui lòng thử lại sau." };
 }
 
 /** 提取用户输入条目中的文本与附件占位信息。 */
@@ -464,8 +464,8 @@ function userInputText(content: unknown) {
         .map((item) => {
             const type = String(field(item, "type") || "");
             if (type === "text") return String(field(item, "text") || "");
-            if (type === "image" || type === "localImage") return "图片附件";
-            if (type === "mention") return `@${String(field(item, "name") || "文件")}`;
+            if (type === "image" || type === "localImage") return "Ảnh đính kèm";
+            if (type === "mention") return `@${String(field(item, "name") || "tệp")}`;
             return "";
         })
         .filter(Boolean)
@@ -499,8 +499,8 @@ function commandDetail(item: unknown) {
     const exitCode = field(item, "exitCode");
     const failed = Boolean(error) || field(item, "success") === false || status === "failed" || status === "error" || (typeof exitCode === "number" && exitCode !== 0);
     const rows = [
-        textRow("工作目录", field(item, "cwd")),
-        textRow("退出状态", exitCode),
+        textRow("Thư mục làm việc", field(item, "cwd")),
+        textRow("Mã thoát", exitCode),
         durationRow(field(item, "durationMs")),
     ].filter(Boolean);
     return { kind: "command", status: failed ? "failed" : status, rows, output: error || String(field(item, "aggregatedOutput") || "").trim() };
@@ -530,23 +530,23 @@ function aggregateItemStatus(statuses: string[]) {
 /** 生成 MCP 工具在对话中的结果摘要。 */
 function toolHistorySummary(tool: string, item: unknown, input: unknown) {
     const result = parseToolResult(field(item, "result"));
-    if (tool === "site_navigate") return `已打开${routeName(String(field(input, "path") || "/"))}`;
-    if (tool === "canvas_list_projects") return `共 ${numberValue(field(result, "total"))} 个画布`;
+    if (tool === "site_navigate") return `Đã mở ${routeName(String(field(input, "path") || "/"))}`;
+    if (tool === "canvas_list_projects") return `Tổng cộng ${numberValue(field(result, "total"))} bảng Canvas`;
     if (tool === "canvas_get_state") {
         const nodes = arrayValue(field(result, "nodes"));
         const connections = arrayValue(field(result, "connections"));
-        return Array.isArray(field(result, "nodes")) || Array.isArray(field(result, "connections")) ? canvasContentSummary(nodes, connections.length) : "已读取当前画布内容";
+        return Array.isArray(field(result, "nodes")) || Array.isArray(field(result, "connections")) ? canvasContentSummary(nodes, connections.length) : "Đã đọc nội dung Canvas hiện tại";
     }
-    if (tool === "canvas_get_selection") return "已读取当前选中内容";
-    if (tool === "prompts_search") return `找到 ${numberValue(field(result, "total"))} 条提示词`;
-    if (tool === "assets_list") return `共 ${numberValue(field(result, "total"))} 个资产`;
-    if (tool === "assets_add") return "已加入我的素材";
+    if (tool === "canvas_get_selection") return "Đã đọc vùng đang chọn";
+    if (tool === "prompts_search") return `Tìm thấy ${numberValue(field(result, "total"))} prompt`;
+    if (tool === "assets_list") return `Tổng cộng ${numberValue(field(result, "total"))} tài nguyên`;
+    if (tool === "assets_add") return "Đã thêm vào Tài nguyên của tôi";
     if (tool === "generation_get_status") {
         const summary = field(result, "summary");
-        return `共 ${numberValue(field(result, "total"))} 个任务，排队 ${numberValue(field(summary, "queued"))}，运行中 ${numberValue(field(summary, "running"))}，成功 ${numberValue(field(summary, "succeeded"))}，失败 ${numberValue(field(summary, "failed"))}`;
+        return `Tổng cộng ${numberValue(field(result, "total"))} tác vụ: đang chờ ${numberValue(field(summary, "queued"))}, đang chạy ${numberValue(field(summary, "running"))}, thành công ${numberValue(field(summary, "succeeded"))}, thất bại ${numberValue(field(summary, "failed"))}`;
     }
-    if (tool === "workbench_image_generate" || tool === "workbench_video_generate") return String(field(result, "note") || "已在工作台执行");
-    if (tool === "workbench_image_get_config" || tool === "workbench_video_get_config") return "已读取工作台配置";
+    if (tool === "workbench_image_generate" || tool === "workbench_video_generate") return String(field(result, "note") || "Đã thực thi trên bàn làm việc");
+    if (tool === "workbench_image_get_config" || tool === "workbench_video_get_config") return "Đã đọc cấu hình bàn làm việc";
     return "";
 }
 
@@ -560,16 +560,16 @@ function canvasContentSummary(nodes: unknown[], connections: number) {
     const known = new Set(["text", "image", "config", "video", "audio", "group"]);
     const other = Object.entries(counts).reduce((total, [type, count]) => total + (known.has(type) ? 0 : count), 0);
     const parts = [
-        counts.text ? `${counts.text} 个文本` : "",
-        counts.image ? `${counts.image} 张图片` : "",
-        counts.config ? `${counts.config} 个配置` : "",
-        counts.video ? `${counts.video} 个视频` : "",
-        counts.audio ? `${counts.audio} 个音频` : "",
-        counts.group ? `${counts.group} 个分组` : "",
-        other ? `${other} 个其他节点` : "",
-        connections ? `${connections} 条连线` : "",
+        counts.text ? `${counts.text} nút văn bản` : "",
+        counts.image ? `${counts.image} hình ảnh` : "",
+        counts.config ? `${counts.config} nút cấu hình` : "",
+        counts.video ? `${counts.video} video` : "",
+        counts.audio ? `${counts.audio} âm thanh` : "",
+        counts.group ? `${counts.group} nhóm` : "",
+        other ? `${other} nút khác` : "",
+        connections ? `${connections} kết nối` : "",
     ].filter(Boolean);
-    return parts.length ? parts.join("、") : "当前画布为空";
+    return parts.length ? parts.join(", ") : "Canvas hiện đang trống";
 }
 
 /** 从 MCP 历史结果中还原工具返回的数据。 */
@@ -588,11 +588,11 @@ function parseToolResult(result: unknown) {
 
 /** 提取工具参数中适合普通用户查看的信息。 */
 function toolInputRows(tool: string, input: unknown) {
-    if (tool === "site_navigate") return [textRow("目标页面", routeName(String(field(input, "path") || "/")))].filter(Boolean);
-    if (tool === "prompts_search") return [textRow("搜索内容", field(input, "query"))].filter(Boolean);
-    if (tool === "canvas_create_text_node") return [textRow("文本内容", field(input, "text"))].filter(Boolean);
-    if (tool === "canvas_apply_ops") return [textRow("操作内容", summarizeCanvasOps(arrayValue(field(input, "ops"))))].filter(Boolean);
-    if (tool === "canvas_create_attachment_nodes") return [textRow("图片数量", arrayValue(field(input, "attachmentIds")).length)].filter(Boolean);
+    if (tool === "site_navigate") return [textRow("Trang đích", routeName(String(field(input, "path") || "/")))].filter(Boolean);
+    if (tool === "prompts_search") return [textRow("Từ khóa tìm kiếm", field(input, "query"))].filter(Boolean);
+    if (tool === "canvas_create_text_node") return [textRow("Nội dung văn bản", field(input, "text"))].filter(Boolean);
+    if (tool === "canvas_apply_ops") return [textRow("Nội dung thao tác", summarizeCanvasOps(arrayValue(field(input, "ops"))))].filter(Boolean);
+    if (tool === "canvas_create_attachment_nodes") return [textRow("Số lượng ảnh", arrayValue(field(input, "attachmentIds")).length)].filter(Boolean);
     return [];
 }
 
@@ -602,42 +602,42 @@ function summarizeCanvasOps(ops: unknown[]) {
         if (type) result[type] = (result[type] || 0) + 1;
         return result;
     }, {});
-    return Object.entries(counts).map(([type, count]) => `${canvasOpLabel(type)} ${count}`).join("，");
+    return Object.entries(counts).map(([type, count]) => `${canvasOpLabel(type)} ${count}`).join(", ");
 }
 
 function canvasOpLabel(type: string) {
-    if (type === "add_node") return "新增节点";
-    if (type === "update_node") return "更新节点";
-    if (type === "delete_node") return "删除节点";
-    if (type === "delete_connections") return "删除连线";
-    if (type === "connect_nodes") return "连接";
-    if (type === "set_viewport") return "调整视图";
-    if (type === "select_nodes") return "选择节点";
-    if (type === "run_generation") return "触发生成";
+    if (type === "add_node") return "Thêm nút";
+    if (type === "update_node") return "Cập nhật nút";
+    if (type === "delete_node") return "Xóa nút";
+    if (type === "delete_connections") return "Xóa kết nối";
+    if (type === "connect_nodes") return "Kết nối";
+    if (type === "set_viewport") return "Điều chỉnh khung nhìn";
+    if (type === "select_nodes") return "Chọn nút";
+    if (type === "run_generation") return "Chạy tạo nội dung";
     return type;
 }
 
 /** 生成人类可读的文件变更摘要。 */
 function fileChangeSummary(changes: unknown[]) {
-    if (!changes.length) return "已完成文件修改";
-    const names = changes.slice(0, 3).map((change) => String(field(change, "path") || "未知文件"));
-    if (changes.length === 1) return `已${changeKind(field(changes[0], "kind"))} ${names[0]}`;
-    return `已修改 ${changes.length} 个文件：${names.join("、")}${changes.length > names.length ? " 等" : ""}`;
+    if (!changes.length) return "Đã hoàn tất sửa tệp";
+    const names = changes.slice(0, 3).map((change) => String(field(change, "path") || "Tệp không xác định"));
+    if (changes.length === 1) return `Đã ${changeKind(field(changes[0], "kind"))} ${names[0]}`;
+    return `Đã sửa ${changes.length} tệp: ${names.join(", ")}${changes.length > names.length ? "…" : ""}`;
 }
 
 /** 生成网页搜索摘要。 */
 function webSearchSummary(item: unknown) {
     const action = field(item, "action");
     const type = String(field(action, "type") || "");
-    if (type === "openPage") return `打开网页：${String(field(action, "url") || "")}`;
-    if (type === "findInPage") return `在网页中查找“${String(field(action, "pattern") || "内容")}”`;
-    return `搜索：${String(field(item, "query") || field(action, "query") || "相关资料")}`;
+    if (type === "openPage") return `Mở trang web: ${String(field(action, "url") || "")}`;
+    if (type === "findInPage") return `Tìm trong trang "${String(field(action, "pattern") || "nội dung")}"`;
+    return `Tìm kiếm: ${String(field(item, "query") || field(action, "query") || "tài liệu liên quan")}`;
 }
 
 /** 生成网页搜索详情行。 */
 function webSearchRows(item: unknown) {
     const action = field(item, "action");
-    return [textRow("关键词", field(item, "query") || field(action, "query")), textRow("网页", field(action, "url"))].filter(Boolean);
+    return [textRow("Từ khóa", field(item, "query") || field(action, "query")), textRow("Trang web", field(action, "url"))].filter(Boolean);
 }
 
 /** 从 reasoning 结构中提取可读文本。 */
@@ -666,7 +666,7 @@ function textRow(label: string, value: unknown) {
 /** 创建命令耗时详情行。 */
 function durationRow(value: unknown) {
     const duration = Number(value || 0);
-    return duration > 0 ? { label: "耗时", value: `${(duration / 1000).toFixed(1)} 秒` } : null;
+    return duration > 0 ? { label: "Thời lượng", value: `${(duration / 1000).toFixed(1)} giây` } : null;
 }
 
 /** 将未知数值转换为有限数字。 */
@@ -675,66 +675,66 @@ function numberValue(value: unknown) {
     return Number.isFinite(number) ? number : 0;
 }
 
-/** 将文件变更类型转换为中文。 */
+/** 将文件变更类型转换为越南语。 */
 function changeKind(value: unknown) {
-    if (value === "add") return "新增";
-    if (value === "delete") return "删除";
-    return "修改";
+    if (value === "add") return "thêm";
+    if (value === "delete") return "xóa";
+    return "sửa";
 }
 
-/** 将站点路由转换为中文页面名称。 */
+/** 将站点路由转换为越南语页面名称。 */
 function routeName(path: string) {
-    if (path === "/") return "首页";
-    if (path === "/canvas") return "画布页面";
-    if (path.startsWith("/canvas/")) return "指定画布";
-    if (path.startsWith("/image")) return "生图工作台";
-    if (path.startsWith("/video")) return "视频工作台";
-    if (path.startsWith("/prompts")) return "提示词中心";
-    if (path.startsWith("/assets")) return "我的素材";
-    if (path.startsWith("/config")) return "配置页面";
+    if (path === "/") return "Trang chủ";
+    if (path === "/canvas") return "Trang Canvas";
+    if (path.startsWith("/canvas/")) return "Canvas chỉ định";
+    if (path.startsWith("/image")) return "Bàn tạo ảnh";
+    if (path.startsWith("/video")) return "Bàn tạo video";
+    if (path.startsWith("/prompts")) return "Thư viện Prompt";
+    if (path.startsWith("/assets")) return "Tài nguyên của tôi";
+    if (path.startsWith("/config")) return "Trang cấu hình";
     return path;
 }
 
-/** 将 MCP 工具名称转换为聊天记录中的中文标题。 */
+/** 将 MCP 工具名称转换为聊天记录中的标题。 */
 function toolName(name: string) {
-    if (name === "imagegen" || name.endsWith("__imagegen")) return "生成图片";
-    if (name === "view_image" || name.endsWith("__view_image")) return "查看图片";
-    if (name === "exec" || name === "exec_command" || name.endsWith("__exec_command")) return "执行命令";
-    if (name === "apply_patch" || name.endsWith("__apply_patch")) return "修改文件";
-    if (name === "web__run" || name.endsWith("__web__run")) return "搜索资料";
-    if (name === "site_navigate") return "打开页面";
-    if (name === "canvas_list_projects") return "画布列表";
-    if (name === "canvas_apply_ops") return "画布操作";
-    if (name === "canvas_get_state") return "读取画布";
-    if (name === "canvas_get_selection") return "读取选区";
-    if (name === "canvas_export_snapshot") return "导出快照";
-    if (name === "canvas_create_node") return "创建节点";
-    if (name === "canvas_create_attachment_nodes") return "添加附件图片";
-    if (name === "canvas_create_text_node") return "创建文本";
-    if (name === "canvas_create_text_nodes") return "批量创建文本";
-    if (name === "canvas_create_config_node") return "创建生成配置";
-    if (name === "canvas_create_image_prompt_flow") return "创建生图流程";
-    if (name === "canvas_create_generation_flow") return "创建生成流程";
-    if (name === "canvas_generate_text") return "生成文本";
-    if (name === "canvas_generate_image") return "生成图片";
-    if (name === "canvas_generate_video") return "生成视频";
-    if (name === "canvas_generate_audio") return "生成音频";
-    if (name === "canvas_update_node") return "更新节点";
-    if (name === "canvas_update_node_text") return "更新文本";
-    if (name === "canvas_move_nodes") return "移动节点";
-    if (name === "canvas_resize_node") return "调整节点尺寸";
-    if (name === "canvas_delete_nodes") return "删除节点";
-    if (name === "canvas_connect_nodes") return "连接节点";
-    if (name === "canvas_select_nodes") return "选择节点";
-    if (name === "canvas_set_viewport") return "调整视口";
-    if (name === "canvas_run_generation") return "触发生成";
-    if (name === "workbench_image_get_config") return "生图配置";
-    if (name === "workbench_image_generate") return "生图工作台生成";
-    if (name === "workbench_video_get_config") return "视频配置";
-    if (name === "workbench_video_generate") return "视频创作台生成";
-    if (name === "prompts_search") return "搜索提示词";
-    if (name === "assets_list") return "资产列表";
-    if (name === "assets_add") return "添加资产";
-    if (name === "generation_get_status") return "生成任务状态";
-    return name ? `调用工具：${name}` : "工具操作";
+    if (name === "imagegen" || name.endsWith("__imagegen")) return "Tạo ảnh";
+    if (name === "view_image" || name.endsWith("__view_image")) return "Xem ảnh";
+    if (name === "exec" || name === "exec_command" || name.endsWith("__exec_command")) return "Chạy lệnh";
+    if (name === "apply_patch" || name.endsWith("__apply_patch")) return "Sửa tệp";
+    if (name === "web__run" || name.endsWith("__web__run")) return "Tìm kiếm thông tin";
+    if (name === "site_navigate") return "Mở trang";
+    if (name === "canvas_list_projects") return "Danh sách Canvas";
+    if (name === "canvas_apply_ops") return "Thao tác Canvas";
+    if (name === "canvas_get_state") return "Đọc Canvas";
+    if (name === "canvas_get_selection") return "Đọc vùng chọn";
+    if (name === "canvas_export_snapshot") return "Xuất bản chụp";
+    if (name === "canvas_create_node") return "Tạo nút";
+    if (name === "canvas_create_attachment_nodes") return "Thêm ảnh đính kèm";
+    if (name === "canvas_create_text_node") return "Tạo văn bản";
+    if (name === "canvas_create_text_nodes") return "Tạo hàng loạt văn bản";
+    if (name === "canvas_create_config_node") return "Tạo cấu hình sinh nội dung";
+    if (name === "canvas_create_image_prompt_flow") return "Tạo luồng sinh ảnh";
+    if (name === "canvas_create_generation_flow") return "Tạo luồng sinh nội dung";
+    if (name === "canvas_generate_text") return "Tạo văn bản";
+    if (name === "canvas_generate_image") return "Tạo ảnh";
+    if (name === "canvas_generate_video") return "Tạo video";
+    if (name === "canvas_generate_audio") return "Tạo âm thanh";
+    if (name === "canvas_update_node") return "Cập nhật nút";
+    if (name === "canvas_update_node_text") return "Cập nhật văn bản";
+    if (name === "canvas_move_nodes") return "Di chuyển nút";
+    if (name === "canvas_resize_node") return "Đổi kích thước nút";
+    if (name === "canvas_delete_nodes") return "Xóa nút";
+    if (name === "canvas_connect_nodes") return "Kết nối nút";
+    if (name === "canvas_select_nodes") return "Chọn nút";
+    if (name === "canvas_set_viewport") return "Điều chỉnh khung nhìn";
+    if (name === "canvas_run_generation") return "Chạy tạo nội dung";
+    if (name === "workbench_image_get_config") return "Cấu hình tạo ảnh";
+    if (name === "workbench_image_generate") return "Tạo ảnh trên bàn làm việc";
+    if (name === "workbench_video_get_config") return "Cấu hình tạo video";
+    if (name === "workbench_video_generate") return "Tạo video trên bàn làm việc";
+    if (name === "prompts_search") return "Tìm Prompt";
+    if (name === "assets_list") return "Danh sách tài nguyên";
+    if (name === "assets_add") return "Thêm tài nguyên";
+    if (name === "generation_get_status") return "Trạng thái tác vụ tạo";
+    return name ? `Gọi công cụ: ${name}` : "Thao tác công cụ";
 }

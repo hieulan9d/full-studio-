@@ -86,7 +86,7 @@ export class SkillStore {
             const paths = await this.safeExistingPaths(name);
             return await this.readDetail(name, paths.skillFile, paths.openAiFile);
         } catch (error) {
-            throw storeError(error, "读取 Skill 失败");
+            throw storeError(error, "Đọc Skill thất bại");
         }
     }
 
@@ -101,8 +101,8 @@ export class SkillStore {
             const skillDir = path.join(this.skillsPath, name);
             const existing = await lstatOptional(skillDir);
             if (existing) {
-                if (existing.isSymbolicLink()) throw new SkillStoreError("Skill 目录不能是符号链接或目录联接", 400);
-                throw new SkillStoreError("同名 Skill 已存在", 409);
+                if (existing.isSymbolicLink()) throw new SkillStoreError("Thư mục Skill không được là liên kết tượng trưng (symlink/junction)", 400);
+                throw new SkillStoreError("Skill cùng tên đã tồn tại", 409);
             }
             await fs.mkdir(skillDir);
             try {
@@ -138,7 +138,7 @@ export class SkillStore {
                     await this.writeOpenAi(paths.openAiFile, currentOpenAi.data, skillInterface);
                 } catch (error) {
                     if (!await restoreSkillFiles(paths.skillFile, currentSkill.raw, paths.openAiFile, currentOpenAi.raw)) {
-                        throw new SkillStoreError("Skill 更新失败且无法完全恢复，请检查本地文件", 500);
+                        throw new SkillStoreError("Cập nhật Skill thất bại và không thể khôi phục hoàn toàn, vui lòng kiểm tra tệp cục bộ", 500);
                     }
                     throw error;
                 }
@@ -159,28 +159,28 @@ export class SkillStore {
             await assertTreeHasNoLinks(paths.skillDir);
             const realRoot = await fs.realpath(this.skillsPath);
             const realSkill = await fs.realpath(paths.skillDir);
-            if (!inside(realRoot, realSkill)) throw new SkillStoreError("Skill 路径不安全", 400);
+            if (!inside(realRoot, realSkill)) throw new SkillStoreError("Đường dẫn Skill không an toàn", 400);
             await fs.rm(realSkill, { recursive: true });
         });
     }
 
     private mutate<T>(operation: () => Promise<T>): Promise<T> {
-        const result = this.writeQueue.catch(() => undefined).then(operation).catch((error) => { throw storeError(error, "修改 Skill 失败"); });
+        const result = this.writeQueue.catch(() => undefined).then(operation).catch((error) => { throw storeError(error, "Chỉnh sửa Skill thất bại"); });
         this.writeQueue = result.catch(() => undefined);
         return result;
     }
 
     private async ensureRoot() {
         const workspace = await lstatOptional(this.workspacePath);
-        if (!workspace) throw new SkillStoreError("站点工作空间不存在", 409);
-        if (workspace.isSymbolicLink()) throw new SkillStoreError("站点工作空间不能是符号链接或目录联接", 400);
-        if (!workspace.isDirectory()) throw new SkillStoreError("站点工作空间不是目录", 409);
+        if (!workspace) throw new SkillStoreError("Không gian làm việc không tồn tại", 409);
+        if (workspace.isSymbolicLink()) throw new SkillStoreError("Không gian làm việc không được là liên kết tượng trưng (symlink/junction)", 400);
+        if (!workspace.isDirectory()) throw new SkillStoreError("Không gian làm việc không phải là thư mục", 409);
         const agentsPath = path.join(this.workspacePath, ".agents");
         await ensurePlainDirectory(agentsPath);
         await ensurePlainDirectory(this.skillsPath);
         const realWorkspace = await fs.realpath(this.workspacePath);
         const realRoot = await fs.realpath(this.skillsPath);
-        if (!inside(realWorkspace, realRoot)) throw new SkillStoreError("Skill 根目录不安全", 400);
+        if (!inside(realWorkspace, realRoot)) throw new SkillStoreError("Thư mục gốc Skill không an toàn", 400);
     }
 
     private async safeExistingPaths(nameValue: string) {
@@ -188,37 +188,37 @@ export class SkillStore {
         await this.assertExistingRoot();
         const skillDir = path.join(this.skillsPath, name);
         const directory = await lstatOptional(skillDir);
-        if (!directory) throw new SkillStoreError("找不到指定 Skill", 404);
-        if (directory.isSymbolicLink() || !directory.isDirectory()) throw new SkillStoreError("Skill 目录不安全", 400);
+        if (!directory) throw new SkillStoreError("Không tìm thấy Skill chỉ định", 404);
+        if (directory.isSymbolicLink() || !directory.isDirectory()) throw new SkillStoreError("Thư mục Skill không an toàn", 400);
         const realRoot = await fs.realpath(this.skillsPath);
         const realSkill = await fs.realpath(skillDir);
-        if (!inside(realRoot, realSkill)) throw new SkillStoreError("Skill 路径不安全", 400);
+        if (!inside(realRoot, realSkill)) throw new SkillStoreError("Đường dẫn Skill không an toàn", 400);
         const skillFile = path.join(skillDir, "SKILL.md");
         const skillEntry = await lstatOptional(skillFile);
-        if (!skillEntry) throw new SkillStoreError("Skill 缺少 SKILL.md", 404);
-        if (skillEntry.isSymbolicLink() || !skillEntry.isFile()) throw new SkillStoreError("SKILL.md 路径不安全", 400);
+        if (!skillEntry) throw new SkillStoreError("Skill thiếu tệp SKILL.md", 404);
+        if (skillEntry.isSymbolicLink() || !skillEntry.isFile()) throw new SkillStoreError("Đường dẫn SKILL.md không an toàn", 400);
         const agentsDir = path.join(skillDir, "agents");
         const agentsEntry = await lstatOptional(agentsDir);
-        if (agentsEntry && (agentsEntry.isSymbolicLink() || !agentsEntry.isDirectory())) throw new SkillStoreError("Skill agents 目录不安全", 400);
+        if (agentsEntry && (agentsEntry.isSymbolicLink() || !agentsEntry.isDirectory())) throw new SkillStoreError("Thư mục agents của Skill không an toàn", 400);
         const openAiFile = path.join(agentsDir, "openai.yaml");
         const openAiEntry = await lstatOptional(openAiFile);
-        if (openAiEntry && (openAiEntry.isSymbolicLink() || !openAiEntry.isFile())) throw new SkillStoreError("openai.yaml 路径不安全", 400);
+        if (openAiEntry && (openAiEntry.isSymbolicLink() || !openAiEntry.isFile())) throw new SkillStoreError("Đường dẫn openai.yaml không an toàn", 400);
         return { skillDir, skillFile, openAiFile };
     }
 
     private async assertExistingRoot() {
         const workspace = await lstatOptional(this.workspacePath);
-        if (!workspace) throw new SkillStoreError("找不到指定 Skill", 404);
-        if (workspace.isSymbolicLink()) throw new SkillStoreError("站点工作空间不能是符号链接或目录联接", 400);
-        if (!workspace.isDirectory()) throw new SkillStoreError("找不到指定 Skill", 404);
+        if (!workspace) throw new SkillStoreError("Không tìm thấy Skill chỉ định", 404);
+        if (workspace.isSymbolicLink()) throw new SkillStoreError("Không gian làm việc không được là liên kết tượng trưng (symlink/junction)", 400);
+        if (!workspace.isDirectory()) throw new SkillStoreError("Không tìm thấy Skill chỉ định", 404);
         const agentsPath = path.join(this.workspacePath, ".agents");
         const agents = await lstatOptional(agentsPath);
         const root = await lstatOptional(this.skillsPath);
-        if (!agents || !root) throw new SkillStoreError("找不到指定 Skill", 404);
-        if (agents.isSymbolicLink() || !agents.isDirectory() || root.isSymbolicLink() || !root.isDirectory()) throw new SkillStoreError("Skill 路径中存在符号链接或目录联接", 400);
+        if (!agents || !root) throw new SkillStoreError("Không tìm thấy Skill chỉ định", 404);
+        if (agents.isSymbolicLink() || !agents.isDirectory() || root.isSymbolicLink() || !root.isDirectory()) throw new SkillStoreError("Đường dẫn Skill chứa liên kết tượng trưng (symlink/junction)", 400);
         const realWorkspace = await fs.realpath(this.workspacePath);
         const realRoot = await fs.realpath(this.skillsPath);
-        if (!inside(realWorkspace, realRoot)) throw new SkillStoreError("Skill 根目录不安全", 400);
+        if (!inside(realWorkspace, realRoot)) throw new SkillStoreError("Thư mục gốc Skill không an toàn", 400);
     }
 
     private async readDetail(name: string, skillFile: string, openAiFile: string): Promise<ManagedSkillDetail> {
@@ -267,53 +267,53 @@ function validName(value: string | undefined): value is string {
 
 function skillName(value: unknown) {
     const name = typeof value === "string" ? value : "";
-    if (!validName(name)) throw new SkillStoreError("Skill 名称只能包含小写字母、数字和连字符", 400);
+    if (!validName(name)) throw new SkillStoreError("Tên Skill chỉ được chứa chữ thường, chữ số và dấu gạch ngang", 400);
     return name;
 }
 
 function skillDescription(value: unknown) {
     const description = typeof value === "string" ? value.trim() : "";
-    if (!description) throw new SkillStoreError("请输入 Skill 描述", 400);
-    if (description.length > MAX_DESCRIPTION_LENGTH) throw new SkillStoreError("Skill 描述过长", 400);
-    if (description.includes("<") || description.includes(">")) throw new SkillStoreError("Skill 描述不能包含尖括号", 400);
+    if (!description) throw new SkillStoreError("Vui lòng nhập mô tả Skill", 400);
+    if (description.length > MAX_DESCRIPTION_LENGTH) throw new SkillStoreError("Mô tả Skill quá dài", 400);
+    if (description.includes("<") || description.includes(">")) throw new SkillStoreError("Mô tả Skill không được chứa dấu ngoặc nhọn (< hoặc >)", 400);
     return description;
 }
 
 function skillInstructions(value: unknown) {
     const instructions = typeof value === "string" ? value.trim() : "";
-    if (!instructions) throw new SkillStoreError("请输入 Skill 正文", 400);
-    if (Buffer.byteLength(instructions, "utf8") > MAX_INSTRUCTIONS_BYTES) throw new SkillStoreError("Skill 正文不能超过 256KiB", 400);
+    if (!instructions) throw new SkillStoreError("Vui lòng nhập nội dung Skill", 400);
+    if (Buffer.byteLength(instructions, "utf8") > MAX_INSTRUCTIONS_BYTES) throw new SkillStoreError("Nội dung Skill không được vượt quá 256KiB", 400);
     return instructions;
 }
 
 function skillInterfaceValue(value: unknown, name: string): ManagedSkillInterface | undefined {
     if (value === undefined || value === null) return undefined;
-    if (typeof value !== "object" || Array.isArray(value)) throw new SkillStoreError("Skill 界面元数据无效", 400);
+    if (typeof value !== "object" || Array.isArray(value)) throw new SkillStoreError("Dữ liệu giao diện Skill không hợp lệ", 400);
     const interfaceValue = value as Record<string, unknown>;
-    const displayName = optionalText(interfaceValue.displayName, "显示名称", MAX_DISPLAY_NAME_LENGTH);
-    const shortDescription = optionalText(interfaceValue.shortDescription, "简短描述", MAX_SHORT_DESCRIPTION_LENGTH);
-    const defaultPrompt = optionalText(interfaceValue.defaultPrompt, "默认提示词", MAX_DEFAULT_PROMPT_LENGTH);
-    if (shortDescription && shortDescription.length < MIN_SHORT_DESCRIPTION_LENGTH) throw new SkillStoreError(`简短描述不能少于 ${MIN_SHORT_DESCRIPTION_LENGTH} 个字符`, 400);
-    if (defaultPrompt && !new RegExp(`\\$${name}(?![A-Za-z0-9_-]|:[A-Za-z0-9_-])`).test(defaultPrompt)) throw new SkillStoreError(`默认提示词必须包含 $${name}`, 400);
+    const displayName = optionalText(interfaceValue.displayName, "Tên hiển thị", MAX_DISPLAY_NAME_LENGTH);
+    const shortDescription = optionalText(interfaceValue.shortDescription, "Mô tả ngắn", MAX_SHORT_DESCRIPTION_LENGTH);
+    const defaultPrompt = optionalText(interfaceValue.defaultPrompt, "Prompt mặc định", MAX_DEFAULT_PROMPT_LENGTH);
+    if (shortDescription && shortDescription.length < MIN_SHORT_DESCRIPTION_LENGTH) throw new SkillStoreError(`Mô tả ngắn không được ít hơn ${MIN_SHORT_DESCRIPTION_LENGTH} ký tự`, 400);
+    if (defaultPrompt && !new RegExp(`\\$${name}(?![A-Za-z0-9_-]|:[A-Za-z0-9_-])`).test(defaultPrompt)) throw new SkillStoreError(`Prompt mặc định phải chứa $${name}`, 400);
     return displayName || shortDescription || defaultPrompt ? { ...(displayName ? { displayName } : {}), ...(shortDescription ? { shortDescription } : {}), ...(defaultPrompt ? { defaultPrompt } : {}) } : undefined;
 }
 
 function optionalText(value: unknown, label: string, maxLength: number) {
     if (value === undefined || value === null || value === "") return undefined;
-    if (typeof value !== "string") throw new SkillStoreError(`${label}格式无效`, 400);
+    if (typeof value !== "string") throw new SkillStoreError(`Định dạng ${label} không hợp lệ`, 400);
     const text = value.trim();
-    if (text.length > maxLength) throw new SkillStoreError(`${label}过长`, 400);
+    if (text.length > maxLength) throw new SkillStoreError(`${label} quá dài`, 400);
     return text || undefined;
 }
 
 function expectedRevisionValue(value: unknown) {
     const expected = typeof value === "string" ? value : "";
-    if (!/^[a-f0-9]{64}$/.test(expected)) throw new SkillStoreError("Skill revision 无效，请重新加载后再试", 400);
+    if (!/^[a-f0-9]{64}$/.test(expected)) throw new SkillStoreError("Revision của Skill không hợp lệ, vui lòng tải lại rồi thử", 400);
     return expected;
 }
 
 function assertRevision(expected: string, current: string) {
-    if (expected !== current) throw new SkillStoreError("Skill 已被其他窗口或外部编辑器修改，请重新加载后再试", 409);
+    if (expected !== current) throw new SkillStoreError("Skill đã bị thay đổi bởi cửa sổ khác hoặc trình soạn thảo ngoài, vui lòng tải lại rồi thử", 409);
 }
 
 function serializeSkill(frontmatter: Record<string, unknown>, instructions: string) {
@@ -326,10 +326,10 @@ async function readSkill(filePath: string, expectedName: string): Promise<SkillD
     try {
         parsed = matter(raw);
     } catch {
-        throw new SkillStoreError("SKILL.md frontmatter 格式无效", 409);
+        throw new SkillStoreError("Định dạng frontmatter của SKILL.md không hợp lệ", 409);
     }
     const frontmatter = recordValue(parsed.data);
-    if (frontmatter.name !== expectedName) throw new SkillStoreError("SKILL.md 中的名称与目录不一致", 409);
+    if (frontmatter.name !== expectedName) throw new SkillStoreError("Tên trong SKILL.md không khớp với tên thư mục", 409);
     return {
         raw,
         frontmatter,
@@ -348,10 +348,10 @@ async function readOpenAi(filePath: string, expectedName: string): Promise<OpenA
         if (parsed !== null && parsed !== undefined && (typeof parsed !== "object" || Array.isArray(parsed))) throw new Error("invalid document");
         data = recordValue(parsed);
     } catch {
-        throw new SkillStoreError("agents/openai.yaml 格式无效", 409);
+        throw new SkillStoreError("Định dạng agents/openai.yaml không hợp lệ", 409);
     }
     if (data.interface !== undefined && data.interface !== null && (typeof data.interface !== "object" || Array.isArray(data.interface))) {
-        throw new SkillStoreError("agents/openai.yaml interface 格式无效", 409);
+        throw new SkillStoreError("Định dạng interface trong agents/openai.yaml không hợp lệ", 409);
     }
     const value = data.interface as Record<string, unknown> | null | undefined;
     const skillInterface = skillInterfaceValue({ displayName: value?.display_name, shortDescription: value?.short_description, defaultPrompt: value?.default_prompt }, expectedName);
@@ -397,14 +397,14 @@ async function ensurePlainDirectory(directory: string) {
         await fs.mkdir(directory);
         return;
     }
-    if (entry.isSymbolicLink() || !entry.isDirectory()) throw new SkillStoreError("Skill 路径中存在符号链接或目录联接", 400);
+    if (entry.isSymbolicLink() || !entry.isDirectory()) throw new SkillStoreError("Đường dẫn Skill chứa liên kết tượng trưng (symlink/junction)", 400);
 }
 
 async function assertTreeHasNoLinks(directory: string): Promise<void> {
     for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
         const entryPath = path.join(directory, entry.name);
         const metadata = await fs.lstat(entryPath);
-        if (metadata.isSymbolicLink()) throw new SkillStoreError("Skill 目录中存在符号链接或目录联接，无法删除", 400);
+        if (metadata.isSymbolicLink()) throw new SkillStoreError("Thư mục Skill chứa liên kết tượng trưng (symlink/junction), không thể xóa", 400);
         if (metadata.isDirectory()) await assertTreeHasNoLinks(entryPath);
     }
 }
@@ -433,7 +433,7 @@ function nodeErrorCode(error: unknown) {
 
 function storeError(error: unknown, fallback: string) {
     if (error instanceof SkillStoreError) return error;
-    if (nodeErrorCode(error) === "ENOENT") return new SkillStoreError("找不到指定 Skill", 404);
-    if (["EEXIST", "ENOTEMPTY", "EPERM", "EACCES"].includes(nodeErrorCode(error))) return new SkillStoreError("Skill 文件当前无法修改", 409);
+    if (nodeErrorCode(error) === "ENOENT") return new SkillStoreError("Không tìm thấy Skill chỉ định", 404);
+    if (["EEXIST", "ENOTEMPTY", "EPERM", "EACCES"].includes(nodeErrorCode(error))) return new SkillStoreError("Tệp Skill hiện không thể chỉnh sửa", 409);
     return new SkillStoreError(fallback, 500);
 }

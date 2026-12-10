@@ -123,15 +123,48 @@ export async function fetchAgentJson<T>(endpoint: string, token: string, path: s
     return data;
 }
 
-export async function discoverAgentConfig(endpoint: string) {
+export async function discoverAgentConfig(endpoint: string): Promise<AgentConfigResponse | null> {
+    let desktopCfg: { ok?: boolean; url?: string; token?: string } | null = null;
     try {
-        const res = await fetch(`${endpoint}/config`);
-        if (!res.ok) return null;
-        const data = (await res.json()) as AgentConfigResponse;
-        return data.ok ? data : null;
+        const getAgentConfig = typeof window !== "undefined"
+            ? (window as unknown as { desktop?: { getAgentConfig?: () => Promise<{ ok?: boolean; url?: string; token?: string } | null> } }).desktop?.getAgentConfig
+            : undefined;
+        if (typeof getAgentConfig === "function") {
+            const cfg = await getAgentConfig();
+            if (cfg?.ok) desktopCfg = cfg;
+        }
     } catch {
-        return null;
+        desktopCfg = null;
     }
+
+    const target = (desktopCfg?.url || endpoint).trim().replace(/\/$/, "");
+    try {
+        const res = await fetch(`${target}/config`);
+        if (res.ok) {
+            const data = (await res.json()) as AgentConfigResponse;
+            if (data.ok) {
+                const token = data.token || desktopCfg?.token;
+                return {
+                    ...data,
+                    url: data.url || target,
+                    ...(token ? { token, hasToken: true } : {}),
+                };
+            }
+        }
+    } catch {
+        // Fall through to desktop bridge config if available.
+    }
+
+    if (desktopCfg?.ok) {
+        return {
+            ok: true,
+            url: target,
+            token: desktopCfg.token,
+            hasToken: Boolean(desktopCfg.token),
+        };
+    }
+
+    return null;
 }
 
 function jsonPost(body: unknown): RequestInit {

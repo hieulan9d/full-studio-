@@ -247,7 +247,9 @@ export function AgentToolCard({ title, text, detail, theme }: { title: string; t
     if (kind === "command") return <AgentCommandGroup items={[{ id: title, text, detail }]} theme={theme} />;
     const state = toolCardState(title, text, detail);
     const view = userDetail(detail);
-    const showText = title !== "读取画布" || text !== "已读取当前画布内容";
+    const isReadCanvasTitle = title === "读取画布" || title === "Đọc canvas" || title === "Read canvas" || title === i18n.t("agent.eventExtra.tools.readCanvas");
+    const isCanvasReadText = text === "已读取当前画布内容" || text === "Đã đọc nội dung canvas hiện tại" || text === "Current canvas read" || text === i18n.t("agent.eventMore.canvasRead");
+    const showText = !isReadCanvasTitle || !isCanvasReadText;
     const className = "group min-w-0 rounded-xl border px-3 py-2.5 text-left";
     const style = { borderColor: theme.node.stroke, background: "transparent", color: theme.node.text };
     const content = (
@@ -523,11 +525,11 @@ function toolCardState(title: string, text: string, detail?: unknown) {
     const raw = `${title} ${text} ${normalizeText(objectField(detail, "error"))}`;
     const lower = raw.toLowerCase();
     const status = String(objectField(detail, "status") || "").toLowerCase();
-    if (status === "noop" || /未生效|无需|没有找到|没有.*可|已存在/.test(raw)) return { label: tr("noEffect"), color: "#d97706", icon: <CircleAlert className="size-4" />, isError: false };
-    if (["declined", "rejected", "cancelled", "canceled"].includes(status) || /拒绝|取消/.test(raw)) return { label: tr("canceled"), color: "#dc2626", icon: <XCircle className="size-4" />, isError: true };
-    if (["failed", "error"].includes(status) || /失败|错误/.test(raw) || lower.includes("failed") || lower.includes("error")) return { label: tr("failed"), color: "#dc2626", icon: <XCircle className="size-4" />, isError: true };
+    if (status === "noop" || /未生效|无需|没有找到|没有.*可|已存在|không có thay đổi|không cần|không tìm thấy|đã tồn tại/i.test(raw)) return { label: tr("noEffect"), color: "#d97706", icon: <CircleAlert className="size-4" />, isError: false };
+    if (["declined", "rejected", "cancelled", "canceled"].includes(status) || /拒绝|取消|từ chối|đã hủy|bị hủy/i.test(raw)) return { label: tr("canceled"), color: "#dc2626", icon: <XCircle className="size-4" />, isError: true };
+    if (["failed", "error"].includes(status) || /失败|错误|thất bại|lỗi/i.test(raw) || lower.includes("failed") || lower.includes("error")) return { label: tr("failed"), color: "#dc2626", icon: <XCircle className="size-4" />, isError: true };
     if (["inprogress", "in_progress", "running", "started", "pending"].includes(status)) return { label: tr("running"), color: "#d97706", icon: <LoaderCircle className="size-4 animate-spin" />, isError: false };
-    if (["completed", "succeeded", "success"].includes(status) || /完成|成功/.test(raw)) return { label: tr("completed"), color: "#16a34a", icon: <CheckCircle2 className="size-4" />, isError: false };
+    if (["completed", "succeeded", "success"].includes(status) || /完成|成功|hoàn thành|hoàn tất|thành công/i.test(raw)) return { label: tr("completed"), color: "#16a34a", icon: <CheckCircle2 className="size-4" />, isError: false };
     return { label: tr("recorded"), color: "#2563eb", icon: <Wrench className="size-4" />, isError: false };
 }
 

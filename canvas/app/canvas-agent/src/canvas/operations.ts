@@ -8,66 +8,67 @@ export type CanvasToolRequest = { name: "canvas_apply_ops"; input: Record<string
 
 /** 将上层画布工具调用转换为前端可执行的批量操作。 */
 export function buildCanvasToolRequest(name: ToolName, input: Record<string, unknown>, state: CanvasSnapshot | null): CanvasToolRequest {
-    if (name === "canvas_apply_ops") return { name, input };
+    const projectId = typeof input.projectId === "string" && input.projectId.trim() ? input.projectId.trim() : undefined;
+    if (name === "canvas_apply_ops") return { name, input: { ...input, ...(projectId ? { projectId } : {}) } };
     if (name === "canvas_create_node") {
         const data = input as { nodeType: CanvasNodeType; title?: string; x?: number; y?: number; width?: number; height?: number; metadata?: Record<string, unknown> };
-        return applyOps([{ type: "add_node", nodeType: data.nodeType, title: data.title, position: { x: data.x ?? nextCanvasX(state), y: data.y ?? 0 }, width: data.width, height: data.height, metadata: data.metadata }]);
+        return applyOps([{ type: "add_node", nodeType: data.nodeType, title: data.title, position: { x: data.x ?? nextCanvasX(state), y: data.y ?? 0 }, width: data.width, height: data.height, metadata: data.metadata }], projectId);
     }
     if (name === "canvas_create_text_node") {
         const data = input as { text?: string; x?: number; y?: number; title?: string; width?: number; height?: number };
-        return applyOps([textNodeOp(data, data.x ?? nextCanvasX(state), data.y ?? 0)]);
+        return applyOps([textNodeOp(data, data.x ?? nextCanvasX(state), data.y ?? 0)], projectId);
     }
     if (name === "canvas_create_text_nodes") {
         const data = input as { items: Array<{ text: string; title?: string; x?: number; y?: number; width?: number; height?: number }>; x?: number; y?: number; gap?: number; direction?: "row" | "column" };
         const x = Number(data.x ?? nextCanvasX(state));
         const y = Number(data.y ?? 0);
         const gap = Number(data.gap ?? 40);
-        return applyOps(data.items.map((item, index) => textNodeOp(item, item.x ?? (data.direction === "row" ? x + index * (340 + gap) : x), item.y ?? (data.direction === "row" ? y : y + index * (240 + gap)))));
+        return applyOps(data.items.map((item, index) => textNodeOp(item, item.x ?? (data.direction === "row" ? x + index * (340 + gap) : x), item.y ?? (data.direction === "row" ? y : y + index * (240 + gap)))), projectId);
     }
-    if (name === "canvas_create_image_prompt_flow") return applyOps(generationFlowOps({ ...input, mode: "image" }, state));
+    if (name === "canvas_create_image_prompt_flow") return applyOps(generationFlowOps({ ...input, mode: "image" }, state), projectId);
     if (name === "canvas_create_config_node") {
         const x = Number(input.x ?? nextCanvasX(state));
         const y = Number(input.y ?? 0);
         const configId = `config-${crypto.randomUUID()}`;
         const mode = generationMode(input.mode);
         const prompt = String(input.prompt || "");
-        return applyOps([configNodeOp(configId, input, x, y), ...(input.autoRun ? [runGenerationOp(configId, mode, prompt)] : [])]);
+        return applyOps([configNodeOp(configId, input, x, y), ...(input.autoRun ? [runGenerationOp(configId, mode, prompt)] : [])], projectId);
     }
-    if (name === "canvas_create_generation_flow") return applyOps(generationFlowOps(input, state));
+    if (name === "canvas_create_generation_flow") return applyOps(generationFlowOps(input, state), projectId);
     if (name === "canvas_generate_text" || name === "canvas_generate_image" || name === "canvas_generate_video" || name === "canvas_generate_audio") {
-        return applyOps(generationFlowOps({ ...input, mode: name.replace("canvas_generate_", ""), autoRun: true }, state));
+        return applyOps(generationFlowOps({ ...input, mode: name.replace("canvas_generate_", ""), autoRun: true }, state), projectId);
     }
     if (name === "canvas_update_node") {
         const data = input as { id: string; patch?: Record<string, unknown>; metadata?: Record<string, unknown> };
-        return applyOps([{ type: "update_node", id: data.id, patch: data.patch, metadata: data.metadata }]);
+        return applyOps([{ type: "update_node", id: data.id, patch: data.patch, metadata: data.metadata }], projectId);
     }
     if (name === "canvas_update_node_text") {
         const data = input as { id: string; text: string; title?: string };
-        return applyOps([{ type: "update_node", id: data.id, patch: { ...(data.title ? { title: data.title } : {}) }, metadata: { content: data.text, status: "success" } }]);
+        return applyOps([{ type: "update_node", id: data.id, patch: { ...(data.title ? { title: data.title } : {}) }, metadata: { content: data.text, status: "success" } }], projectId);
     }
     if (name === "canvas_move_nodes") {
         const data = input as { items: Array<{ id: string; x?: number; y?: number; dx?: number; dy?: number }> };
         return applyOps(data.items.map((item) => {
             const current = findNode(state, item.id);
             return { type: "update_node", id: item.id, patch: { position: { x: item.x ?? ((current?.position.x || 0) + (item.dx || 0)), y: item.y ?? ((current?.position.y || 0) + (item.dy || 0)) } } };
-        }));
+        }), projectId);
     }
     if (name === "canvas_resize_node") {
         const data = input as { id: string; width: number; height: number; freeResize?: boolean };
-        return applyOps([{ type: "update_node", id: data.id, patch: { width: data.width, height: data.height }, metadata: data.freeResize === undefined ? undefined : { freeResize: data.freeResize } }]);
+        return applyOps([{ type: "update_node", id: data.id, patch: { width: data.width, height: data.height }, metadata: data.freeResize === undefined ? undefined : { freeResize: data.freeResize } }], projectId);
     }
-    if (name === "canvas_delete_nodes") return applyOps([{ type: "delete_node", ids: (input as { ids: string[] }).ids }]);
+    if (name === "canvas_delete_nodes") return applyOps([{ type: "delete_node", ids: (input as { ids: string[] }).ids }], projectId);
     if (name === "canvas_connect_nodes") {
         const data = input as { connections: Array<{ fromNodeId: string; toNodeId: string }> };
-        return applyOps(data.connections.map((connection) => ({ type: "connect_nodes", ...connection })));
+        return applyOps(data.connections.map((connection) => ({ type: "connect_nodes", ...connection })), projectId);
     }
-    if (name === "canvas_select_nodes") return applyOps([{ type: "select_nodes", ids: (input as { ids: string[] }).ids }]);
-    if (name === "canvas_set_viewport") return applyOps([{ type: "set_viewport", viewport: (input as { viewport: unknown }).viewport }]);
+    if (name === "canvas_select_nodes") return applyOps([{ type: "select_nodes", ids: (input as { ids: string[] }).ids }], projectId);
+    if (name === "canvas_set_viewport") return applyOps([{ type: "set_viewport", viewport: (input as { viewport: unknown }).viewport }], projectId);
     if (name === "canvas_run_generation") {
         const data = input as { nodeId: string; mode?: string; prompt?: string };
-        return applyOps([runGenerationOp(data.nodeId, generationMode(data.mode), data.prompt)]);
+        return applyOps([runGenerationOp(data.nodeId, generationMode(data.mode), data.prompt)], projectId);
     }
-    throw new Error(`未知工具：${name}`);
+    throw new Error(`Công cụ không xác định: ${name}`);
 }
 
 /** 按最大边限制计算附件图片节点尺寸，并保持原始比例。 */
@@ -77,8 +78,8 @@ export function fitAttachmentNodeSize(width: number, height: number) {
 }
 
 /** 创建统一的批量画布操作请求。 */
-function applyOps(ops: unknown[]): CanvasToolRequest {
-    return { name: "canvas_apply_ops", input: { ops } };
+function applyOps(ops: unknown[], projectId?: string): CanvasToolRequest {
+    return { name: "canvas_apply_ops", input: { ops, ...(projectId ? { projectId } : {}) } };
 }
 
 /** 创建文本节点操作。 */
@@ -136,7 +137,7 @@ function generationFlowOps(input: Record<string, unknown>, state: CanvasSnapshot
         && prompt.replace(/@\[node:[\w-]+\]/g, "").trim() === "";
     const tokens = reuseReferences ? referenceNodeIds.map((id) => `@[node:${id}]`) : [`@[node:${textId}]`, ...referenceNodeIds.map((id) => `@[node:${id}]`)];
     return [
-        ...(reuseReferences ? [] : [textNodeOp({ id: textId, text: prompt, title: String(input.title || "提示词") }, x, y)]),
+        ...(reuseReferences ? [] : [textNodeOp({ id: textId, text: prompt, title: String(input.title || "Prompt") }, x, y)]),
         configNodeOp(configId, { ...input, prompt: tokens.join("\n") }, x + 420, y),
         ...(reuseReferences ? [] : [{ type: "connect_nodes", fromNodeId: textId, toNodeId: configId }]),
         ...referenceNodeIds.map((fromNodeId) => ({ type: "connect_nodes", fromNodeId, toNodeId: configId })),
@@ -157,10 +158,10 @@ function generationMode(value: unknown): "text" | "image" | "video" | "audio" {
 
 /** 获取生成模式对应的默认节点标题。 */
 function generationTitle(mode: "text" | "image" | "video" | "audio") {
-    if (mode === "text") return "文本生成";
-    if (mode === "video") return "视频生成";
-    if (mode === "audio") return "音频生成";
-    return "图片生成";
+    if (mode === "text") return "Tạo văn bản";
+    if (mode === "video") return "Tạo video";
+    if (mode === "audio") return "Tạo âm thanh";
+    return "Tạo ảnh";
 }
 
 /** 按节点 ID 查找当前画布节点。 */

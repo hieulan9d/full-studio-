@@ -25,3 +25,14 @@ test("generation flow still creates a prompt node for prose prompts", () => {
     const config = ops.find((op) => op.type === "add_node" && op.nodeType === "config");
     assert.match(String(config?.metadata?.prompt), /@\[node:text-/);
 });
+
+test("buildCanvasToolRequest preserves projectId and supports plugin node types", () => {
+    const req = buildCanvasToolRequest("canvas_create_node", { nodeType: "svg:vector", title: "Logo", projectId: "proj-42" }, null);
+    assert.equal(req.name, "canvas_apply_ops");
+    assert.equal(req.input.projectId, "proj-42");
+    const ops = req.input.ops as Array<Record<string, unknown>>;
+    assert.equal(ops[0].nodeType, "svg:vector");
+
+    const textReq = buildCanvasToolRequest("canvas_create_text_node", { text: "hello", projectId: "proj-99" }, null);
+    assert.equal(textReq.input.projectId, "proj-99");
+});

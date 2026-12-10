@@ -6,15 +6,21 @@ import { useVersionCheck } from "@/hooks/use-version-check";
 import { APP_VERSION } from "@/constant/env";
 
 function getTagColor(type: string) {
-    if (type === "新增" || type === "Added") return "green";
-    if (type === "修复" || type === "Fixed") return "red";
-    if (type === "调整" || type === "Changed") return "blue";
-    if (type === "文档" || type === "Docs") return "purple";
+    if (type === "新增" || type === "Added" || type === "Thêm mới") return "green";
+    if (type === "修复" || type === "Fixed" || type === "Sửa lỗi") return "red";
+    if (type === "调整" || type === "Changed" || type === "Thay đổi") return "blue";
+    if (type === "文档" || type === "Docs" || type === "Tài liệu") return "purple";
     return "default";
 }
 
 function releaseTypeLabel(type: string, t: TFunction) {
-    const key = ({ 新增: "added", 修复: "fixed", 调整: "changed", 优化: "optimized", 文档: "docs" } as Record<string, string>)[type];
+    const key = ({
+        新增: "added", Added: "added", "Thêm mới": "added",
+        修复: "fixed", Fixed: "fixed", "Sửa lỗi": "fixed",
+        调整: "changed", Changed: "changed", "Thay đổi": "changed",
+        优化: "optimized", Optimized: "optimized", "Tối ưu": "optimized",
+        文档: "docs", Docs: "docs", "Tài liệu": "docs",
+    } as Record<string, string>)[type];
     return key ? t(`version.types.${key}`) : type;
 }
 

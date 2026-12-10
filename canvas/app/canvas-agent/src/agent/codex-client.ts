@@ -68,7 +68,11 @@ export class CodexAppClient {
     /** 启动并初始化 Codex app-server。 */
     static async start(emit: AgentEmit, onExit: () => void) {
         logger.info("Starting Codex app-server", { executable: process.execPath, codex: codexBin() });
-        const child = spawn(process.execPath, [codexBin(), "app-server", "--stdio"], { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+        const child = spawn(process.execPath, [codexBin(), "app-server", "--stdio"], {
+            stdio: ["pipe", "pipe", "pipe"],
+            env: { ...process.env, ...(process.versions.electron ? { ELECTRON_RUN_AS_NODE: "1" } : {}) },
+            windowsHide: true,
+        });
         const client = new CodexAppClient(child, emit);
         let stopped = false;
         const stop = () => {
@@ -110,7 +114,7 @@ export class CodexAppClient {
         let threadId = "";
         try {
             const { thread } = await this.request("thread/start", { ...threadSettings(permissionMode), ...(cwd ? { cwd } : {}), threadSource: "user" });
-            if (!thread.id) throw new Error("Codex app-server 没有返回 thread id");
+            if (!thread.id) throw new Error("Codex app-server không trả về thread id");
             threadId = thread.id;
             if (preheat) {
                 this.preheatingThreadIds.add(threadId);
@@ -139,7 +143,7 @@ export class CodexAppClient {
         try {
             if (preheat) this.preheatingThreadIds.add(threadId);
             const { thread } = await this.request("thread/resume", { threadId, ...threadSettings(permissionMode), ...(cwd ? { cwd } : {}) });
-            if (!thread.id) throw new Error("Codex app-server 没有返回 thread id");
+            if (!thread.id) throw new Error("Codex app-server không trả về thread id");
             if (preheat) await this.completeMcpPreheat(thread.id);
             return thread;
         } finally {
@@ -228,7 +232,7 @@ export class CodexAppClient {
         try {
             const { turn } = await this.request("turn/start", { threadId, input: codexInput(prompt, images, skill), ...(outputSchema ? skillDraftTurnSettings() : turnSettings(permissionMode)), ...(model ? { model } : {}), ...(effort ? { effort } : {}), ...(outputSchema ? { outputSchema } : {}) }, Boolean(outputSchema));
             const turnId = turn.id;
-            if (!turnId) throw new Error("Codex app-server 没有返回 turn id");
+            if (!turnId) throw new Error("Codex app-server không trả về turn id");
             pendingStart.turnId = turnId;
             this.currentTurnId = turnId;
             this.notifyTurnStarted(threadId, turnId, pendingStart);
@@ -258,7 +262,7 @@ export class CodexAppClient {
         this.silentThreadIds.add(threadId);
         const result = await this.startTurn(threadId, prompt, [], "request", model, effort, undefined, undefined, undefined, outputSchema);
         const output = String(field(result, "output") || "").trim();
-        if (!output) throw new Error("Codex 没有返回 Skill 草稿");
+        if (!output) throw new Error("Codex không trả về bản nháp Skill");
         return output;
     }
 
@@ -299,7 +303,7 @@ export class CodexAppClient {
         try {
             const result = await this.request(method, params, true);
             const thread = result.thread;
-            if (!thread.id) throw new Error("Codex app-server 没有返回 thread id");
+            if (!thread.id) throw new Error("Codex app-server không trả về thread id");
             this.silentThreadIds.add(thread.id);
             return thread;
         } finally {
@@ -310,7 +314,7 @@ export class CodexAppClient {
 
     /** 发送 JSON-RPC 请求并保存待处理 Promise。 */
     private request<Method extends CodexRequestMethod>(method: Method, params: CodexRequestParams<Method>, silent = false) {
-        if (this.failing) return Promise.reject(new CodexReportedError(this.failureMessage || "Codex app-server 已停止")) as Promise<CodexRequestResult<Method>>;
+        if (this.failing) return Promise.reject(new CodexReportedError(this.failureMessage || "Codex app-server đã dừng")) as Promise<CodexRequestResult<Method>>;
         const id = this.nextId++;
         this.write({ id, method, params }, silent);
         return new Promise<CodexRequestResult<Method>>((resolve, reject) => this.pending.set(id, { resolve: (result) => resolve(result as CodexRequestResult<Method>), reject, silent }));
@@ -784,7 +788,21 @@ function canvasAgentMcpCommand() {
 
 /** 生成 Codex app-server 使用的 MCP 配置。 */
 function codexConfig(permissionMode: AgentPermissionMode) {
-    return { model_reasoning_summary: "auto", ...(permissionMode === "automatic" ? { approvals_reviewer: "auto_review" } : {}), mcp_servers: { "infinite-canvas": { command: canvasAgentMcp.command, args: canvasAgentMcp.args, default_tools_approval_mode: "approve", startup_timeout_sec: 20, tool_timeout_sec: 90 } } };
+    const electronMcpEnv = Boolean(process.versions.electron || process.env.ELECTRON_RUN_AS_NODE) ? { env: { ELECTRON_RUN_AS_NODE: "1" } } : {};
+    return {
+        model_reasoning_summary: "auto",
+        ...(permissionMode === "automatic" ? { approvals_reviewer: "auto_review" } : {}),
+        mcp_servers: {
+            "infinite-canvas": {
+                command: canvasAgentMcp.command,
+                args: canvasAgentMcp.args,
+                ...electronMcpEnv,
+                default_tools_approval_mode: "approve",
+                startup_timeout_sec: 45,
+                tool_timeout_sec: 90,
+            },
+        },
+    };
 }
 
 function threadSettings(permissionMode: AgentPermissionMode) {

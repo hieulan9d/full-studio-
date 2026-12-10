@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Bot, Copy, Download, ExternalLink, Home, Images, Menu, PanelLeftClose, PanelLeftOpen, Plus, Redo2, Trash2, Undo2, Upload } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Copy, Download, ExternalLink, Home, Images, Menu, PanelLeftClose, PanelLeftOpen, Plus, Redo2, Trash2, Undo2, Upload } from "lucide-react";
 import { App, Button, Dropdown, Modal, Tooltip } from "antd";
 import copy from "copy-to-clipboard";
 import { useTranslation } from "react-i18next";
 
 import { UserStatusActions } from "@/components/layout/user-status-actions";
+import { ApiStatsModal } from "@/components/canvas/api-stats-modal";
 import { AI_CANVAS_GUIDE_CONTENT, AI_COPY_PROMPT } from "@/constant/ai-canvas-guide";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useCanvasSidePanelStore } from "@/stores/use-canvas-side-panel-store";
@@ -65,6 +66,7 @@ export function CanvasTopBar({
     const titleRef = useRef<HTMLDivElement>(null);
     const [shortcutsOpen, setShortcutsOpen] = useState(false);
     const [aiGuideOpen, setAiGuideOpen] = useState(false);
+    const [statsOpen, setStatsOpen] = useState(false);
     const sidePanelOpen = useCanvasSidePanelStore((state) => state.panelOpen);
     const toggleSidePanel = useCanvasSidePanelStore((state) => state.togglePanel);
 
@@ -121,6 +123,7 @@ export function CanvasTopBar({
                             items: [
                                 { key: "home", icon: <Home className="size-4" />, label: t("canvas.home"), onClick: onHome },
                                 { key: "ai-guide", icon: <BookOpen className="size-4" />, label: t("canvas.aiGuide.button"), onClick: () => setAiGuideOpen(true) },
+                                { key: "api-stats", icon: <BarChart3 className="size-4" />, label: "Thống kê", onClick: () => setStatsOpen(true) },
                                 { key: "docs", icon: <BookOpen className="size-4" />, label: t("canvas.docs"), onClick: () => window.open(DOCS_URL, "_blank", "noopener,noreferrer") },
                                 { key: "projects", icon: <Images className="size-4" />, label: t("canvas.projects"), onClick: onProjects },
                                 { type: "divider" },
@@ -171,6 +174,15 @@ export function CanvasTopBar({
                 <div className="pointer-events-auto flex items-center gap-1.5">
                     <UserStatusActions variant="canvas" onOpenShortcuts={() => setShortcutsOpen(true)} onOpenPlugins={onOpenPlugins} />
                     <span className="h-6 w-px" style={{ background: theme.toolbar.border }} />
+                    <Button
+                        type="text"
+                        className="!h-10 !rounded-xl !px-3 !font-medium"
+                        style={{ background: statsOpen ? theme.toolbar.activeBg : theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
+                        icon={<BarChart3 className="size-4" />}
+                        onClick={() => setStatsOpen(true)}
+                    >
+                        Thống kê
+                    </Button>
                     <Button
                         type="text"
                         className="!h-10 !rounded-xl !px-3 !font-medium"
@@ -248,6 +260,7 @@ export function CanvasTopBar({
                     </pre>
                 </div>
             </Modal>
+            <ApiStatsModal open={statsOpen} onClose={() => setStatsOpen(false)} />
         </>
     );
 }

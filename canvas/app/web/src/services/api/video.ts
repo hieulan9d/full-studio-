@@ -6,7 +6,8 @@ import { dataUrlToFile, readFileAsDataUrl } from "@/lib/image-utils";
 import { clampVideoSeconds, computeVideoSize, inferVideoRatio } from "@/lib/media-size";
 import { getMediaBlob, resolveMediaUrl, uploadMediaFile, type UploadedFile } from "@/services/file-storage";
 import { imageToDataUrl } from "@/services/image-storage";
-import { boolConfig, buildApiUrl, modelOptionName, resolveModelRequestConfig, resolveModelScript, withLocalProxy, type AiConfig } from "@/stores/use-config-store";
+import { boolConfig, buildApiUrl, modelOptionName, resolveModelChannel, resolveModelRequestConfig, resolveModelScript, withLocalProxy, type AiConfig } from "@/stores/use-config-store";
+import { recordApiCall } from "@/stores/use-api-stats-store";
 import { runModelPlugin } from "./model-plugin";
 import { saveToOutput } from "@/services/save-output";
 import type { ReferenceImage } from "@/types/image";
@@ -48,16 +49,31 @@ export async function requestVideoGeneration(config: AiConfig, prompt: string, r
     return waitForVideoGenerationTask(config, await createVideoGenerationTask(config, prompt, references, options), options);
 }
 
+const videoTaskStartTimes = new Map<string, number>();
+
 export async function waitForVideoGenerationTask(config: AiConfig, task: VideoGenerationTask, options?: RequestOptions): Promise<VideoGenerationResult> {
-    for (let attempt = 0; attempt < 120; attempt += 1) {
-        if (options?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
-        const state = await pollVideoGenerationTask(config, task, options);
-        if (state.status === "completed") return state.result;
-        if (state.status === "failed") throw videoTaskFailed(state.error);
-        if (attempt === 119) throw new Error(apiText("videoTimeout", { provider: "" }));
-        await delay(2500, options?.signal);
+    const startedAt = videoTaskStartTimes.get(task.id) ?? Date.now();
+    const channel = resolveModelChannel(config, task.model).name;
+    const model = modelOptionName(task.model);
+    try {
+        for (let attempt = 0; attempt < 120; attempt += 1) {
+            if (options?.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+            const state = await pollVideoGenerationTask(config, task, options);
+            if (state.status === "completed") {
+                videoTaskStartTimes.delete(task.id);
+                recordApiCall({ kind: "video", channel, model, durationMs: Date.now() - startedAt, ok: true });
+                return state.result;
+            }
+            if (state.status === "failed") throw videoTaskFailed(state.error);
+            if (attempt === 119) throw new Error(apiText("videoTimeout", { provider: "" }));
+            await delay(2500, options?.signal);
+        }
+        throw new Error(apiText("videoTimeout", { provider: "" }));
+    } catch (error) {
+        videoTaskStartTimes.delete(task.id);
+        recordApiCall({ kind: "video", channel, model, durationMs: Date.now() - startedAt, ok: false, error: error instanceof Error ? error.message : String(error) });
+        throw error;
     }
-    throw new Error(apiText("videoTimeout", { provider: "" }));
 }
 
 export function isVideoTaskFailed(error: unknown) {
@@ -72,12 +88,24 @@ function videoTaskFailed(message: string) {
 
 export async function createVideoGenerationTask(config: AiConfig, prompt: string, references: ReferenceImage[] = [], options?: VideoMediaOptions): Promise<VideoGenerationTask> {
     const selectedModel = (config.model || config.videoModel).trim();
-    const requestConfig = resolveModelRequestConfig(config, selectedModel);
-    const script = resolveModelScript(config, selectedModel);
-    if (script) return createPluginVideoTask(requestConfig, selectedModel, script, prompt, references, options);
-    assertVideoConfig(requestConfig, requestConfig.model);
-    if (requestConfig.apiFormat === "gemini") return createGeminiVideoTask(requestConfig, selectedModel, prompt, references, options);
-    return createOpenAIVideoTask(requestConfig, selectedModel, prompt, references, options);
+    const channel = resolveModelChannel(config, selectedModel).name;
+    const model = modelOptionName(selectedModel);
+    const startedAt = Date.now();
+    try {
+        const requestConfig = resolveModelRequestConfig(config, selectedModel);
+        const script = resolveModelScript(config, selectedModel);
+        const task = script
+            ? await createPluginVideoTask(requestConfig, selectedModel, script, prompt, references, options)
+            : (assertVideoConfig(requestConfig, requestConfig.model),
+              requestConfig.apiFormat === "gemini"
+                  ? await createGeminiVideoTask(requestConfig, selectedModel, prompt, references, options)
+                  : await createOpenAIVideoTask(requestConfig, selectedModel, prompt, references, options));
+        videoTaskStartTimes.set(task.id, startedAt);
+        return task;
+    } catch (error) {
+        recordApiCall({ kind: "video", channel, model, durationMs: Date.now() - startedAt, ok: false, error: error instanceof Error ? error.message : String(error) });
+        throw error;
+    }
 }
 
 export async function pollVideoGenerationTask(config: AiConfig, task: VideoGenerationTask, options?: RequestOptions): Promise<VideoGenerationTaskState> {

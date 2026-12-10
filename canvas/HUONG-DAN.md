@@ -113,6 +113,9 @@ Google chặn đăng nhập trong cửa sổ Electron, nên phần mềm điều
 
 - **Dữ liệu app:** mặc định tại `%APPDATA%\infinite-canvas-flow` (đổi trong **Cài đặt > Lưu trữ cục bộ > Đổi thư mục**).
 - **Xuất file từ Canvas:** thêm node **Xuất file** (`export:folder`), tick **Xuất toàn bộ canvas** (hoặc nối các node cần xuất) rồi bấm **Xuất ra thư mục**; file và `manifest.json` cũng truy cập được qua `http://127.0.0.1:23210/__export`.
+- **Tự động lưu media dự án ra đĩa:** ảnh, video và âm thanh vừa tạo trên Canvas tự động được lưu vào `<outputDir>/projects/<tên-dự-án>/` kèm `manifest.json` (không cần bấm xuất tay).
+- **Plugin dựng sẵn tự bật:** `export:folder`, `svg:vector` (Sơ đồ Vector SVG), `html:render` (Thẻ HTML / Infographic — hỗ trợ xuất PNG), `markdown:doc` (Bảng Markdown / Phân cảnh) và **Bàn Đạo Diễn 3D** (`director-desk:studio`).
+- **Thống kê API & Trợ lý Kênh AI:** bấm nút **Thống kê** trên thanh trên cùng để theo dõi hiệu suất API và điểm Flow/Gemini Web; mở **Agent** (tab **Trợ lý Kênh AI**) để chat trực tiếp với model văn bản thao tác lên Canvas mà vẫn giữ kết nối MCP `:17371` ở tab **Codex CLI**.
 - **Xuất file CLI (`flow-cli.js`, `gemini-driver.js`, `ai-batch.js`):** mặc định lưu vào `E:\XUAT-VIDEO\AI` (đổi qua biến `OUTPUT_DIR` hoặc `%APPDATA%\infinite-canvas-flow-config.json`).
 
 ---

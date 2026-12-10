@@ -144,7 +144,7 @@ export function startHttpServer() {
     app.get("/agent/attachments/:attachmentId", route(async (req, res) => {
         const attachment = session.getTurnAttachment(String(req.query.clientId || ""), routeParam(req.params.attachmentId));
         const data = attachment.dataUrl.split(",", 2)[1];
-        if (!data) throw new Error("图片附件内容无效");
+        if (!data) throw new Error("Nội dung ảnh đính kèm không hợp lệ");
         res.setHeader("Cache-Control", "no-store");
         res.type(attachment.type).send(Buffer.from(data, "base64"));
     }));
@@ -156,16 +156,16 @@ export function startHttpServer() {
     }));
     app.post("/agent/local-file/reveal", route(async (req, res) => {
         const filePath = String(req.body?.path || "");
-        if (!path.isAbsolute(filePath)) return res.status(400).json({ ok: false, error: "文件路径必须是绝对路径" });
+        if (!path.isAbsolute(filePath)) return res.status(400).json({ ok: false, error: "Đường dẫn tệp phải là đường dẫn tuyệt đối" });
         const file = await stat(filePath);
         await revealLocalFile(filePath, file.isDirectory());
         res.json({ ok: true });
     }));
     app.post("/agent/local-image", route(async (req, res) => {
         const filePath = String(req.body?.path || "");
-        if (!path.isAbsolute(filePath) || !/\.(?:avif|gif|jpe?g|png|webp)$/i.test(filePath)) return res.status(400).json({ ok: false, error: "图片路径无效" });
+        if (!path.isAbsolute(filePath) || !/\.(?:avif|gif|jpe?g|png|webp)$/i.test(filePath)) return res.status(400).json({ ok: false, error: "Đường dẫn ảnh không hợp lệ" });
         const file = await stat(filePath);
-        if (!file.isFile()) return res.status(400).json({ ok: false, error: "图片文件无效" });
+        if (!file.isFile()) return res.status(400).json({ ok: false, error: "Tệp ảnh không hợp lệ" });
         res.setHeader("Cache-Control", "no-store");
         res.type(path.extname(filePath)).send(await readFile(filePath));
     }));
@@ -183,9 +183,9 @@ export function startHttpServer() {
     app.post("/agent/codex/skills/draft", codexMutation(async (req, res) => {
         const workspace = ensureSiteWorkspace(config);
         const source = String(req.body?.source || "");
-        if (source !== "conversation" && source !== "canvas") return res.status(400).json({ ok: false, error: "Skill 草稿来源无效" });
+        if (source !== "conversation" && source !== "canvas") return res.status(400).json({ ok: false, error: "Nguồn tạo bản nháp Skill không hợp lệ" });
         const clientId = String(req.body?.clientId || "");
-        if (!clientId || !session.hasClient(clientId)) return res.status(409).json({ ok: false, error: "发起提炼的网页已断开，请重新连接后再试" });
+        if (!clientId || !session.hasClient(clientId)) return res.status(409).json({ ok: false, error: "Trang khởi tạo trích xuất đã ngắt kết nối, vui lòng kết nối lại rồi thử" });
         const model = String(req.body?.model || "") || undefined;
         const effort = reasoningEffort(req.body?.effort);
         const previousCodexState = session.codexStateSnapshot;
@@ -193,20 +193,20 @@ export function startHttpServer() {
         try {
             if (source === "conversation") {
                 const threadId = String(req.body?.threadId || "");
-                if (!threadId) return res.status(409).json({ ok: false, error: "当前没有可提炼的对话" });
-                if (threadId !== (workspace.activeThreadId || "")) return res.status(409).json({ ok: false, error: "当前对话已在其他页面切换，请同步后重试" });
+                if (!threadId) return res.status(409).json({ ok: false, error: "Hiện không có cuộc hội thoại nào để trích xuất" });
+                if (threadId !== (workspace.activeThreadId || "")) return res.status(409).json({ ok: false, error: "Cuộc hội thoại hiện tại đã được chuyển ở trang khác, vui lòng đồng bộ rồi thử lại" });
                 const history = await readCodexThread(emit, threadId, workspace.workspacePath);
-                if (!history.messages.some((message) => message.role === "user" && message.turnId)) return res.status(409).json({ ok: false, error: "当前对话还没有可提炼的已完成内容" });
+                if (!history.messages.some((message) => message.role === "user" && message.turnId)) return res.status(409).json({ ok: false, error: "Cuộc hội thoại hiện tại chưa có nội dung hoàn chỉnh để trích xuất" });
                 session.setCodexState({ busy: true, threadId, turnId: "" }, { preserveReplay: true });
                 const data = await generateCodexSkillDraft(emit, workspace.workspacePath, { source, threadId, model, effort });
-                if (!session.hasClient(clientId)) return res.status(409).json({ ok: false, error: "发起提炼的网页已断开，请重新连接后再试" });
+                if (!session.hasClient(clientId)) return res.status(409).json({ ok: false, error: "Trang khởi tạo trích xuất đã ngắt kết nối, vui lòng kết nối lại rồi thử" });
                 return res.json({ ok: true, data });
             }
             const snapshot = session.canvasStateForClient(clientId);
-            if (!snapshot || (snapshot as Record<string, unknown>).hasCanvas === false) return res.status(409).json({ ok: false, error: "当前页面没有可提炼的画布" });
+            if (!snapshot || (snapshot as Record<string, unknown>).hasCanvas === false) return res.status(409).json({ ok: false, error: "Trang hiện tại không có Canvas nào để trích xuất" });
             session.setCodexState({ busy: true, threadId: workspace.activeThreadId || "", turnId: "" }, { preserveReplay: true });
             const data = await generateCodexSkillDraft(emit, workspace.workspacePath, { source, snapshot, model, effort });
-            if (!session.hasClient(clientId)) return res.status(409).json({ ok: false, error: "发起提炼的网页已断开，请重新连接后再试" });
+            if (!session.hasClient(clientId)) return res.status(409).json({ ok: false, error: "Trang khởi tạo trích xuất đã ngắt kết nối, vui lòng kết nối lại rồi thử" });
             return res.json({ ok: true, data });
         } finally {
             skillDraftRunning = false;
@@ -222,10 +222,10 @@ export function startHttpServer() {
         res.status(201).json({ ok: true, data });
     }));
     app.post("/agent/codex/skills/:name/enabled", codexMutation(async (req, res) => {
-        if (typeof req.body?.enabled !== "boolean") return res.status(400).json({ ok: false, error: "Skill 启用状态无效" });
+        if (typeof req.body?.enabled !== "boolean") return res.status(400).json({ ok: false, error: "Trạng thái bật/tắt Skill không hợp lệ" });
         const workspace = ensureSiteWorkspace(config);
         const selector = skillSelector(req.body);
-        if (selector.name !== routeParam(req.params.name)) return res.status(400).json({ ok: false, error: "Skill 选择无效" });
+        if (selector.name !== routeParam(req.params.name)) return res.status(400).json({ ok: false, error: "Lựa chọn Skill không hợp lệ" });
         const data = await configureCodexSkill(emit, workspace.workspacePath, selector, req.body.enabled);
         session.emitAll("skills_changed", { forceReload: true });
         res.json({ ok: true, data });
@@ -293,25 +293,25 @@ export function startHttpServer() {
         const attachments = Array.isArray(req.body?.attachments) ? (req.body.attachments as AgentAttachment[]) : [];
         const workspace = ensureSiteWorkspace(config);
         const prompt = String(req.body?.prompt || "");
-        if (!prompt.trim()) return res.status(400).json({ ok: false, error: "请输入任务内容" });
+        if (!prompt.trim()) return res.status(400).json({ ok: false, error: "Vui lòng nhập nội dung yêu cầu" });
         const clientId = String(req.body?.clientId || "");
-        if (!clientId || !session.hasClient(clientId)) return res.status(409).json({ ok: false, error: "发起任务的网页已断开，请重新连接后再试" });
+        if (!clientId || !session.hasClient(clientId)) return res.status(409).json({ ok: false, error: "Trang gửi yêu cầu đã ngắt kết nối, vui lòng kết nối lại rồi thử" });
         const requestedThreadId = String(req.body?.threadId || "");
         const activeThreadId = workspace.activeThreadId || "";
         const conversation = session.conversationStateSnapshot;
         const requestedConversationId = String(req.body?.conversationId || "");
         const expectedRevision = Number(req.body?.expectedRevision || 0);
         if (requestedThreadId !== activeThreadId || conversation.threadId !== activeThreadId || (requestedConversationId && requestedConversationId !== conversation.conversationId) || (expectedRevision && expectedRevision !== conversation.revision)) {
-            return res.status(409).json({ ok: false, code: "CONVERSATION_STALE", error: "当前会话已切换，已同步最新状态，请确认后重试", state: conversation });
+            return res.status(409).json({ ok: false, code: "CONVERSATION_STALE", error: "Phiên hội thoại hiện tại đã được chuyển, đã đồng bộ trạng thái mới nhất, vui lòng kiểm tra rồi thử lại", state: conversation });
         }
         if (!activeThreadId || !["ready", "warning"].includes(conversation.status)) {
-            return res.status(409).json({ ok: false, code: "CONVERSATION_NOT_READY", error: "Codex 对话仍在初始化，请等待 MCP 加载完成", state: conversation });
+            return res.status(409).json({ ok: false, code: "CONVERSATION_NOT_READY", error: "Phiên Codex đang khởi tạo, vui lòng chờ MCP tải xong", state: conversation });
         }
         const model = String(req.body?.model || "") || undefined;
         const effort = reasoningEffort(req.body?.effort);
         const skill = req.body?.skill === undefined ? undefined : await resolveCodexSkill(emit, workspace.workspacePath, skillSelector(req.body.skill), true);
         const messageId = String(req.body?.messageId || Date.now());
-        const messageText = String(req.body?.messageText || prompt || `发送了 ${attachments.length} 张图片`);
+        const messageText = String(req.body?.messageText || prompt || `Đã gửi ${attachments.length} ảnh`);
         const messageMetadata = await messageMetadataStore.recordPending(messageId, req.body?.messageMetadata);
         let threadId = activeThreadId;
         logger.info("Codex turn accepted", { threadId: req.body?.threadId, model: model || "default", reasoningEffort: effort || "default", promptLength: prompt.length, attachmentCount: attachments.length });
@@ -402,7 +402,7 @@ export function startHttpServer() {
     /** 将 Codex 写操作串行化，避免多窗口在异步请求期间交叉修改会话。 */
     function codexMutation(handler: (req: Request, res: Response) => unknown | Promise<unknown>) {
         return route(async (req, res) => {
-            if (!session.beginCodexMutation()) return res.status(409).json({ ok: false, code: "CONVERSATION_BUSY", error: "Codex 正在运行或正在切换会话，请稍后重试", state: session.conversationStateSnapshot });
+            if (!session.beginCodexMutation()) return res.status(409).json({ ok: false, code: "CONVERSATION_BUSY", error: "Codex đang chạy hoặc đang chuyển phiên, vui lòng thử lại sau", state: session.conversationStateSnapshot });
             try {
                 return await handler(req, res);
             } finally {
@@ -412,13 +412,13 @@ export function startHttpServer() {
     }
     app.post("/agent/codex/approval", route(async (req, res) => {
         const decision = String(req.body?.decision || "");
-        if (!["accept", "acceptForSession", "decline", "cancel"].includes(decision)) return res.status(400).json({ ok: false, error: "无效的审批决定" });
+        if (!["accept", "acceptForSession", "decline", "cancel"].includes(decision)) return res.status(400).json({ ok: false, error: "Quyết định phê duyệt không hợp lệ" });
         const ok = await resolveCodexApproval(String(req.body?.requestId || ""), decision);
-        res.status(ok ? 200 : 409).json({ ok, ...(ok ? {} : { error: "审批请求已失效" }) });
+        res.status(ok ? 200 : 409).json({ ok, ...(ok ? {} : { error: "Yêu cầu phê duyệt đã hết hạn" }) });
     }));
     app.post("/agent/codex/interrupt", route(async (req, res) => {
         const ok = await interruptCodexTurn(skillDraftRunning ? undefined : String(req.body?.threadId || ""));
-        res.status(ok ? 200 : 409).json({ ok, ...(ok ? {} : { error: "当前没有可停止的任务" }) });
+        res.status(ok ? 200 : 409).json({ ok, ...(ok ? {} : { error: "Hiện không có tác vụ nào để dừng" }) });
     }));
     app.post("/agent/claude/turn", (req, res) => {
         runClaudeTurn(String(req.body?.prompt || ""), emit);
@@ -490,7 +490,7 @@ function skillSelector(value: unknown): CodexSkillSelector {
     const selector = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
     const name = typeof selector.name === "string" ? selector.name : "";
     const skillPath = typeof selector.path === "string" ? selector.path : "";
-    if (!name || !skillPath) throw new CodexSkillLookupError("Skill 选择无效", 400);
+    if (!name || !skillPath) throw new CodexSkillLookupError("Lựa chọn Skill không hợp lệ", 400);
     return { name, path: skillPath };
 }
 

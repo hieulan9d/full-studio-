@@ -1,6 +1,6 @@
 // Electron shell: serves the built canvas and drives Google Flow through its own window (flow-driver.js).
 const { app, BrowserWindow, Menu, shell, dialog, ipcMain, clipboard } = require("electron");
-const { spawn } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -12,6 +12,7 @@ const flow = require("./flow-driver");
 const gemini = require("./gemini-driver");
 const output = require("./output-dir");
 ipcMain.handle("desktop:save-output", (_e, data, name, mime) => output.saveOutput(data, name, mime));
+ipcMain.handle("desktop:save-project-media", (_e, payload) => output.saveProjectMedia(payload));
 for (const name of ["generateVideo", "accounts", "check", "add", "open", "use", "rename", "remove", "setMaxParallel"]) ipcMain.handle(`gemini:${name}`, (_e, ...args) => gemini[name](...args));
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".wasm": "application/wasm", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
@@ -99,7 +100,7 @@ function buildMenu() {
       { label: "Sao chép API key", click: copyMuse2apiKey },
     ] },
     { label: "Agent", submenu: [
-      { label: "Kết nối Claude Agent", click: () => connectCanvasAgent(true) },
+      { label: "Kết nối lại AI Agent (Codex / Claude)", click: () => connectCanvasAgent(true) },
     ] },
     { label: "Xem", submenu: [{ role: "reload" }, { role: "toggleDevTools" }, { role: "togglefullscreen" }] },
   ]));
@@ -168,6 +169,18 @@ function startProxy() {
 const AGENT_URL = "http://127.0.0.1:17371";
 const agentConfigFile = path.join(require("node:os").homedir(), ".infinite-canvas", "canvas-agent.json");
 let canvasAgent;
+let cachedNodeBinary;
+function resolveNodeBinary() {
+  if (cachedNodeBinary !== undefined) return cachedNodeBinary;
+  try {
+    const res = spawnSync(process.platform === "win32" ? "where.exe" : "which", ["node"], { encoding: "utf8", windowsHide: true });
+    const lines = String(res.stdout || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    cachedNodeBinary = lines.find((candidate) => fs.existsSync(candidate)) || null;
+  } catch {
+    cachedNodeBinary = null;
+  }
+  return cachedNodeBinary;
+}
 function agentReady() {
   return new Promise((resolve) => {
     const req = http.get(`${AGENT_URL}/config`, { timeout: 1500 }, (res) => { res.resume(); resolve(res.statusCode === 200); });
@@ -178,7 +191,25 @@ function agentReady() {
 async function startCanvasAgent() {
   if (await agentReady()) return true;
   if (!canvasAgent || canvasAgent.exitCode !== null) {
-    canvasAgent = spawn("npx", ["-y", "@basketikun/canvas-agent@latest"], { shell: true, windowsHide: true });
+    const localEntry = path.join(app.isPackaged ? process.resourcesPath : path.join(root, "app"), "canvas-agent", "dist", "index.js");
+    if (fs.existsSync(localEntry)) {
+      const agentCwd = path.resolve(localEntry, "..", "..");
+      const nodeBin = resolveNodeBinary();
+      if (nodeBin) {
+        canvasAgent = spawn(nodeBin, [localEntry], {
+          cwd: agentCwd,
+          windowsHide: true,
+        });
+      } else {
+        canvasAgent = spawn(process.execPath, [localEntry], {
+          cwd: agentCwd,
+          env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+          windowsHide: true,
+        });
+      }
+    } else {
+      canvasAgent = spawn("npx", ["-y", "@basketikun/canvas-agent@latest"], { shell: true, windowsHide: true });
+    }
     canvasAgent.on("error", (e) => console.error("canvas-agent:", e.message));
     canvasAgent.stdout.on("data", (d) => process.stdout.write(`[canvas-agent] ${d}`));
     canvasAgent.stderr.on("data", (d) => process.stdout.write(`[canvas-agent] ${d}`));
@@ -189,17 +220,27 @@ async function startCanvasAgent() {
   }
   return false;
 }
-async function connectCanvasAgent(notify) {
+async function getCanvasAgentCredentials() {
   const ok = await startCanvasAgent();
   let token = "";
   try { token = JSON.parse(fs.readFileSync(agentConfigFile, "utf8")).token || ""; } catch {}
+  return { ok: Boolean(ok && token), url: AGENT_URL, token };
+}
+ipcMain.handle("desktop:get-agent-config", () => getCanvasAgentCredentials());
+async function connectCanvasAgent(notify) {
+  const { ok, url, token } = await getCanvasAgentCredentials();
   if (!ok || !token || !win) {
     if (notify) dialog.showErrorBox("Không kết nối được Canvas Agent", "Cần Node.js/npx và mạng để tải @basketikun/canvas-agent lần đầu.");
     return;
   }
-  await win.webContents.executeJavaScript(`localStorage.setItem("canvas-agent-url", ${JSON.stringify(AGENT_URL)}); localStorage.setItem("canvas-agent-token", ${JSON.stringify(token)});`);
-  win.webContents.reload(); // panel reads the saved URL/token on mount
-  if (notify) dialog.showMessageBox(win, { message: "Đã kết nối Canvas Agent. Mở phiên Claude Code mới để dùng." });
+  await win.webContents.executeJavaScript(`(() => {
+    const url = ${JSON.stringify(url)};
+    const token = ${JSON.stringify(token)};
+    localStorage.setItem("canvas-agent-url", url);
+    localStorage.setItem("canvas-agent-token", token);
+    window.dispatchEvent(new CustomEvent("canvas-agent-credentials", { detail: { url, token } }));
+  })()`);
+  if (notify) dialog.showMessageBox(win, { message: "Đã kết nối Canvas Agent (127.0.0.1:17371). Có thể dùng ngay tab Codex / MCP hoặc Claude Code." });
 }
 
 async function stopAll() {
@@ -327,6 +368,7 @@ async function main() {
   startMuse2api();
   startVoiceStudio();
   startProxy();
+  startCanvasAgent().catch((e) => console.error("canvas-agent:", e));
   buildMenu();
   win = new BrowserWindow({ width: 1440, height: 900, title: "Infinite Canvas Flow", autoHideMenuBar: true, backgroundColor: "#0a0a0a", webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true } });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: "deny" }; });

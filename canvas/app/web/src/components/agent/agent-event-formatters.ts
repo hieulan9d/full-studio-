@@ -313,7 +313,7 @@ export function compactText(value: string, maxLength = 120) {
 }
 
 export function isConnectionErrorMessage(item: AgentChatItem) {
-    return item.role === "error" && /连接失败|无法连接本地 Agent|本地 Agent 连接失败/.test(item.text);
+    return item.role === "error" && /连接失败|无法连接本地 Agent|本地 Agent 连接失败|kết nối thất bại|không thể kết nối.*Agent cục bộ|kết nối tới Agent cục bộ bị lỗi|connection failed/i.test(item.text);
 }
 
 export function toolName(name: string) {
@@ -490,10 +490,10 @@ export function promptWithAttachments(text: string, attachments: AgentAttachment
 
 export function promptWithCanvasReferences(text: string, references: CanvasResourceReference[]) {
     if (!references.length) return text;
-    const task = text || "请处理引用的画布素材。";
+    const task = text || "Hãy xử lý các tư liệu Canvas được tham chiếu.";
     const list = references.map((item, index) => `${index + 1}. mention=${JSON.stringify(`@${item.label}`)}, nodeId=${JSON.stringify(item.nodeId)}, title=${JSON.stringify(item.title)}, type=${item.kind}`).join("\n");
-    const imageHint = references.some((item) => item.kind === "image") ? "\n其中图片素材的实际内容已作为本轮图片附件提供，可直接查看；nodeId 用于后续画布操作。" : "";
-    return `${task}\n\n本轮引用的当前画布素材：\n${list}${imageHint}\n需要读取或操作这些素材时，先调用 canvas_get_state，并使用上面的 nodeId 精确定位，不要按标题猜测节点。`;
+    const imageHint = references.some((item) => item.kind === "image") ? "\nNội dung thực tế của các tư liệu ảnh đã được cung cấp dưới dạng ảnh đính kèm trong lượt này để xem trực tiếp; dùng nodeId cho các thao tác canvas tiếp theo." : "";
+    return `${task}\n\nCác tư liệu Canvas hiện tại được tham chiếu trong lượt này:\n${list}${imageHint}\nKhi cần đọc hoặc thao tác các tư liệu này, hãy gọi canvas_get_state trước và dùng đúng nodeId ở trên để định vị chính xác, không đoán nút theo tiêu đề.`;
 }
 
 export function attachmentPayloadBytes(attachments: AgentAttachment[]) {
@@ -581,7 +581,7 @@ export function reasoningActivityText(items: Record<string, string>, fallback = 
 
 export function isReasoningSummary(value = "") {
     const text = value.trim();
-    return Boolean(text && text !== REASONING_PLACEHOLDER && text !== "已完成分析");
+    return Boolean(text && text !== REASONING_PLACEHOLDER && text !== i18n.t("agent.events.analyzing") && text !== "已完成分析" && text !== "Đã hoàn tất phân tích" && text !== "Đã hoàn thành phân tích");
 }
 
 export function mergeStreamText(prefix: string, incoming: string) {

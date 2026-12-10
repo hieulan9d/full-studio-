@@ -218,3 +218,16 @@ node "<canvas>\desktop\ai-batch.js" --help
    ```
 3. **An toàn kiểm duyệt trên Google Flow**: tránh dùng các từ khóa nhạy cảm liên quan đến trẻ em, bạo lực, máu me hoặc thương tích để không bị từ chối và lãng phí lượt thử.
 4. **Xử lý job treo**: không gửi lặp vô hạn khi lỗi; với ảnh Flow treo `loading` > 180–240s thì xóa node và gửi lại tối đa 1–2 lần, nếu vẫn lỗi hãy báo rõ cho người dùng.
+
+---
+
+## 8. Các tính năng Workbench mới
+
+1. **Tự động lưu media dự án ra đĩa**: khi tạo xong Ảnh, Video hoặc Âm thanh trên Canvas, hệ thống tự động lưu file vào `<outputDir>/projects/<slug>/` kèm `manifest.json` (qua Electron IPC hoặc dự phòng `POST http://127.0.0.1:23210/__export?project=...`) và ghi `diskPath` + `projectExportDir` lên `node.metadata`.
+2. **MCP `canvas-agent` cục bộ gọn nhẹ & an toàn**:
+   - Hỗ trợ `canvas_get_state` với bộ lọc (`projectId`, `ids`, `types`, `status`, `keyword`, `selectedOnly`, `offset`, `limit`) và `canvas_get_nodes` để đọc chi tiết node không kèm `data:` khổng lồ.
+   - Các lệnh ghi (`canvas_apply_ops` / `canvas_create_attachment_nodes`) kiểm tra `projectId` / `targetProjectId` chống ghi nhầm dự án và trả biên nhận delta gọn nhẹ.
+3. **Bàn Đạo Diễn 3D (`director-desk:studio`)**: plugin 3D dựng bối cảnh, đặt máy quay, ghi hình / chụp góc máy trực tiếp trên Canvas.
+4. **Plugin tài liệu & sơ đồ tự động bật**: `svg:vector` (Sơ đồ Vector SVG), `html:render` (Thẻ HTML / Infographic), `markdown:doc` (Bảng Markdown / Phân cảnh) và `export:folder`; trong đó `svg:vector` và `html:render` có nút **Xuất PNG** tạo node ảnh nối sẵn.
+5. **Thống kê API & Sức khỏe tài khoản**: bấm nút **Thống kê** trên thanh công cụ trên cùng để xem tổng lượt gọi, tỉ lệ thành công, độ trễ theo kênh, trạng thái điểm/hạn mức trực tiếp của tài khoản Google Flow & Gemini Web và nhật ký gọi API.
+6. **Trợ lý Kênh AI ngay cạnh phải**: mở bảng **Agent** và dùng tab **Trợ lý Kênh AI** (mặc định) để chat trực tiếp bằng kênh văn bản OpenAI-compatible đã cấu hình, có tool-calling thao tác trực tiếp trên Canvas; tab **Codex CLI** vẫn giữ nguyên kết nối MCP `:17371` chạy nền.

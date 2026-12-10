@@ -87,7 +87,7 @@ function StickyNoteContent({ ctx }: CanvasNodeContentProps) {
             <div style={{ position: "absolute", top: 8, right: 8, zIndex: 5 }} onMouseDown={stop} onDoubleClick={stop}>
                 <button
                     type="button"
-                    title="选择颜色"
+                    title="Chọn màu"
                     onClick={() => setPaletteOpen((v) => !v)}
                     style={{ width: 22, height: 22, borderRadius: "50%", border: "2px solid rgba(0,0,0,.25)", background: color, cursor: "pointer", padding: 0, boxShadow: "0 1px 3px rgba(0,0,0,.2)" }}
                 />
@@ -106,7 +106,7 @@ function StickyNoteContent({ ctx }: CanvasNodeContentProps) {
                             />
                         ))}
                         {/* 自定义取色:点击彩环唤起系统取色器。拖动时本地预览 + 节流提交,松开(blur)时立即提交 */}
-                        <label title="自定义颜色" style={{ position: "relative", width: 20, height: 20, borderRadius: "50%", cursor: "pointer", background: "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)", border: "2px solid rgba(0,0,0,.12)", boxSizing: "border-box" }}>
+                        <label title="Màu tùy chỉnh" style={{ position: "relative", width: 20, height: 20, borderRadius: "50%", cursor: "pointer", background: "conic-gradient(red, yellow, lime, aqua, blue, magenta, red)", border: "2px solid rgba(0,0,0,.12)", boxSizing: "border-box" }}>
                             <input type="color" value={color} onChange={(e) => previewColor(e.target.value)} onBlur={(e) => commitColor(e.target.value)} style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", border: "none", padding: 0, cursor: "pointer" }} />
                         </label>
                     </div>
@@ -118,7 +118,7 @@ function StickyNoteContent({ ctx }: CanvasNodeContentProps) {
                 <textarea
                     autoFocus
                     value={content}
-                    placeholder="输入便利贴内容…（点击别处或按 Esc 退出编辑）"
+                    placeholder="Nhập nội dung ghi chú… (nhấn ra ngoài hoặc Esc để xong)"
                     onChange={(e) => ctx.updateMetadata({ content: e.target.value })}
                     onBlur={() => setEditing(false)}
                     onKeyDown={(e) => {
@@ -133,7 +133,7 @@ function StickyNoteContent({ ctx }: CanvasNodeContentProps) {
                     style={{ flex: 1, width: "100%", resize: "none", border: "none", outline: "none", background: "transparent", color: "#1c1917", fontSize: 15, lineHeight: 1.5, fontFamily: "inherit" }}
                 />
             ) : (
-                <div style={{ flex: 1, whiteSpace: "pre-wrap", overflow: "hidden", color: content ? "#1c1917" : "rgba(28,25,23,.45)", fontSize: 15, lineHeight: 1.5, userSelect: "none", paddingRight: 22 }}>{content || "双击编辑便利贴"}</div>
+                <div style={{ flex: 1, whiteSpace: "pre-wrap", overflow: "hidden", color: content ? "#1c1917" : "rgba(28,25,23,.45)", fontSize: 15, lineHeight: 1.5, userSelect: "none", paddingRight: 22 }}>{content || "Nhấp đúp để viết ghi chú"}</div>
             )}
         </div>
     );
@@ -141,15 +141,15 @@ function StickyNoteContent({ ctx }: CanvasNodeContentProps) {
 
 export default definePlugin({
     id: "sticky-note",
-    name: "便利贴节点",
+    name: "Ghi chú dán",
     version: "1.1.0",
-    description: "可自选颜色、双击编辑、拖动即可移动的便利贴",
+    description: "Ghi chú dán tùy chọn màu, nhấp đúp để chỉnh sửa và kéo thả để di chuyển",
     nodes: [
         {
             type: "sticky-note:note",
-            title: "便利贴",
+            title: "Ghi chú dán",
             icon: "📌",
-            description: "彩色便利贴",
+            description: "Ghi chú dán nhiều màu sắc",
             defaultSize: { width: 240, height: 200 },
             defaultMetadata: { content: "", pluginColor: DEFAULT_COLOR },
             minimapColor: "#f59e0b",

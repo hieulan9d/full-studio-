@@ -179,6 +179,8 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
     const confirmToolsRef = useRef(confirmTools);
     const pendingToolRef = useRef<AgentPendingToolCall | null>(null);
     const autoConnectRef = useRef(false);
+    const manualDisconnectRef = useRef(false);
+    const retriedFailedConversationRef = useRef(false);
     const connectedRef = useRef(false);
     const errorLoggedRef = useRef(false);
     const attachmentUrlsRef = useRef(new Set<string>());
@@ -401,7 +403,15 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
             if (!headless) message.success(rt("localAgentConnected"));
             void postState(endpoint, token, clientId, canvasContextRef.current?.snapshot || null);
             if (document.visibilityState === "visible" && document.hasFocus()) void activateAgentClient(endpoint, token, clientId);
-            if (!busy && !nextThreadId && (!hello?.conversation || hello.conversation.status === "idle")) {
+            if (hello?.conversation?.status === "ready" || hello?.conversation?.status === "warning") {
+                retriedFailedConversationRef.current = false;
+            }
+            const shouldResetIdle = !busy && !nextThreadId && (!hello?.conversation || hello.conversation.status === "idle");
+            const shouldRecoverFailed = !busy && hello?.conversation?.status === "failed" && !retriedFailedConversationRef.current;
+            if (shouldRecoverFailed) {
+                retriedFailedConversationRef.current = true;
+            }
+            if (shouldResetIdle || shouldRecoverFailed) {
                 void fetchAgentJson<AgentWorkspaceResponse>(endpoint, token, "/agent/codex/threads/reset", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clientId, permissionMode }) })
                     .then((result) => result.conversation && applyConversationState(result.conversation))
                     .catch((error) => {
@@ -716,7 +726,7 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
             const response = error instanceof AgentApiError ? error.response as { code?: string; state?: AgentConversationState } : undefined;
             if (response?.state) applyConversationState(response.state);
             const stale = response?.code === "CONVERSATION_STALE";
-            const busy = response?.code === "CONVERSATION_BUSY" || text.includes("Codex 正在运行");
+            const busy = response?.code === "CONVERSATION_BUSY" || /Codex 正在运行|Codex đang chạy|Codex is running/i.test(text);
             const state = useAgentStore.getState();
             const removeFailedPending = (messages: AgentChatItem[]) => messages.filter((item) => item.clientMessageId !== messageId || Boolean(item.turnId));
             threadMessagesRef.current.forEach((messages, cachedThreadId) => {
@@ -818,7 +828,12 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
             return;
         }
         try {
-            const input: { ops?: CanvasAgentOp[]; path?: string } = payload.input || {};
+            const input: { ops?: CanvasAgentOp[]; path?: string; targetProjectId?: string; projectId?: string } = payload.input || {};
+            const targetProjectId = typeof input.targetProjectId === "string"
+                ? input.targetProjectId.trim()
+                : typeof input.projectId === "string"
+                    ? input.projectId.trim()
+                    : "";
             addEventLog(toolName(payload.name), payload, payload);
             let result: unknown;
             let appliedOps = input.ops || [];
@@ -829,14 +844,24 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
             } else if (payload.name === "canvas_apply_ops") {
                 const context = canvasContextRef.current;
                 if (!context) throw new Error(rt("openCanvasFirst"));
-                result = context.applyOps(appliedOps);
-                void postState(endpoint, token, clientIdRef.current, result as CanvasAgentSnapshot);
+                if (targetProjectId && context.snapshot.projectId !== targetProjectId) {
+                    throw new Error(`Dự án Canvas không khớp: đang mở "${context.snapshot.projectId}" nhưng lệnh yêu cầu "${targetProjectId}". Hãy chuyển đúng dự án trước khi thao tác.`);
+                }
+                const before = context.snapshot;
+                const after = context.applyOps(appliedOps);
+                void postState(endpoint, token, clientIdRef.current, after);
+                result = buildCanvasDeltaReceipt(before, after, appliedOps);
             } else if (payload.name === "canvas_create_attachment_nodes") {
                 const context = canvasContextRef.current;
                 if (!context) throw new Error(rt("openCanvasFirst"));
+                if (targetProjectId && context.snapshot.projectId !== targetProjectId) {
+                    throw new Error(`Dự án Canvas không khớp: đang mở "${context.snapshot.projectId}" nhưng lệnh yêu cầu "${targetProjectId}". Hãy chuyển đúng dự án trước khi thao tác.`);
+                }
+                const before = context.snapshot;
                 appliedOps = await attachmentNodeOps(endpoint, token, clientIdRef.current, payload.input?.nodes);
-                result = context.applyOps(appliedOps);
-                await postState(endpoint, token, clientIdRef.current, result as CanvasAgentSnapshot);
+                const after = context.applyOps(appliedOps);
+                await postState(endpoint, token, clientIdRef.current, after);
+                result = buildCanvasDeltaReceipt(before, after, appliedOps);
             } else {
                 const snapshot = canvasContextRef.current?.snapshot;
                 if (!snapshot) throw new Error(rt("openCanvasFirst"));
@@ -876,7 +901,7 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
             if (latest.pendingApprovals.some((item) => item.requestId === approval.requestId)) setAgentState({ activity: rt("waitingCodexApproval") });
         } catch (error) {
             const latest = useAgentStore.getState();
-            const expired = error instanceof Error && error.message.includes("审批请求已失效");
+            const expired = error instanceof Error && /审批请求已失效|yêu cầu phê duyệt đã hết hạn|approval request.*expired/i.test(error.message);
             const resolved = expired || !latest.pendingApprovals.some((item) => item.requestId === approval.requestId);
             const pendingApprovals = resolved
                 ? latest.pendingApprovals.filter((item) => item.requestId !== approval.requestId)
@@ -906,14 +931,16 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
 
     const toggleAgentConnection = async ({ silent = false }: { silent?: boolean } = {}) => {
         if (enabled) {
+            manualDisconnectRef.current = true;
             clearAgentSession({ enabled: false, connected: false, activity: rt("offline"), connectError: "" });
             return;
         }
+        manualDisconnectRef.current = false;
         const urlToken = searchParams.get("agentToken") || "";
         const urlEndpoint = searchParams.get("agentUrl") || "";
         const discovered = urlToken ? null : await discoverAgentConfig(endpoint || DEFAULT_AGENT_URL);
         const nextEndpoint = (urlEndpoint || discovered?.url || endpoint || DEFAULT_AGENT_URL).trim().replace(/\/$/, "");
-        const nextToken = (urlToken || token.trim() || discovered?.token || "").trim();
+        const nextToken = (urlToken || discovered?.token || token.trim() || "").trim();
         if (!nextEndpoint) {
             const text = rt("addressRequired");
             if (!silent) {
@@ -970,11 +997,50 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
         if (urlAgentAutoConnect && confirmTools) setAgentState({ confirmTools: false });
     }, [confirmTools, setAgentState, urlAgentAutoConnect]);
 
+    const toggleAgentConnectionRef = useRef(toggleAgentConnection);
+    toggleAgentConnectionRef.current = toggleAgentConnection;
+
+    const isDesktopBridge = typeof window !== "undefined" && Boolean((window as unknown as { desktop?: { getAgentConfig?: unknown } }).desktop?.getAgentConfig);
+
     useEffect(() => {
-        if ((!autoConnect && !urlAgentAutoConnect) || autoConnectRef.current || enabled || connected) return;
+        const handleCredentials = (event: Event) => {
+            const detail = (event as CustomEvent<{ url?: string; token?: string }>).detail;
+            const nextUrl = detail?.url?.trim().replace(/\/$/, "") || "";
+            const nextToken = detail?.token?.trim() || "";
+            if (!nextUrl || !nextToken) return;
+            manualDisconnectRef.current = false;
+            errorLoggedRef.current = false;
+            setAgentState({
+                url: nextUrl,
+                token: nextToken,
+                enabled: true,
+                connected: false,
+                silentConnect: true,
+                fragmentBootstrap: false,
+                activity: rt("connecting"),
+                connectError: "",
+            });
+        };
+        window.addEventListener("canvas-agent-credentials", handleCredentials);
+        return () => window.removeEventListener("canvas-agent-credentials", handleCredentials);
+    }, [setAgentState]);
+
+    useEffect(() => {
+        if ((!autoConnect && !urlAgentAutoConnect && !isDesktopBridge) || autoConnectRef.current || enabled || connected || manualDisconnectRef.current) return;
         autoConnectRef.current = true;
-        void toggleAgentConnection({ silent: true });
-    }, [autoConnect, connected, enabled, urlAgentAutoConnect]);
+        void toggleAgentConnectionRef.current({ silent: true });
+    }, [autoConnect, connected, enabled, isDesktopBridge, urlAgentAutoConnect]);
+
+    useEffect(() => {
+        if (!autoConnect && !urlAgentAutoConnect && !isDesktopBridge) return;
+        const timer = window.setInterval(() => {
+            const s = useAgentStore.getState();
+            if (!s.connected && !s.enabled && !manualDisconnectRef.current) {
+                void toggleAgentConnectionRef.current({ silent: true });
+            }
+        }, 5000);
+        return () => window.clearInterval(timer);
+    }, [autoConnect, isDesktopBridge, urlAgentAutoConnect]);
 
     function clearAgentSession(patch: Parameters<typeof setAgentState>[0] = {}) {
         loadThreadsSequenceRef.current += 1;
@@ -1156,7 +1222,7 @@ export function LocalAgentPanel({ embedded, headless, autoConnect }: { embedded?
             const activityItems = { ...(current?.activityItems || {}) };
             const previous = activityItems[itemId] || "";
             const incoming = normalizeText(item.text);
-            activityItems[itemId] = incoming === "已完成分析" && previous && previous !== activityPlaceholder("reasoning") ? previous : incoming;
+            activityItems[itemId] = (incoming === "已完成分析" || incoming === "Đã hoàn tất phân tích" || incoming === "Đã hoàn thành phân tích") && previous && previous !== activityPlaceholder("reasoning") ? previous : incoming;
             upsertActivityMessage({ ...scoped, title: i18n.t("agent.events.reasoning"), text: reasoningActivityText(activityItems, incoming), activityItems });
             return;
         }
@@ -1600,4 +1666,75 @@ function readDataUrl(file: Blob) {
 
 function delay(ms: number) {
     return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+function stripDataUrls(value: unknown, depth = 0): unknown {
+    if (depth > 5) return value;
+    if (typeof value === "string") {
+        if (value.startsWith("data:")) return `[data-url omitted (${value.length} chars)]`;
+        return value;
+    }
+    if (Array.isArray(value)) return value.map((item) => stripDataUrls(item, depth + 1));
+    if (value && typeof value === "object") {
+        const out: Record<string, unknown> = {};
+        for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+            if (typeof item === "string" && item.startsWith("data:")) continue;
+            out[key] = stripDataUrls(item, depth + 1);
+        }
+        return out;
+    }
+    return value;
+}
+
+function buildCanvasDeltaReceipt(before: CanvasAgentSnapshot, after: CanvasAgentSnapshot, ops: CanvasAgentOp[]) {
+    const beforeNodes = new Map(before.nodes.map((node) => [node.id, node]));
+    const afterNodes = new Map(after.nodes.map((node) => [node.id, node]));
+    const createdNodeIds: string[] = [];
+    const updatedNodes: Array<Record<string, unknown>> = [];
+    const deletedNodeIds: string[] = [];
+
+    for (const node of after.nodes) {
+        const prev = beforeNodes.get(node.id);
+        if (!prev) {
+            createdNodeIds.push(node.id);
+        } else if (prev !== node) {
+            updatedNodes.push({
+                id: node.id,
+                type: node.type,
+                title: node.title,
+                position: node.position,
+                width: node.width,
+                height: node.height,
+                metadata: stripDataUrls(node.metadata),
+            });
+        }
+    }
+    for (const node of before.nodes) {
+        if (!afterNodes.has(node.id)) deletedNodeIds.push(node.id);
+    }
+
+    const beforeConnIds = new Set(before.connections.map((conn) => conn.id));
+    const afterConnIds = new Set(after.connections.map((conn) => conn.id));
+    const addedConnections = after.connections.filter((conn) => !beforeConnIds.has(conn.id));
+    const deletedConnectionIds = before.connections.filter((conn) => !afterConnIds.has(conn.id)).map((conn) => conn.id);
+    const submittedNodeIds = Array.from(
+        new Set(
+            (Array.isArray(ops) ? ops : [])
+                .filter((op): op is Extract<CanvasAgentOp, { type: "run_generation" }> => op?.type === "run_generation" && Boolean(op.nodeId))
+                .map((op) => op.nodeId),
+        ),
+    );
+
+    return {
+        projectId: after.projectId,
+        title: after.title,
+        totalNodes: after.nodes.length,
+        createdNodeIds,
+        updatedNodes,
+        deletedNodeIds,
+        addedConnections,
+        deletedConnectionIds,
+        selectedNodeIds: after.selectedNodeIds,
+        submittedNodeIds,
+    };
 }

@@ -88,7 +88,7 @@ test("名称、正文大小和默认提示词均经过校验", async (context) =
     const store = new SkillStore(workspace);
 
     await assert.rejects(store.create({ name: "Invalid_Name", description: "无效", instructions: "无效" }), (error: unknown) => error instanceof SkillStoreError && error.statusCode === 400);
-    await assert.rejects(store.create({ name: "invalid-description", description: "包含 <标签>", instructions: "无效" }), /尖括号/);
+    await assert.rejects(store.create({ name: "invalid-description", description: "包含 <标签>", instructions: "无效" }), /dấu ngoặc nhọn/);
     await assert.rejects(store.create({ name: "too-large", description: "过大", instructions: "中".repeat(90_000) }), /256KiB/);
     await assert.rejects(store.create({
         name: "prompt-check",
@@ -113,7 +113,7 @@ test("名称、正文大小和默认提示词均经过校验", async (context) =
         description: "校验卡片短说明长度",
         instructions: "执行流程。",
         interface: { shortDescription: "过短" },
-    }), /不能少于 25 个字符/);
+    }), /không được ít hơn 25 ký tự/);
     await assert.rejects(store.create({
         name: "prompt-check",
         description: "校验默认提示词大小写",
@@ -125,7 +125,7 @@ test("名称、正文大小和默认提示词均经过校验", async (context) =
         description: "校验界面元数据",
         instructions: "执行流程。",
         interface: false as never,
-    }), /界面元数据无效/);
+    }), /Dữ liệu giao diện Skill không hợp lệ/);
 });
 
 test("更新校验失败时不会提前改写 SKILL.md", async (context) => {

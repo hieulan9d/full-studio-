@@ -189,7 +189,7 @@ function PanoramaViewer({ src, ctx }: { src: string; ctx: CanvasNodeContext }) {
             <div ref={mountRef} data-canvas-no-zoom onMouseDown={(e) => e.stopPropagation()} onWheel={(e) => e.stopPropagation()} style={{ position: "absolute", inset: 0 }} />
             {status !== "ready" ? (
                 <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none", color: ctx.theme.node.placeholder, fontSize: 13, background: status === "error" ? "rgba(0,0,0,0.6)" : `linear-gradient(135deg, ${ctx.theme.node.fill}, #000)` }}>
-                    {status === "error" ? "全景图读取失败,请换 2:1 的 JPG/PNG 全景图" : "正在加载全景…"}
+                    {status === "error" ? "Không đọc được ảnh 360°, hãy dùng ảnh JPG/PNG tỉ lệ 2:1" : "Đang tải ảnh toàn cảnh 360°…"}
                 </div>
             ) : null}
         </div>
@@ -235,13 +235,13 @@ function PanoramaEmpty({ ctx }: { ctx: CanvasNodeContext }) {
             <div data-canvas-no-zoom onMouseDown={(e) => e.stopPropagation()} style={{ display: "flex", gap: 10 }}>
                 <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => onPick(e.target.files?.[0])} />
                 <button type="button" style={baseBtn} onClick={() => fileRef.current?.click()}>
-                    🖼 上传全景图
+                    🖼 Tải ảnh 360°
                 </button>
                 <button type="button" style={{ ...baseBtn, border: "none", background: t.toolbar.activeBg, color: t.toolbar.activeText }} onClick={() => ctx.openPanel()}>
-                    ✨ AI 生成
+                    ✨ AI Tạo 360°
                 </button>
             </div>
-            <span style={{ fontSize: 12, color: t.node.placeholder, textAlign: "center" }}>支持 2:1 等距柱状全景图</span>
+            <span style={{ fontSize: 12, color: t.node.placeholder, textAlign: "center" }}>Hỗ trợ ảnh toàn cảnh 360° tỉ lệ 2:1</span>
         </div>
     );
 }
@@ -259,15 +259,15 @@ function PanoramaContent({ ctx }: CanvasNodeContentProps) {
 
 export default definePlugin({
     id: "panorama",
-    name: "3D 全景节点",
+    name: "Ảnh toàn cảnh 360°",
     version: "1.1.0",
-    description: "查看 360° 等距柱状全景图,支持上传与 AI 生成,可从上游图片节点取图",
+    description: "Xem ảnh toàn cảnh 360° equirectangular, hỗ trợ tải lên, AI tạo ảnh và lấy ảnh từ nút đầu vào",
     nodes: [
         {
             type: "panorama:viewer",
-            title: "3D 全景",
+            title: "Ảnh toàn cảnh 360°",
             icon: "🌐",
-            description: "360° 全景查看器(上传 / AI 生成)",
+            description: "Trình xem ảnh toàn cảnh 360° (Tải lên / AI Tạo 360°)",
             defaultSize: { width: 480, height: 300 },
             defaultMetadata: {},
             minimapColor: "#0ea5e9",
@@ -288,8 +288,8 @@ export default definePlugin({
                 return [
                     {
                         id: "panorama-generate",
-                        title: "用 AI 生成全景图(打开下方面板)",
-                        label: "AI 生成",
+                        title: "Dùng AI tạo ảnh toàn cảnh 360° (mở bảng điều khiển bên dưới)",
+                        label: "AI Tạo 360°",
                         icon: "✨",
                         onClick: () => ctx.openPanel(),
                     },
@@ -297,8 +297,8 @@ export default definePlugin({
                         ? [
                               {
                                   id: "panorama-reset",
-                                  title: "清空当前全景图,重新上传",
-                                  label: "换图",
+                                  title: "Xóa ảnh toàn cảnh hiện tại để tải ảnh mới",
+                                  label: "Đổi ảnh",
                                   icon: "🔄",
                                   onClick: () => ctx.updateMetadata({ content: "" }),
                               },

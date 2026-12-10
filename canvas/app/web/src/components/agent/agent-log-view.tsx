@@ -295,7 +295,7 @@ function expandLog(item: AgentEventLog): DisplayLog[] {
             displayText,
             level,
             signature: `${level}\n${title}\n${logSignature(displayText)}`,
-            success: level === "info" && /完成|成功|已连接|已就绪|收到回复/.test(`${title}\n${displayText}`),
+            success: level === "info" && /完成|成功|已连接|已就绪|收到回复|hoàn thành|hoàn tất|thành công|đã kết nối|đã sẵn sàng|đã nhận phản hồi|completed|succeeded|connected|ready|reply received/i.test(`${title}\n${displayText}`),
         };
     });
 }
@@ -313,8 +313,8 @@ function logLevel(item: AgentEventLog, entry?: unknown): DisplayLog["level"] {
     if (declared.includes("warning")) return "warning";
     if (declared.includes("info")) return "info";
     const text = `${item.title}\n${item.text}\n${safeString(item.raw)}`;
-    if (/错误|失败|异常|中断|断开|拒绝|\berror\b|\bfailed\b|\bfatal\b|exception/i.test(text)) return "error";
-    if (/警告|重试|未找到|不可用|\bwarn(?:ing)?\b|deprecated|missing|unavailable/i.test(text)) return "warning";
+    if (/错误|失败|异常|中断|断开|拒绝|lỗi|thất bại|ngoại lệ|gián đoạn|mất kết nối|ngắt kết nối|từ chối|\berror\b|\bfailed\b|\bfatal\b|exception/i.test(text)) return "error";
+    if (/警告|重试|未找到|不可用|cảnh báo|thử lại|không tìm thấy|không khả dụng|\bwarn(?:ing)?\b|deprecated|missing|unavailable/i.test(text)) return "warning";
     return "info";
 }
 
@@ -328,7 +328,7 @@ function declaredLogLevel(value: unknown): DisplayLog["level"] | "" {
 }
 
 function logTitle(fallback: string, value: unknown) {
-    if (fallback !== "日志" && fallback !== "Log" || !value || typeof value !== "object" || Array.isArray(value)) return fallback;
+    if (fallback !== "日志" && fallback !== "Log" && fallback !== "Nhật ký" || !value || typeof value !== "object" || Array.isArray(value)) return fallback;
     const target = String((value as Record<string, unknown>).target || "").toLowerCase();
     if (target.includes("skill")) return i18n.t("agent.logs.skillLoading");
     if (target.includes("plugin")) return i18n.t("agent.logs.plugin");
@@ -416,7 +416,7 @@ function compactLogText(value: string) {
 function logSignature(value: string) {
     return value
         .replace(/[a-z]:\\[^\r\n]*?skill\.md/gi, "<SKILL.md>")
-        .replace(/file:\/\/\/[^\s"']+/gi, "<路径>")
+        .replace(/file:\/\/\/[^\s"']+/gi, "<đường dẫn>")
         .replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, "<ID>");
 }
 

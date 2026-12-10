@@ -573,7 +573,7 @@ test("Skill 草稿拒绝普通外部 URL，避免对话内容泄露媒体地址"
         defaultPrompt: "$product-image-flow",
     };
 
-    assert.throws(() => assertDraftHasNoSensitiveValues(draft, []), /外部地址/);
+    assert.throws(() => assertDraftHasNoSensitiveValues(draft, []), /liên kết ngoài/);
 });
 
 test("Skill 草稿允许普通动作名称，但拒绝任意本地绝对路径", () => {
@@ -587,8 +587,8 @@ test("Skill 草稿允许普通动作名称，但拒绝任意本地绝对路径",
     };
 
     assert.doesNotThrow(() => assertDraftHasNoSensitiveValues(draft, []));
-    assert.throws(() => assertDraftHasNoSensitiveValues({ ...draft, instructions: "读取 /var/lib/private.png" }, []), /本地路径/);
-    assert.throws(() => assertDraftHasNoSensitiveValues({ ...draft, instructions: "读取 file:///root/private.png" }, []), /本地路径/);
+    assert.throws(() => assertDraftHasNoSensitiveValues({ ...draft, instructions: "读取 /var/lib/private.png" }, []), /đường dẫn cục bộ/);
+    assert.throws(() => assertDraftHasNoSensitiveValues({ ...draft, instructions: "读取 file:///root/private.png" }, []), /đường dẫn cục bộ/);
 });
 
 test("turn/started 早于 turn/start 响应时保持完整事件归属", async () => {

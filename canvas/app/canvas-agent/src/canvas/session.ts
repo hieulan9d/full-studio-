@@ -5,7 +5,7 @@ import type { AgentAttachment } from "../agent/types.js";
 import { logger } from "../utils/logger.js";
 import { buildCanvasToolRequest, fitAttachmentNodeSize } from "./operations.js";
 import type { ToolName } from "./schemas.js";
-import { compactCanvasState, compactNode, isToolName, nextCanvasX, parseToolInput } from "./tools.js";
+import { compactCanvasState, compactNode, fullNodeForRead, isToolName, nextCanvasX, parseToolInput, type CanvasStateFilters } from "./tools.js";
 import type { CanvasSnapshot } from "./types.js";
 
 type PendingRequest = { clientId: string; resolve: (value: unknown) => void; reject: (error: Error) => void };
@@ -134,7 +134,7 @@ export class CanvasSession {
             const current = mcpStatuses[item.name];
             if (current?.status === "failed" || current?.status === "cancelled") return;
             mcpStatuses[item.name] = item.authStatus === "notLoggedIn"
-                ? { status: "failed", error: "MCP 服务未登录", failureReason: "reauthenticationRequired" }
+                ? { status: "failed", error: "Chưa đăng nhập dịch vụ MCP", failureReason: "reauthenticationRequired" }
                 : { status: "ready" };
         });
         this.conversationInventoryComplete = true;
@@ -152,7 +152,7 @@ export class CanvasSession {
         return this.updateConversation({
             threadId,
             status: hasPending ? "preparing" : requiredFailure ? "failed" : hasFailure ? "warning" : "ready",
-            error: requiredFailure ? `Infinite Canvas MCP 初始化失败${requiredFailureDetail ? `：${requiredFailureDetail}` : ""}` : undefined,
+            error: requiredFailure ? `Khởi tạo Infinite Canvas MCP thất bại${requiredFailureDetail ? `: ${requiredFailureDetail}` : ""}` : undefined,
         });
     }
 
@@ -292,7 +292,7 @@ export class CanvasSession {
             this.pending.forEach((item, requestId) => {
                 if (item.clientId !== clientId) return;
                 this.pending.delete(requestId);
-                item.reject(new Error("请求页面已断开"));
+                item.reject(new Error("Trang yêu cầu đã ngắt kết nối"));
             });
             if (this.activeClientId === clientId) this.activeClientId = [...this.clients.keys()].sort((a, b) => (this.clientFocusOrder.get(b) || 0) - (this.clientFocusOrder.get(a) || 0))[0] || "";
         });
@@ -316,7 +316,7 @@ export class CanvasSession {
 
     /** 将指定网页设为最近激活的工具目标。 */
     activateClient(clientId: string) {
-        if (!this.clients.has(clientId)) throw new Error("当前网页未连接");
+        if (!this.clients.has(clientId)) throw new Error("Trang hiện tại chưa kết nối");
         this.activeClientId = clientId;
         this.clientFocusOrder.set(clientId, ++this.focusSequence);
         logger.debug("Canvas client activated", { clientId });
@@ -324,7 +324,7 @@ export class CanvasSession {
 
     /** 将当前 Agent turn 固定绑定到指定网页。 */
     bindClient(clientId: string) {
-        if (!this.clients.has(clientId)) throw new Error("当前网页未连接");
+        if (!this.clients.has(clientId)) throw new Error("Trang hiện tại chưa kết nối");
         this.boundClientId = clientId;
         logger.debug("Canvas client bound to turn", { clientId });
     }
@@ -344,7 +344,7 @@ export class CanvasSession {
             const attachment: TurnAttachment = {
                 clientId,
                 id,
-                name: item.name?.trim() || `图片 ${index + 1}`,
+                name: item.name?.trim() || `Ảnh ${index + 1}`,
                 type: item.type?.startsWith("image/") ? item.type : item.dataUrl.match(/^data:([^;]+)/)?.[1] || "image/png",
                 size: positiveNumber(item.size, 0),
                 width: positiveNumber(item.width, 1024),
@@ -366,8 +366,8 @@ export class CanvasSession {
     /** 获取属于指定网页 turn 的图片附件。 */
     getTurnAttachment(clientId: string, attachmentId: string) {
         const attachment = this.turnAttachments.get(attachmentId);
-        if (!attachment) throw new Error(`找不到本轮图片附件：${attachmentId}`);
-        if (attachment.clientId !== clientId) throw new Error("图片附件不属于当前 turn 的发起标签页");
+        if (!attachment) throw new Error(`Không tìm thấy ảnh đính kèm của lượt này: ${attachmentId}`);
+        if (attachment.clientId !== clientId) throw new Error("Ảnh đính kèm không thuộc tab khởi tạo lượt này");
         return attachment;
     }
 
@@ -438,22 +438,41 @@ export class CanvasSession {
 
     /** 校验工具参数并将调用分派到当前目标网页。 */
     async callTool(name: unknown, rawInput: unknown) {
-        if (!isToolName(name)) throw new Error(`未知工具：${String(name)}`);
+        if (!isToolName(name)) throw new Error(`Công cụ không xác định: ${String(name)}`);
         logger.info("MCP tool called", { name, input: rawInput, targetClientId: this.targetClientId });
         const input = parseToolInput(name, rawInput) as Record<string, unknown>;
         if (SITE_TOOLS.has(name)) {
-            if (!this.clients.size) throw new Error("当前没有已连接网页");
+            if (!this.clients.size) throw new Error("Hiện chưa có trang nào kết nối");
             return await this.requestCanvasTool(name, input);
         }
-        const readTool = ["canvas_get_state", "canvas_get_selection", "canvas_export_snapshot"].includes(name);
-        if (readTool && (!this.clients.size || !this.canvasState)) throw new Error("当前没有已连接画布");
-        if (name === "canvas_get_state" || name === "canvas_export_snapshot") return compactCanvasState(this.canvasState);
+        const readTool = ["canvas_get_state", "canvas_get_nodes", "canvas_get_selection", "canvas_export_snapshot"].includes(name);
+        if (readTool && (!this.clients.size || !this.canvasState)) throw new Error("Hiện chưa có trang Canvas nào kết nối");
+        assertTargetProject(this.canvasState, input.projectId as string | undefined);
+        if (name === "canvas_get_state") return compactCanvasState(this.canvasState, input as CanvasStateFilters);
+        if (name === "canvas_export_snapshot") return compactCanvasState(this.canvasState);
+        if (name === "canvas_get_nodes") {
+            const requestedIds = (input.ids as string[]) || [];
+            const nodeMap = new Map((this.canvasState?.nodes || []).map((node) => [node.id, node]));
+            const found = [];
+            const missingIds: string[] = [];
+            for (const id of requestedIds) {
+                const node = nodeMap.get(id);
+                if (node) found.push(node);
+                else missingIds.push(id);
+            }
+            return {
+                projectId: this.canvasState?.projectId,
+                title: this.canvasState?.title,
+                nodes: found.map(fullNodeForRead),
+                missingIds,
+            };
+        }
         if (name === "canvas_get_selection") {
             const ids = new Set(this.canvasState?.selectedNodeIds || []);
             return { nodes: (this.canvasState?.nodes || []).filter((node) => ids.has(node.id)).map(compactNode) };
         }
         if (name === "canvas_create_attachment_nodes") return await this.createAttachmentNodes(input as { attachmentIds: string[]; x?: number; y?: number; gap?: number; direction?: "row" | "column" });
-        if (!this.clients.size) throw new Error("当前没有已连接画布");
+        if (!this.clients.size) throw new Error("Hiện chưa có trang Canvas nào kết nối");
         const request = buildCanvasToolRequest(name, input, this.canvasState);
         return await this.requestCanvasTool(request.name, request.input);
     }
@@ -461,7 +480,7 @@ export class CanvasSession {
     /** 将当前 turn 的附件转换为画布图片节点。 */
     private async createAttachmentNodes(input: { attachmentIds: string[]; x?: number; y?: number; gap?: number; direction?: "row" | "column" }) {
         const clientId = this.targetClientId;
-        if (!this.clients.has(clientId)) throw new Error("当前没有已连接画布");
+        if (!this.clients.has(clientId)) throw new Error("Hiện chưa có trang Canvas nào kết nối");
         const attachments = input.attachmentIds.map((id) => this.getTurnAttachment(clientId, id));
         const x = Number(input.x ?? nextCanvasX(this.canvasState));
         const y = Number(input.y ?? 0);
@@ -490,17 +509,25 @@ export class CanvasSession {
         const requestId = crypto.randomUUID();
         const clientId = this.targetClientId;
         const client = this.clients.get(clientId);
-        if (!client) throw new Error("当前没有已连接画布");
+        if (!client) throw new Error("Hiện chưa có trang Canvas nào kết nối");
         sendEvent(client, "tool_call", { requestId, name, input });
         logger.debug("Canvas tool request sent", { requestId, name, input, clientId });
         return await new Promise((resolve, reject) => {
             const timer = setTimeout(() => {
                 this.pending.delete(requestId);
                 logger.warn("Canvas tool request timed out", { requestId, name, clientId });
-                reject(new Error("画布操作超时"));
+                reject(new Error("Thao tác Canvas quá thời gian chờ"));
             }, 30000);
             this.pending.set(requestId, { clientId, resolve: (value) => (clearTimeout(timer), resolve(value)), reject: (error) => (clearTimeout(timer), reject(error)) });
         });
+    }
+}
+
+/** 校验当前打开的画布是否与调用方指定的目标 projectId 一致，防止误写其他画布。 */
+export function assertTargetProject(state: CanvasSnapshot | null, expectedProjectId?: string) {
+    const expected = typeof expectedProjectId === "string" ? expectedProjectId.trim() : "";
+    if (expected && state?.projectId && state.projectId !== expected) {
+        throw new Error(`Bảng Canvas đang mở ("${state.title}", id=${state.projectId}) khác với projectId mục tiêu (${expected}). Đã chặn để tránh ghi nhầm sang bảng khác.`);
     }
 }
 

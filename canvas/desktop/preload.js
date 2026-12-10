@@ -4,7 +4,9 @@ contextBridge.exposeInMainWorld("desktop", {
   getDataDir: () => ipcRenderer.invoke("desktop:get-data-dir"),
   chooseDataDir: () => ipcRenderer.invoke("desktop:choose-data-dir"),
   openDataDir: () => ipcRenderer.invoke("desktop:open-data-dir"),
+  getAgentConfig: () => ipcRenderer.invoke("desktop:get-agent-config"),
   saveOutput: (data, name, mime) => ipcRenderer.invoke("desktop:save-output", data, name, mime),
+  saveProjectMedia: (payload) => ipcRenderer.invoke("desktop:save-project-media", payload),
   gemini: {
     generateVideo: (job) => ipcRenderer.invoke("gemini:generateVideo", job),
     setMaxParallel: (n) => ipcRenderer.invoke("gemini:setMaxParallel", n),

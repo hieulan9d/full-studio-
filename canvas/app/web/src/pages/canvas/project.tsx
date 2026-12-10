@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { requestEdit, requestGeneration, requestImageQuestion } from "@/services/api/image";
 import { requestAudioGeneration, storeGeneratedAudio } from "@/services/api/audio";
 import { createVideoGenerationTask, isVideoTaskFailed, storeGeneratedVideo, waitForVideoGenerationTask } from "@/services/api/video";
+import { autoSaveNodeMedia, type AutoSaveMediaType } from "@/services/auto-disk-save";
 import { defaultConfig, useConfigStore, useEffectiveConfig } from "@/stores/use-config-store";
 import { ensureImagePreview, uploadImage } from "@/services/image-storage";
 import { uploadMediaFile, type UploadedFile } from "@/services/file-storage";
@@ -317,6 +318,35 @@ function InfiniteCanvasPage() {
         if (request?.controller === controller) generationRequestsRef.current.delete(targetNodeId);
     }, []);
 
+    const triggerAutoDiskSave = useCallback(
+        (params: { nodeId: string; nodeTitle?: string; type: AutoSaveMediaType; sourceUrl?: string; mimeType?: string; durationMs?: number; prompt?: string; model?: string }) => {
+            if (!params.sourceUrl) return;
+            const projectTitle = useCanvasStore.getState().projects.find((item) => item.id === projectId)?.title || "";
+            void autoSaveNodeMedia({
+                projectId,
+                projectTitle,
+                nodeId: params.nodeId,
+                nodeTitle: params.nodeTitle,
+                type: params.type,
+                sourceUrl: params.sourceUrl,
+                mimeType: params.mimeType,
+                durationMs: params.durationMs,
+                prompt: params.prompt,
+                model: params.model,
+            }).then((saved) => {
+                if (!saved?.path) return;
+                setNodes((prev) =>
+                    prev.map((item) =>
+                        item.id === params.nodeId
+                            ? { ...item, metadata: { ...item.metadata, diskPath: saved.path, projectExportDir: saved.dir } }
+                            : item,
+                    ),
+                );
+            });
+        },
+        [projectId],
+    );
+
     const completeVideoNodeTask = useCallback(
         async (nodeId: string, config: Parameters<typeof buildGenerationConfig>[0], prompt: string, images: Parameters<typeof createVideoGenerationTask>[2], signal: AbortSignal, extra: CanvasNodeData["metadata"] = {}, videos: ReferenceVideo[] = [], audios: ReferenceAudio[] = []) => {
             const task = await createVideoGenerationTask(config, prompt, images, { signal, videos, audios });
@@ -324,9 +354,26 @@ function InfiniteCanvasPage() {
                 setNodes((prev) => prev.map((item) => (item.id === nodeId ? { ...item, metadata: { ...item.metadata, videoTaskId: task.id, videoTaskProvider: task.provider === "gemini" ? "gemini" : "openai", model: config.model } } : item)));
             }
             const video = await storeGeneratedVideo(await waitForVideoGenerationTask(config, task, { signal }));
-            setNodes((prev) => prev.map((item) => (item.id === nodeId ? applyGeneratedVideo(item, video, { prompt, model: config.model, ...extra }) : item)));
+            let savedTitle = "";
+            setNodes((prev) =>
+                prev.map((item) => {
+                    if (item.id !== nodeId) return item;
+                    savedTitle = item.title;
+                    return applyGeneratedVideo(item, video, { prompt, model: config.model, ...extra });
+                }),
+            );
+            triggerAutoDiskSave({
+                nodeId,
+                nodeTitle: savedTitle || prompt.slice(0, 32) || "video",
+                type: "video",
+                sourceUrl: video.url,
+                mimeType: video.mimeType,
+                durationMs: video.durationMs,
+                prompt,
+                model: config.model,
+            });
         },
-        [],
+        [triggerAutoDiskSave],
     );
 
     const pollVideoNodeTask = useCallback(
@@ -365,6 +412,16 @@ function InfiniteCanvasPage() {
                             : item,
                     ),
                 );
+                triggerAutoDiskSave({
+                    nodeId: node.id,
+                    nodeTitle: node.title,
+                    type: "video",
+                    sourceUrl: video.url,
+                    mimeType: video.mimeType,
+                    durationMs: video.durationMs,
+                    prompt: node.metadata?.prompt,
+                    model: generationConfig.model,
+                });
             } catch (error) {
                 if (isGenerationCanceled(error)) return;
                 const errorDetails = error instanceof Error ? error.message : t("canvas.projectPage.generationFailed");
@@ -2077,6 +2134,15 @@ function InfiniteCanvasPage() {
                 const uploaded = await uploadImage(image.dataUrl, { signal: controller.signal });
                 const size = fitNodeSize(uploaded.width, uploaded.height, node.width, node.height);
                 setNodes((prev) => prev.map((item) => (item.id === childId ? { ...item, width: size.width, height: size.height, metadata: { ...item.metadata, ...imageMetadata(uploaded), prompt, ...generationMetadata } } : item)));
+                triggerAutoDiskSave({
+                    nodeId: childId,
+                    nodeTitle: node.title || "mask-edit",
+                    type: "image",
+                    sourceUrl: uploaded.url,
+                    mimeType: uploaded.mimeType,
+                    prompt,
+                    model: generationConfig.model,
+                });
             } catch (error) {
                 if (isGenerationCanceled(error)) return;
                 const errorDetails = error instanceof Error ? error.message : t("canvas.projectPage.maskFailed");
@@ -2158,6 +2224,15 @@ function InfiniteCanvasPage() {
                 const uploaded = await uploadImage(image.dataUrl, { signal: controller.signal });
                 const size = fitNodeSize(uploaded.width, uploaded.height, imageConfig.width, imageConfig.height);
                 setNodes((prev) => prev.map((item) => (item.id === childId ? { ...item, width: size.width, height: size.height, metadata: { ...item.metadata, ...imageMetadata(uploaded), prompt, ...generationMetadata } } : item)));
+                triggerAutoDiskSave({
+                    nodeId: childId,
+                    nodeTitle: title,
+                    type: "image",
+                    sourceUrl: uploaded.url,
+                    mimeType: uploaded.mimeType,
+                    prompt,
+                    model: generationConfig.model,
+                });
             } catch (error) {
                 if (isGenerationCanceled(error)) return;
                 const errorDetails = error instanceof Error ? error.message : t("canvas.projectPage.generationFailed");
@@ -2382,6 +2457,15 @@ function InfiniteCanvasPage() {
                     setNodes((prev) =>
                         prev.map((node) => (node.id === nodeId ? { ...node, metadata: { ...node.metadata, ...imageMetadata(uploaded), prompt: scene, model: generationConfig.model, status: NODE_STATUS_SUCCESS, errorDetails: undefined } } : node)),
                     );
+                    triggerAutoDiskSave({
+                        nodeId,
+                        nodeTitle: sourceNode?.title || scene.slice(0, 32) || "image",
+                        type: "image",
+                        sourceUrl: uploaded.url,
+                        mimeType: uploaded.mimeType,
+                        prompt: scene,
+                        model: generationConfig.model,
+                    });
                     setDialogNodeId(null);
                 } catch (error) {
                     if (!isGenerationCanceled(error)) {
@@ -2534,6 +2618,15 @@ function InfiniteCanvasPage() {
                                     }),
                                 );
                                 hasSuccess = true;
+                                triggerAutoDiskSave({
+                                    nodeId: rootId,
+                                    nodeTitle: rootNode.title,
+                                    type: "image",
+                                    sourceUrl: uploaded.url,
+                                    mimeType: uploaded.mimeType,
+                                    prompt: effectivePrompt,
+                                    model: generationConfig.model,
+                                });
                                 if (isConfigNode) setNodes((prev) => prev.map((node) => (node.id === nodeId ? { ...node, metadata: { ...node.metadata, status: NODE_STATUS_SUCCESS, errorDetails: undefined } } : node)));
                                 return true;
                             } catch (error) {
@@ -2642,6 +2735,16 @@ function InfiniteCanvasPage() {
                     try {
                         const audio = await storeGeneratedAudio(await requestAudioGeneration(generationConfig, effectivePrompt, { signal: controller.signal }), generationConfig.audioFormat);
                         setNodes((prev) => prev.map((node) => (node.id === audioId ? { ...node, metadata: { ...node.metadata, ...audioMetadata(audio), prompt: effectivePrompt, ...buildAudioGenerationMetadata(generationConfig) } } : node)));
+                        triggerAutoDiskSave({
+                            nodeId: audioId,
+                            nodeTitle: audioNode.title,
+                            type: "audio",
+                            sourceUrl: audio.url,
+                            mimeType: audio.mimeType,
+                            durationMs: audio.durationMs,
+                            prompt: effectivePrompt,
+                            model: generationConfig.model,
+                        });
                     } finally {
                         finishGenerationRequest(audioId, controller);
                     }
@@ -2871,6 +2974,16 @@ function InfiniteCanvasPage() {
                 if (node.type === CanvasNodeType.Audio) {
                     const audio = await storeGeneratedAudio(await requestAudioGeneration(generationConfig, prompt, { signal: controller.signal }), generationConfig.audioFormat);
                     setNodes((prev) => prev.map((item) => (item.id === node.id ? { ...item, metadata: { ...item.metadata, ...audioMetadata(audio), prompt, ...buildAudioGenerationMetadata(generationConfig) } } : item)));
+                    triggerAutoDiskSave({
+                        nodeId: node.id,
+                        nodeTitle: node.title,
+                        type: "audio",
+                        sourceUrl: audio.url,
+                        mimeType: audio.mimeType,
+                        durationMs: audio.durationMs,
+                        prompt,
+                        model: generationConfig.model,
+                    });
                     return;
                 }
 
@@ -2921,6 +3034,15 @@ function InfiniteCanvasPage() {
                         };
                     }),
                 );
+                triggerAutoDiskSave({
+                    nodeId: node.id,
+                    nodeTitle: node.title,
+                    type: "image",
+                    sourceUrl: uploadedImage.url,
+                    mimeType: uploadedImage.mimeType,
+                    prompt,
+                    model: generationConfig.model,
+                });
             } catch (error) {
                 if (isGenerationCanceled(error)) return;
                 const errorDetails = error instanceof Error ? error.message : t("canvas.projectPage.generationFailed");

@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { Readable } from "node:stream";
 import { createReadStream } from "node:fs";
-import { mkdir, readdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -105,11 +105,113 @@ function safeExportName(raw) {
     return base && EXPORT_EXTENSIONS.has(ext) ? base : "";
 }
 
+/** Keeps a safe single-segment folder slug for per-project exports. */
+function safeFolderSlug(raw) {
+    const cleaned = String(raw || "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
+        .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, "-")
+        .replace(/\s+/g, "-")
+        .replace(/[^a-zA-Z0-9._-]+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^[._-]+|[._-]+$/g, "")
+        .slice(0, 80);
+    if (!cleaned) return "canvas-project";
+    return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(cleaned) ? `_${cleaned}` : cleaned;
+}
+
+const manifestQueues = new Map();
+function serializeManifestWrite(dir, task) {
+    const prev = manifestQueues.get(dir) || Promise.resolve();
+    const next = prev.catch(() => {}).then(task);
+    manifestQueues.set(dir, next);
+    next.finally(() => {
+        if (manifestQueues.get(dir) === next) manifestQueues.delete(dir);
+    });
+    return next;
+}
+
+async function upsertProjectManifest(projectDir, meta) {
+    const manifestPath = join(projectDir, "manifest.json");
+    await serializeManifestWrite(projectDir, async () => {
+        const now = new Date().toISOString();
+        let manifest = {
+            projectId: meta.projectId || meta.projectSlug,
+            projectTitle: meta.projectTitle || meta.projectRaw || meta.projectSlug,
+            dir: projectDir,
+            updatedAt: now,
+            items: [],
+        };
+        try {
+            const existing = JSON.parse(await readFile(manifestPath, "utf8"));
+            if (existing && typeof existing === "object") {
+                manifest = {
+                    ...existing,
+                    projectId: meta.projectId || existing.projectId || meta.projectSlug,
+                    projectTitle: meta.projectTitle || existing.projectTitle || meta.projectRaw || meta.projectSlug,
+                    dir: projectDir,
+                    updatedAt: now,
+                    items: Array.isArray(existing.items) ? existing.items : [],
+                };
+            }
+        } catch {
+            // No existing manifest yet or unreadable: start fresh.
+        }
+        const item = {
+            nodeId: meta.nodeId || "",
+            nodeTitle: meta.title || "",
+            type: meta.type || "",
+            mime: meta.mime || "",
+            file: meta.file,
+            path: meta.path,
+            bytes: meta.bytes,
+            url: meta.url,
+            ...(meta.prompt !== undefined ? { prompt: meta.prompt } : {}),
+            ...(meta.model !== undefined ? { model: meta.model } : {}),
+            ...(meta.durationMs !== undefined ? { durationMs: meta.durationMs } : {}),
+            updatedAt: now,
+        };
+        const idx = manifest.items.findIndex((it) => (meta.nodeId ? it && it.nodeId === meta.nodeId : it && it.file === meta.file));
+        if (idx >= 0) manifest.items[idx] = { ...manifest.items[idx], ...item };
+        else manifest.items.push(item);
+
+        const json = JSON.stringify(manifest, null, 2);
+        const tmpPath = `${manifestPath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`;
+        try {
+            await writeFile(tmpPath, json, "utf8");
+            await rename(tmpPath, manifestPath);
+        } catch {
+            await unlink(tmpPath).catch(() => {});
+            await writeFile(manifestPath, json, "utf8");
+        }
+    });
+    return manifestPath;
+}
+
 const MIME_BY_EXT = { ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".txt": "text/plain; charset=utf-8", ".json": "application/json; charset=utf-8" };
 
 async function handleExport(req, res, url) {
     const parsed = new URL(url, "http://localhost");
     const params = parsed.searchParams;
+    // GET /__export/projects/<project>/<name> downloads one project-exported file.
+    if (req.method === "GET" && parsed.pathname.startsWith("/__export/projects/")) {
+        const rest = parsed.pathname.slice("/__export/projects/".length).split("/").filter(Boolean);
+        if (rest.length === 2) {
+            const projectSlug = safeFolderSlug(decodeURIComponent(rest[0]));
+            const name = safeExportName(decodeURIComponent(rest[1]));
+            const filePath = name && join(EXPORT_DIR, "projects", projectSlug, name);
+            const info = filePath ? await stat(filePath).catch(() => null) : null;
+            if (!info?.isFile()) {
+                sendJson(res, 404, { error: "File not found." });
+                return;
+            }
+            res.writeHead(200, { ...CORS_HEADERS, "content-type": MIME_BY_EXT[extname(name).toLowerCase()] || "application/octet-stream", "content-length": info.size });
+            createReadStream(filePath).pipe(res);
+            return;
+        }
+    }
     // GET /__export/file/<name> downloads one exported file (curl-able).
     if (req.method === "GET" && parsed.pathname.startsWith("/__export/file/")) {
         const name = safeExportName(decodeURIComponent(parsed.pathname.slice("/__export/file/".length)));
@@ -145,6 +247,37 @@ async function handleExport(req, res, url) {
     const body = await readBody(req);
     if (body.length > EXPORT_MAX_BYTES) {
         sendJson(res, 413, { error: "File is too large." });
+        return;
+    }
+    const projectRaw = (params.get("project") || "").trim();
+    if (projectRaw) {
+        const projectSlug = safeFolderSlug(projectRaw);
+        const projectDir = join(EXPORT_DIR, "projects", projectSlug);
+        await mkdir(projectDir, { recursive: true });
+        const filePath = join(projectDir, name);
+        await writeFile(filePath, body);
+        const url = `http://${req.headers.host || "127.0.0.1:23210"}/__export/projects/${encodeURIComponent(projectSlug)}/${encodeURIComponent(name)}`;
+        const durationRaw = params.get("durationMs");
+        const durationMs = durationRaw !== null && durationRaw !== "" && Number.isFinite(Number(durationRaw)) ? Number(durationRaw) : undefined;
+        const manifestPath = await upsertProjectManifest(projectDir, {
+            projectRaw,
+            projectSlug,
+            projectId: params.get("projectId") || "",
+            projectTitle: params.get("projectTitle") || projectRaw,
+            nodeId: params.get("nodeId") || "",
+            title: params.get("title") || params.get("nodeTitle") || "",
+            type: params.get("type") || "",
+            mime: params.get("mime") || req.headers["content-type"] || MIME_BY_EXT[extname(name).toLowerCase()] || "",
+            prompt: params.get("prompt") ?? undefined,
+            model: params.get("model") ?? undefined,
+            durationMs,
+            file: name,
+            path: filePath,
+            bytes: body.length,
+            url,
+        });
+        console.log(`${new Date().toLocaleTimeString()} export projects/${projectSlug}/${name} (${body.length} bytes)`);
+        sendJson(res, 200, { ok: true, dir: projectDir, path: filePath, file: name, name, manifestPath, url, bytes: body.length });
         return;
     }
     await mkdir(EXPORT_DIR, { recursive: true });

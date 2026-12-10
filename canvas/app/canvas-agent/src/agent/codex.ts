@@ -25,7 +25,7 @@ const skillDraftSchema = z.object({
     shortDescription: z.string().trim().max(64).refine((value) => !value || value.length >= 25),
     defaultPrompt: z.string().trim().max(1024),
 }).strict().superRefine((draft, context) => {
-    if (draft.defaultPrompt && !mentionsSkill(draft.defaultPrompt, draft.name)) context.addIssue({ code: "custom", path: ["defaultPrompt"], message: `默认提示词必须包含 $${draft.name}` });
+    if (draft.defaultPrompt && !mentionsSkill(draft.defaultPrompt, draft.name)) context.addIssue({ code: "custom", path: ["defaultPrompt"], message: `Prompt mặc định phải chứa $${draft.name}` });
 });
 
 const SKILL_DRAFT_OUTPUT_SCHEMA: JsonRecord = {
@@ -132,11 +132,11 @@ export async function listCodexSkills(emit: AgentEmit, cwd: string, forceReload 
 export async function resolveCodexSkill(emit: AgentEmit, cwd: string, selector: CodexSkillSelector, requireEnabled = false): Promise<CodexSkillMetadata> {
     const name = String(selector?.name || "");
     const requestedPath = String(selector?.path || "");
-    if (!name || !requestedPath || !path.isAbsolute(requestedPath)) throw new CodexSkillLookupError("Skill 选择无效", 400);
+    if (!name || !requestedPath || !path.isAbsolute(requestedPath)) throw new CodexSkillLookupError("Lựa chọn Skill không hợp lệ", 400);
     const { skills } = await listCodexSkills(emit, cwd, true);
     const skill = skills.find((item) => item.name === name && samePath(item.path, requestedPath));
-    if (!skill) throw new CodexSkillLookupError("找不到指定 Skill，请刷新列表后重试", 404);
-    if (requireEnabled && !skill.enabled) throw new CodexSkillLookupError("该 Skill 已停用，请先启用后再使用", 409);
+    if (!skill) throw new CodexSkillLookupError("Không tìm thấy Skill đã chọn, vui lòng làm mới danh sách rồi thử lại", 404);
+    if (requireEnabled && !skill.enabled) throw new CodexSkillLookupError("Skill này đang bị tắt, vui lòng bật lên trước khi sử dụng", 409);
     return skill;
 }
 
@@ -254,10 +254,10 @@ async function generateCodexSkillDraftNow(emit: AgentEmit, cwd: string, input: C
         try {
             value = JSON.parse(raw);
         } catch {
-            throw new Error("Codex 返回的 Skill 草稿不是有效 JSON");
+            throw new Error("Bản nháp Skill do Codex trả về không phải JSON hợp lệ");
         }
         const parsed = skillDraftSchema.safeParse(value);
-        if (!parsed.success) throw new Error("Codex 返回的 Skill 草稿格式不正确");
+        if (!parsed.success) throw new Error("Bản nháp Skill do Codex trả về không đúng định dạng");
         assertDraftHasNoSensitiveValues(parsed.data, input.source === "canvas" ? canvasPrivateValues(input.snapshot) : []);
         return parsed.data;
     } finally {
@@ -423,7 +423,7 @@ export function assertDraftHasNoSensitiveValues(draft: AgentSkillDraft, privateV
     const externalUrl = (text.match(webUrl) || []).length > 0;
     const hasPrivateValue = privateValues.some((value) => text.includes(value));
     if (localPath.test(text) || /\b(?:data:|blob:)/i.test(text) || patternMatches(credentialAssignment, text) || patternMatches(bearerToken, text) || patternMatches(jwtToken, text) || patternMatches(knownApiToken, text) || patternMatches(transientIdentifier, text) || externalUrl || hasPrivateValue) {
-        throw new Error("生成的 Skill 草稿包含外部地址、本地路径、敏感凭证或一次性标识，已拒绝返回");
+        throw new Error("Bản nháp Skill được tạo chứa liên kết ngoài, đường dẫn cục bộ, thông tin nhạy cảm hoặc mã định danh dùng một lần nên đã bị từ chối");
     }
 }
 
@@ -471,7 +471,7 @@ async function getCodexApp(emit: AgentEmit) {
 /** 校验线程是否属于指定工作空间。 */
 function assertThreadWorkspace(thread: unknown, cwd?: string) {
     if (!cwd || threadInWorkspace(thread, cwd)) return;
-    throw new Error("该 Codex 会话不属于当前画布工作空间");
+    throw new Error("Phiên Codex này không thuộc không gian làm việc Canvas hiện tại");
 }
 
 /** 判断线程工作目录是否与当前工作空间一致。 */
@@ -494,7 +494,7 @@ async function writeAttachmentFiles(attachments: AgentAttachment[]) {
 /** 将单个 Data URL 图片附件写入临时文件。 */
 async function writeAttachmentFile(item: AgentAttachment) {
     const [, meta = "", data = ""] = item.dataUrl?.match(/^data:([^;]+);base64,(.+)$/) || [];
-    if (!data) throw new Error(`图片附件无效：${item.name || "未命名图片"}`);
+    if (!data) throw new Error(`Ảnh đính kèm không hợp lệ: ${item.name || "Ảnh chưa đặt tên"}`);
     const file = path.join(os.tmpdir(), `infinite-canvas-${Date.now()}-${Math.random().toString(16).slice(2)}.${imageExt(meta || item.type)}`);
     await fs.writeFile(file, Buffer.from(data, "base64"));
     return file;

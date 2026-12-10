@@ -1,7 +1,8 @@
 import axios from "axios";
 
 import i18n from "@/i18n";
-import { buildApiUrl, resolveModelRequestConfig, resolveModelScript, withLocalProxy, type AiConfig, type ModelChannel } from "@/stores/use-config-store";
+import { buildApiUrl, modelOptionName, resolveModelChannel, resolveModelRequestConfig, resolveModelScript, withLocalProxy, type AiConfig, type ModelChannel } from "@/stores/use-config-store";
+import { recordApiCall } from "@/stores/use-api-stats-store";
 import { normalizePluginImages, runModelPlugin } from "./model-plugin";
 import { nanoid } from "nanoid";
 import { dataUrlToFile } from "@/lib/image-utils";
@@ -693,11 +694,33 @@ function parseGeminiImagePayload(payload: GeminiPayload) {
 }
 
 export async function requestGeneration(config: AiConfig, prompt: string, options?: RequestOptions) {
-    return saveImages(await generateImages(config, prompt, options), config.model || config.imageModel);
+    const rawModel = config.model || config.imageModel;
+    const channel = resolveModelChannel(config, rawModel).name;
+    const model = modelOptionName(rawModel);
+    const startedAt = Date.now();
+    try {
+        const result = saveImages(await generateImages(config, prompt, options), rawModel);
+        recordApiCall({ kind: "image", channel, model, durationMs: Date.now() - startedAt, ok: true });
+        return result;
+    } catch (error) {
+        recordApiCall({ kind: "image", channel, model, durationMs: Date.now() - startedAt, ok: false, error: error instanceof Error ? error.message : String(error) });
+        throw error;
+    }
 }
 
 export async function requestEdit(config: AiConfig, prompt: string, references: ReferenceImage[], options?: RequestOptions) {
-    return saveImages(await editImages(config, prompt, references, options), config.model || config.imageModel);
+    const rawModel = config.model || config.imageModel;
+    const channel = resolveModelChannel(config, rawModel).name;
+    const model = modelOptionName(rawModel);
+    const startedAt = Date.now();
+    try {
+        const result = saveImages(await editImages(config, prompt, references, options), rawModel);
+        recordApiCall({ kind: "image", channel, model, durationMs: Date.now() - startedAt, ok: true });
+        return result;
+    } catch (error) {
+        recordApiCall({ kind: "image", channel, model, durationMs: Date.now() - startedAt, ok: false, error: error instanceof Error ? error.message : String(error) });
+        throw error;
+    }
 }
 
 function saveImages<T extends { dataUrl: string }>(images: T[], model: string) {
@@ -833,8 +856,12 @@ async function editImages(config: AiConfig, prompt: string, references: Referenc
 }
 
 export async function requestImageQuestion(config: AiConfig, messages: AiTextMessage[], onDelta: (text: string) => void, options?: RequestOptions) {
-    const requestConfig = resolveModelRequestConfig(config, config.model || config.textModel);
-    const script = resolveModelScript(config, config.model || config.textModel);
+    const rawModel = config.model || config.textModel;
+    const channel = resolveModelChannel(config, rawModel).name;
+    const model = modelOptionName(rawModel);
+    const startedAt = Date.now();
+    const requestConfig = resolveModelRequestConfig(config, rawModel);
+    const script = resolveModelScript(config, rawModel);
     if (script) {
         try {
             const answer = await runModelPlugin<string>({
@@ -847,15 +874,19 @@ export async function requestImageQuestion(config: AiConfig, messages: AiTextMes
             });
             const text = String(answer ?? "").trim() || apiText("noContent");
             if (text === apiText("noContent")) onDelta(text);
+            recordApiCall({ kind: "text", channel, model, durationMs: Date.now() - startedAt, ok: true });
             return text;
         } catch (error) {
-            throw new Error(readAxiosError(error, apiText("requestFailed")));
+            const message = readAxiosError(error, apiText("requestFailed"));
+            recordApiCall({ kind: "text", channel, model, durationMs: Date.now() - startedAt, ok: false, error: message });
+            throw new Error(message);
         }
     }
     try {
         if (requestConfig.apiFormat === "gemini") {
             const answer = (await requestGeminiStreamingResponse(requestConfig, toGeminiBody(requestConfig, messages), onDelta, options)).content || apiText("noContent");
             if (answer === apiText("noContent")) onDelta(answer);
+            recordApiCall({ kind: "text", channel, model, durationMs: Date.now() - startedAt, ok: true });
             return answer;
         }
         const answer = (await requestStreamingResponse(requestConfig, {
@@ -864,9 +895,12 @@ export async function requestImageQuestion(config: AiConfig, messages: AiTextMes
             ...(requestConfig.reasoningEffort === "auto" ? {} : { reasoning: { effort: requestConfig.reasoningEffort } }),
         }, onDelta, options)).content || apiText("noContent");
         if (answer === apiText("noContent")) onDelta(answer);
+        recordApiCall({ kind: "text", channel, model, durationMs: Date.now() - startedAt, ok: true });
         return answer;
     } catch (error) {
-        throw new Error(readAxiosError(error, apiText("requestFailed")));
+        const message = readAxiosError(error, apiText("requestFailed"));
+        recordApiCall({ kind: "text", channel, model, durationMs: Date.now() - startedAt, ok: false, error: message });
+        throw new Error(message);
     }
 }
 

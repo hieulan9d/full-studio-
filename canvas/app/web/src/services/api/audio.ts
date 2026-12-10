@@ -3,7 +3,8 @@ import axios from "axios";
 import i18n from "@/i18n";
 import { audioMimeType, normalizeAudioFormatValue, normalizeAudioSpeedValue, normalizeAudioVoiceValue } from "@/lib/audio-generation";
 import { uploadMediaFile, type UploadedFile } from "@/services/file-storage";
-import { buildApiUrl, resolveModelRequestConfig, resolveModelScript, withLocalProxy, type AiConfig } from "@/stores/use-config-store";
+import { buildApiUrl, modelOptionName, resolveModelChannel, resolveModelRequestConfig, resolveModelScript, withLocalProxy, type AiConfig } from "@/stores/use-config-store";
+import { recordApiCall } from "@/stores/use-api-stats-store";
 import { runModelPlugin } from "./model-plugin";
 
 type RequestOptions = { signal?: AbortSignal };
@@ -21,15 +22,19 @@ function aiHeaders(config: AiConfig) {
 }
 
 export async function requestAudioGeneration(config: AiConfig, prompt: string, options?: RequestOptions): Promise<Blob> {
-    const requestConfig = resolveModelRequestConfig(config, config.model || config.audioModel);
+    const rawModel = config.model || config.audioModel;
+    const channel = resolveModelChannel(config, rawModel).name;
+    const startedAt = Date.now();
+    const requestConfig = resolveModelRequestConfig(config, rawModel);
     const model = requestConfig.model.trim();
+    const statModel = model || modelOptionName(rawModel);
     const format = normalizeAudioFormatValue(config.audioFormat);
-    const script = resolveModelScript(config, config.model || config.audioModel);
+    const script = resolveModelScript(config, rawModel);
     if (script) {
-        if (!model) throw new Error(apiText("audioModelRequired"));
-        if (!requestConfig.baseUrl.trim()) throw new Error(apiText("baseUrlRequired"));
-        if (!requestConfig.apiKey.trim()) throw new Error(apiText("apiKeyRequired"));
         try {
+            if (!model) throw new Error(apiText("audioModelRequired"));
+            if (!requestConfig.baseUrl.trim()) throw new Error(apiText("baseUrlRequired"));
+            if (!requestConfig.apiKey.trim()) throw new Error(apiText("apiKeyRequired"));
             const result = await runModelPlugin({
                 capability: "audio",
                 script,
@@ -38,15 +43,18 @@ export async function requestAudioGeneration(config: AiConfig, prompt: string, o
                 params: { voice: normalizeAudioVoiceValue(config.audioVoice), format, speed: normalizeAudioSpeedValue(config.audioSpeed), instructions: config.audioInstructions.trim(), language: (config.audioLanguage || "").trim() },
                 signal: options?.signal,
             });
-            return await audioPluginBlob(result, format);
+            const blob = await audioPluginBlob(result, format);
+            recordApiCall({ kind: "audio", channel, model: statModel, durationMs: Date.now() - startedAt, ok: true });
+            return blob;
         } catch (error) {
-            throw new Error(readAxiosError(error, apiText("audioGenerationFailed")));
+            const message = readAxiosError(error, apiText("audioGenerationFailed"));
+            recordApiCall({ kind: "audio", channel, model: statModel, durationMs: Date.now() - startedAt, ok: false, error: message });
+            throw new Error(message);
         }
     }
-    assertAudioConfig(requestConfig, model);
-    const instructions = config.audioInstructions.trim();
-
     try {
+        assertAudioConfig(requestConfig, model);
+        const instructions = config.audioInstructions.trim();
         const response = await axios.post<Blob>(
             aiApiUrl(requestConfig, "/audio/speech"),
             {
@@ -61,9 +69,13 @@ export async function requestAudioGeneration(config: AiConfig, prompt: string, o
             { headers: aiHeaders(requestConfig), responseType: "blob", signal: options?.signal },
         );
         await assertAudioBlob(response.data);
-        return response.data.type.startsWith("audio/") ? response.data : new Blob([response.data], { type: audioMimeType(format) });
+        const blob = response.data.type.startsWith("audio/") ? response.data : new Blob([response.data], { type: audioMimeType(format) });
+        recordApiCall({ kind: "audio", channel, model: statModel, durationMs: Date.now() - startedAt, ok: true });
+        return blob;
     } catch (error) {
-        throw new Error(readAxiosError(error, apiText("audioGenerationFailed")));
+        const message = readAxiosError(error, apiText("audioGenerationFailed"));
+        recordApiCall({ kind: "audio", channel, model: statModel, durationMs: Date.now() - startedAt, ok: false, error: message });
+        throw new Error(message);
     }
 }
 

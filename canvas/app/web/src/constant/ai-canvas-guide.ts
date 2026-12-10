@@ -57,7 +57,14 @@ Bản đầy đủ (có ví dụ MCP/curl/Python/CLI): http://127.0.0.1:3100/huo
 ## 7. Quy tắc an toàn prompt & credit
 - Luôn duyệt kịch bản, số lượng ảnh/video và thời lượng với người dùng trước khi chạy hàng loạt.
 - Với clip không có lời thoại, thêm vào prompt: \`no speech, mouth closed, no talking, no text overlays, no captions, no logos\`.
-- Tránh các từ liên quan đến trẻ em, bạo lực hoặc máu me trên Google Flow để không bị chặn chính sách.`;
+- Tránh các từ liên quan đến trẻ em, bạo lực hoặc máu me trên Google Flow để không bị chặn chính sách.
+
+## 8. Tính năng mới trên Workbench
+- **Tự lưu media dự án ra đĩa**: mọi ảnh/video/âm thanh vừa tạo tự lưu vào \`<outputDir>/projects/<slug>/\` kèm \`manifest.json\` và gắn \`metadata.diskPath\` / \`metadata.projectExportDir\`.
+- **MCP tiết kiệm token & chống ghi nhầm dự án**: \`canvas_get_state\` hỗ trợ lọc/phân trang (\`types\`, \`status\`, \`keyword\`, \`limit\`), \`canvas_get_nodes\` đọc chi tiết theo ID, ghi ops trả biên nhận delta gọn và kiểm tra \`projectId\`.
+- **Plugin dựng sẵn (tự bật)**: \`export:folder\`, \`svg:vector\`, \`html:render\` (có nút Xuất PNG), \`markdown:doc\` và **Bàn Đạo Diễn 3D** (\`director-desk:studio\`).
+- **Thống kê API & Sức khỏe tài khoản**: bấm nút **Thống kê** trên thanh trên cùng để xem tỉ lệ thành công, độ trễ từng kênh và trạng thái Flow / Gemini Web.
+- **Trợ lý Kênh AI**: mở panel **Agent** bên phải (tab mặc định **Trợ lý Kênh AI**) để chat trực tiếp bằng kênh văn bản đã cấu hình mà vẫn giữ kết nối MCP \`:17371\` sống ở tab **Codex CLI**.`;
 
 export function isAiGuideNode(node: CanvasNodeData): boolean {
     return Boolean((node.metadata as Record<string, unknown> | undefined)?.isAiGuide) || node.title === AI_GUIDE_NODE_TITLE;

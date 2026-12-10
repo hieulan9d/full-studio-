@@ -172,3 +172,13 @@ node desktop/ai-batch.js jobs.json --source gemini --parallel 3
 - **Clip dùng ảnh tham chiếu:** khung đầu (0s) đôi khi bị trắng; nên kiểm tra và cắt ~0.3s đầu khi dựng.
 - **Không né chống bot:** gặp CAPTCHA, đăng nhập, xác minh hoặc `"hoạt động bất thường"` — dừng lại báo người dùng xử lý. Tuyệt đối không cố vượt CAPTCHA hay giả lập né kiểm tra bot.
 - **Tài liệu trên Canvas:** mọi dự án mới đều có sẵn thẻ **"📖 HƯỚNG DẪN AI — CÁCH DÙNG CANVAS"** và nút **Hướng dẫn AI** trên thanh trên cùng (hoặc đọc tại `http://127.0.0.1:3100/huong-dan-ai.md`).
+
+---
+
+## 8. Tính năng mới của Workbench & MCP
+
+- **Tự lưu media dự án ra đĩa:** mọi node Ảnh/Video/Âm thanh hoàn tất (`status === "success"`) tự lưu về `<outputDir>/projects/<slug>/` + `manifest.json` và cập nhật `metadata.diskPath`, `metadata.projectExportDir`.
+- **MCP cục bộ tối ưu token & khóa `projectId`:** `canvas_get_state` hỗ trợ lọc/phân trang (`types`, `status`, `keyword`, `selectedOnly`, `offset`, `limit`), `canvas_get_nodes` đọc chi tiết theo ID, và thao tác ghi trả biên nhận delta rút gọn (đã lược `data:` URL) kèm kiểm tra `projectId`.
+- **Plugin dựng sẵn tự bật:** `export:folder`, `svg:vector`, `html:render` (có nút Xuất PNG ra node Ảnh), `markdown:doc` và **Bàn Đạo Diễn 3D** (`director-desk:studio`).
+- **Thống kê API & Sức khỏe tài khoản:** nút **Thống kê** trên thanh trên cùng hiển thị số lượt gọi, tỉ lệ thành công, thời gian trung bình theo kênh và tình trạng tài khoản Google Flow / Gemini Web.
+- **Trợ lý Kênh AI (panel phải):** tab **Trợ lý Kênh AI** dùng trực tiếp model văn bản đã cấu hình với tool-calling trên Canvas, chạy song song mà không làm ngắt kết nối MCP `:17371` ở tab **Codex CLI**.

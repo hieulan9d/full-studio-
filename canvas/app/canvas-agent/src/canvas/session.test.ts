@@ -89,7 +89,7 @@ test("当前 turn 的图片附件可在发起标签页画布创建图片节点",
     assert.equal(created.nodes[0].id, nodes[0].id);
     assert.equal(created.nodes[0].attachmentId, "attachment-1");
     session.clearTurnAttachments("first");
-    assert.throws(() => session.getTurnAttachment("first", "attachment-1"), /找不到/);
+    assert.throws(() => session.getTurnAttachment("first", "attachment-1"), /Không tìm thấy/);
 });
 
 test("图片附件只允许发起 turn 的标签页读取和落入画布", async (t) => {
@@ -103,8 +103,8 @@ test("图片附件只允许发起 turn 的标签页读取和落入画布", async
     session.setTurnAttachments("first", [{ id: "attachment-1", name: "商品.png", type: "image/png", dataUrl: "data:image/png;base64,aW1hZ2U=" }]);
     session.bindClient("second");
 
-    await assert.rejects(session.callTool("canvas_create_attachment_nodes", { attachmentIds: ["attachment-1"] }), /发起标签页/);
-    assert.throws(() => session.getTurnAttachment("second", "attachment-1"), /发起标签页/);
+    await assert.rejects(session.callTool("canvas_create_attachment_nodes", { attachmentIds: ["attachment-1"] }), /tab khởi tạo/);
+    assert.throws(() => session.getTurnAttachment("second", "attachment-1"), /tab khởi tạo/);
     assert.equal(first.event("tool_call"), undefined);
     assert.equal(second.event("tool_call"), undefined);
 });
@@ -195,7 +195,7 @@ test("closing a client rejects its pending tool requests", async () => {
         new Promise<string>((resolve) => setTimeout(() => resolve("pending"), 20)),
     ]);
     if (outcome === "pending") session.resolveResult("first", { requestId, result: null });
-    assert.match(outcome, /断开/);
+    assert.match(outcome, /ngắt kết nối/);
 });
 
 test("shared thread events are broadcast with the active thread id", (t) => {
@@ -370,7 +370,7 @@ test("a disconnected bound client never falls back and can resume with the same 
     session.activateClient("second");
     first.close();
 
-    await assert.rejects(session.callTool("canvas_get_state", {}), /当前没有已连接画布/);
+    await assert.rejects(session.callTool("canvas_get_state", {}), /Hiện chưa có trang Canvas nào kết nối/);
     assert.equal(second.event("tool_call"), undefined);
 
     const reconnected = connect(session, "first");
@@ -528,6 +528,123 @@ test("切换活动线程会清除上一线程的实时快照", (t) => {
     const client = connect(session, "first", "thread-1");
     t.after(() => client.close());
     assert.deepEqual(client.events("agent_event"), []);
+});
+
+test("canvas_get_state supports lean compaction, filters, pagination and includeConnections=false", async (t) => {
+    const session = new CanvasSession();
+    const client = connect(session, "first");
+    t.after(() => client.close());
+    const longText = "A".repeat(300);
+    const bigDataUrl = `data:image/png;base64,${"B".repeat(600)}`;
+    session.updateState({
+        projectId: "proj-1",
+        title: "Board One",
+        nodes: [
+            {
+                id: "n-1",
+                type: "text",
+                title: "Script Scene 1",
+                position: { x: 0, y: 0 },
+                width: 300,
+                height: 200,
+                metadata: { content: longText, prompt: longText, composerContent: longText, status: "success", diskPath: "E:/out/1.txt", model: "gpt-4" },
+            },
+            {
+                id: "n-2",
+                type: "image",
+                title: "Hero Banner",
+                position: { x: 400, y: 0 },
+                width: 300,
+                height: 200,
+                metadata: { url: bigDataUrl, status: "error", error: "timeout", size: "16:9", durationMs: 1200 },
+            },
+            {
+                id: "n-3",
+                type: "svg:vector",
+                title: "Vector Badge",
+                position: { x: 800, y: 0 },
+                width: 240,
+                height: 240,
+                metadata: { status: "success", projectExportDir: "E:/exports" },
+            },
+        ],
+        connections: [{ id: "c-1", fromNodeId: "n-1", toNodeId: "n-2" }],
+        selectedNodeIds: ["n-2"],
+        viewport: { x: 0, y: 0, k: 1 },
+    }, "first");
+
+    const lean = (await session.callTool("canvas_get_state", { includeConnections: false, offset: 0, limit: 2 })) as Record<string, unknown>;
+    assert.equal(lean.totalNodes, 3);
+    assert.equal(lean.matchedNodes, 3);
+    assert.equal(lean.offset, 0);
+    assert.equal(lean.limit, 2);
+    assert.equal("connections" in lean, false);
+    const nodes = lean.nodes as Array<{ id: string; metadata: Record<string, unknown> }>;
+    assert.equal(nodes.length, 2);
+    assert.equal(String(nodes[0].metadata.content).length, 243);
+    assert.equal(String(nodes[0].metadata.prompt).length, 243);
+    assert.equal(String(nodes[0].metadata.composerContent).length, 243);
+    assert.equal(nodes[0].metadata.diskPath, "E:/out/1.txt");
+    assert.equal(nodes[1].metadata.url, "[inline-media]");
+    assert.equal(nodes[1].metadata.error, "timeout");
+    assert.equal(nodes[1].metadata.durationMs, 1200);
+
+    const filtered = (await session.callTool("canvas_get_state", { types: ["svg:vector"], keyword: "badge" })) as Record<string, unknown>;
+    assert.equal(filtered.matchedNodes, 1);
+    assert.equal((filtered.nodes as Array<{ id: string }>)[0].id, "n-3");
+    assert.equal(Array.isArray(filtered.connections), true);
+
+    const selected = (await session.callTool("canvas_get_state", { selectedOnly: true, status: "error" })) as Record<string, unknown>;
+    assert.equal(selected.matchedNodes, 1);
+    assert.equal((selected.nodes as Array<{ id: string }>)[0].id, "n-2");
+});
+
+test("canvas_get_nodes returns untruncated text, strips large data URLs, and reports missingIds", async (t) => {
+    const session = new CanvasSession();
+    const client = connect(session, "first");
+    t.after(() => client.close());
+    const longText = "X".repeat(500);
+    const bigDataUrl = `data:image/png;base64,${"Y".repeat(600)}`;
+    session.updateState({
+        projectId: "proj-1",
+        title: "Board One",
+        nodes: [
+            { id: "n-1", type: "text", title: "Full", position: { x: 0, y: 0 }, width: 300, height: 200, metadata: { content: longText, preview: bigDataUrl } },
+        ],
+        connections: [],
+        selectedNodeIds: [],
+        viewport: { x: 0, y: 0, k: 1 },
+    }, "first");
+
+    const res = (await session.callTool("canvas_get_nodes", { ids: ["n-1", "n-missing"], projectId: "proj-1" })) as {
+        projectId: string;
+        title: string;
+        nodes: Array<{ id: string; metadata: Record<string, unknown> }>;
+        missingIds: string[];
+    };
+    assert.equal(res.projectId, "proj-1");
+    assert.equal(res.title, "Board One");
+    assert.equal(res.nodes.length, 1);
+    assert.equal(res.nodes[0].metadata.content, longText);
+    assert.equal(res.nodes[0].metadata.preview, "[inline-data-url]");
+    assert.deepEqual(res.missingIds, ["n-missing"]);
+});
+
+test("projectId lock blocks reads and writes targeting a different board", async (t) => {
+    const session = new CanvasSession();
+    const client = connect(session, "first");
+    t.after(() => client.close());
+    session.updateState({ projectId: "proj-actual", title: "Actual Board", nodes: [], connections: [], selectedNodeIds: [], viewport: { x: 0, y: 0, k: 1 } }, "first");
+
+    await assert.rejects(
+        session.callTool("canvas_get_state", { projectId: "proj-other" }),
+        /Bảng Canvas đang mở \("Actual Board", id=proj-actual\) khác với projectId mục tiêu \(proj-other\)/,
+    );
+    await assert.rejects(
+        session.callTool("canvas_create_node", { nodeType: "group", title: "G", projectId: "proj-other" }),
+        /Đã chặn để tránh ghi nhầm sang bảng khác/,
+    );
+    assert.equal(client.event("tool_call"), undefined);
 });
 
 /** 创建用于测试的画布 SSE 连接。 */

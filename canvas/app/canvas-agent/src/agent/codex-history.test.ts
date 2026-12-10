@@ -132,7 +132,7 @@ test("Codex 历史省略命令时使用补充事件恢复完整命令卡片", ()
     assert.deepEqual(command?.detail, {
         kind: "command",
         status: "completed",
-        rows: [{ label: "退出状态", value: "0" }],
+        rows: [{ label: "Mã thoát", value: "0" }],
         output: "D:\\infinite-canvas",
     });
 });
@@ -225,7 +225,7 @@ test("标准历史条目稀疏时按字段补全补充事件", () => {
     assert.deepEqual(command?.detail, {
         kind: "command",
         status: "completed",
-        rows: [{ label: "工作目录", value: "D:\\infinite-canvas" }, { label: "退出状态", value: "0" }],
+        rows: [{ label: "Thư mục làm việc", value: "D:\\infinite-canvas" }, { label: "Mã thoát", value: "0" }],
         output: "输出",
     });
 });
@@ -243,8 +243,8 @@ test("标准历史的 falsy 字段仍优先于补充事件", () => {
     }], turns: [] });
 
     const command = messages.find((item) => item.itemId === "command-1");
-    assert.equal(command?.text, "命令执行失败");
-    assert.deepEqual(command?.detail, { kind: "command", status: "failed", rows: [{ label: "退出状态", value: "0" }], output: "" });
+    assert.equal(command?.text, "Thực thi lệnh thất bại");
+    assert.deepEqual(command?.detail, { kind: "command", status: "failed", rows: [{ label: "Mã thoát", value: "0" }], output: "" });
 });
 
 test("补充事件按 item 开始顺序插入标准历史锚点之间", () => {
@@ -406,7 +406,7 @@ test("新版协作工具条目在标准历史和补充历史中保持同一张�
     }], turns: [] });
 
     assert.equal(messages.filter((item) => item.itemId === "collab-1").length, 1);
-    assert.equal(messages[0].title, "协作处理");
+    assert.equal(messages[0].title, "Xử lý cộng tác");
 });
 
 test("尚未完成的 turn 只由实时事件展示，不进入历史快照", () => {
@@ -428,7 +428,7 @@ test("通用工具只由标题和结构化状态表达完成结果", () => {
         turns: [{ id: "turn-1", status: "completed", items: [{ id: "tool-1", type: "mcpToolCall", tool: "list_mcp_resources", status: "completed" }] }],
     });
     assert.equal(messages.length, 1);
-    assert.equal(messages[0].title, "调用工具：list_mcp_resources");
+    assert.equal(messages[0].title, "Gọi công cụ: list_mcp_resources");
     assert.equal(messages[0].text, "");
     assert.equal((messages[0].detail as { status?: string }).status, "completed");
 });
@@ -444,7 +444,7 @@ test("命令完成条目缺少 command 时仍保留历史卡片", () => {
     });
     assert.equal(messages.length, 1);
     assert.equal(messages[0].itemId, "command-1");
-    assert.equal(messages[0].title, "执行命令");
-    assert.equal(messages[0].text, "命令已完成");
+    assert.equal(messages[0].title, "Chạy lệnh");
+    assert.equal(messages[0].text, "Đã hoàn thành lệnh");
     assert.equal((messages[0].detail as { status?: string }).status, "completed");
 });

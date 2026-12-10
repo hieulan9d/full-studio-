@@ -5,6 +5,7 @@ import type { CanvasPlugin } from "@/types/canvas-plugin";
 import i18n from "@/i18n";
 
 const cleanups = new Map<string, () => void>();
+const DEFAULT_ENABLED_LOCAL_PLUGINS = new Set(["export", "html", "markdown", "svg", "director-desk"]);
 
 // A remote plugin may export CanvasPlugin directly or a factory that receives runtime and returns CanvasPlugin.
 // The factory uses runtime.React so the bundle does not need its own React copy.
@@ -138,7 +139,7 @@ async function loadLocalPlugins() {
                     description: plugin.description,
                     url,
                     source,
-                    enabled: existing?.enabled ?? false, // Preserve the user setting; new discoveries default to disabled.
+                    enabled: existing?.enabled ?? DEFAULT_ENABLED_LOCAL_PLUGINS.has(plugin.id), // Preserve user setting; auto-enable built-in local plugins by default.
                     local: true,
                 });
             } catch (error) {
