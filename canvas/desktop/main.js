@@ -120,9 +120,20 @@ function startWebServer() {
   });
 }
 
+// Muse dùng API ngoài: canvas/muse-remote.local.json {baseUrl, apiKey} (không commit). Có tệp này thì không bật muse2api cục bộ.
+function museRemote() {
+  try {
+    const c = JSON.parse(fs.readFileSync(path.join(root, "muse-remote.local.json"), "utf8"));
+    const baseUrl = String(c.baseUrl || "").trim().replace(/\/+$/, "");
+    const apiKey = String(c.apiKey || "").trim();
+    return baseUrl && apiKey ? { baseUrl, apiKey } : null;
+  } catch { return null; }
+}
+
 // muse2api gateway (port 18610): optional, only started when the muse2api folder is present.
 const muse2apiDir = path.join(root, "muse2api");
 function startMuse2api() {
+  if (museRemote()) { console.log("[muse] dùng API ngoài, không bật muse2api cục bộ"); return; }
   if (!fs.existsSync(path.join(muse2apiDir, "pyproject.toml"))) return;
   const python = process.env.PYTHON || "python";
   muse2api = spawn(python, ["-m", "muse2api"], { cwd: muse2apiDir, env: { ...process.env }, windowsHide: true });
@@ -223,7 +234,7 @@ async function syncFlowScripts() {
   let scripts;
   try {
     const dir = path.join(root, "flow-canvas");
-    scripts = { image: fs.readFileSync(path.join(dir, "flow-image-script.js"), "utf8"), video: fs.readFileSync(path.join(dir, "flow-video-script.js"), "utf8"), gemini: fs.readFileSync(path.join(dir, "gemini-video-script.js"), "utf8"), router: fs.readFileSync(path.join(dir, "9router-image-script.js"), "utf8") };
+    scripts = { image: fs.readFileSync(path.join(dir, "flow-image-script.js"), "utf8"), video: fs.readFileSync(path.join(dir, "flow-video-script.js"), "utf8"), gemini: fs.readFileSync(path.join(dir, "gemini-video-script.js"), "utf8"), router: fs.readFileSync(path.join(dir, "9router-image-script.js"), "utf8"), muse: fs.readFileSync(path.join(dir, "muse-video-script.js"), "utf8") };
   } catch { return; }
   const routerModels = await listRouterImageModels();
   const changed = await win.webContents.executeJavaScript(`(() => {
@@ -261,6 +272,22 @@ async function syncFlowScripts() {
       }
       for (const m of router.models) if (m.capability === "image" && m.script !== scripts.router) { m.script = scripts.router; changed = true; }
     }
+    // video Muse gửi JSON (API ngoài không nhận multipart), tối đa 10 giây
+    {
+      const mu = channels.find((c) => c.id === "muse");
+      if (mu) for (const m of mu.models || []) if (m.capability === "video" && m.script !== scripts.muse) { m.script = scripts.muse; changed = true; }
+    }
+    // Muse qua API ngoài (muse-remote.local.json): chỉnh kênh "muse" cho khớp
+    const museRemote = ${JSON.stringify(museRemote())};
+    if (museRemote) {
+      const mu = channels.find((c) => c.id === "muse");
+      if (mu) {
+        if (mu.baseUrl !== museRemote.baseUrl) { mu.baseUrl = museRemote.baseUrl; changed = true; }
+        if (mu.apiKey !== museRemote.apiKey) { mu.apiKey = museRemote.apiKey; changed = true; }
+        if (mu.name !== "Muse (API ngoài)") { mu.name = "Muse (API ngoài)"; changed = true; }
+      }
+      if (data.state.config.proxyEnabled !== true) { data.state.config.proxyEnabled = true; changed = true; } // API ngoài không gửi CORS cho canvas: đi qua proxy cục bộ
+    }
     for (const ch of channels) {
       if (ch.id !== "flow") continue;
       if (ch.name !== "Google Flow (tự động)") { ch.name = "Google Flow (tự động)"; changed = true; }
@@ -272,6 +299,10 @@ async function syncFlowScripts() {
       for (const m of kept) if (ren[m.name]) { m.name = ren[m.name]; changed = true; }
       const base = kept.find((m) => m.name === "flow-omni-1.2-flash");
       if (base && !kept.some((m) => m.name === "flow-omni-1.1-flash")) kept.splice(kept.indexOf(base) + 1, 0, { ...base, name: "flow-omni-1.1-flash" });
+      // Nano Banana 3: thêm vào cài đặt đã lưu nếu chưa có
+      const img = kept.find((m) => m.capability === "image");
+      if (img && !kept.some((m) => m.name === "flow-nano-banana-3")) kept.splice(kept.map((m) => m.capability).lastIndexOf("image") + 1, 0, { ...img, name: "flow-nano-banana-3" });
+      if (img && Array.isArray(all) && !all.includes("flow::flow-nano-banana-3")) { all.push("flow::flow-nano-banana-3"); changed = true; }
       if (kept.length !== models.length || kept.some((m, i) => m !== models[i])) { ch.models = kept; changed = true; }
       // model mặc định đang trỏ tên cũ thì đổi theo
       for (const k of Object.keys(data.state.config)) {

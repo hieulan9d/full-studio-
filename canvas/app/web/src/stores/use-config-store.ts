@@ -169,7 +169,19 @@ export function guessCapability(name: string): ModelCapability {
     return "text";
 }
 
+// Tên model Flow cũ trên node đã lưu → tên hiện tại (script Flow vẫn nhận cả tên cũ), để node cũ không bị mở cửa sổ Cài đặt
+const LEGACY_MODEL_NAMES: Record<string, string> = { "flow-omni-flash": "flow-omni-1.2-flash", "flow-omni-flash-11": "flow-omni-1.1-flash" };
+
 function findChannelModel(config: AiConfig, value: string): { channel: ModelChannel; model: ChannelModel } | null {
+    const found = findChannelModelExact(config, value);
+    if (found) return found;
+    const decoded = decodeChannelModel(value);
+    const legacy = LEGACY_MODEL_NAMES[decoded?.model || value];
+    if (!legacy) return null;
+    return findChannelModelExact(config, decoded ? `${decoded.channelId}::${legacy}` : legacy);
+}
+
+function findChannelModelExact(config: AiConfig, value: string): { channel: ModelChannel; model: ChannelModel } | null {
     const decoded = decodeChannelModel(value);
     const name = decoded?.model || value;
     const channel = decoded ? config.channels.find((item) => item.id === decoded.channelId) : config.channels.find((item) => item.models.some((model) => model.name === name));

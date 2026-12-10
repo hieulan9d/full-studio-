@@ -190,10 +190,17 @@ async function submit(job, id) {
     const button = await page.$(send);
     if (!button) throw new Error("Gemini: không thấy nút gửi (chưa gửi, không tốn lượt).");
     await button.click();
-    for (let i = 0; i < 30; i++) {
+    // Gemini có lúc chỉ gán địa chỉ sau vài phút: câu hỏi đã hiện trong khung chat thì đợi tiếp, đừng báo lỗi (đã tốn lượt)
+    let sent = false;
+    for (let i = 0; i < (job.timeoutMin || 10) * 60; i++) {
       await sleep(1000);
       if (/\/app\/[0-9a-f]+/.test(page.url())) return page.url().split("?")[0]; // địa chỉ cuộc trò chuyện: dùng để lấy video sau
+      sent = await page.evaluate(() => !!document.querySelector("user-query"));
+      if (!sent && i >= 30) break;
+      const reply = sent ? await page.evaluate(() => (document.querySelector("model-response")?.innerText || "").replace(/\s+/g, " ").slice(0, 300)) : "";
+      if (LIMIT.test(reply)) { const e = new Error("Gemini báo hết hạn mức: " + reply); e.limit = true; throw e; }
     }
+    if (sent) throw new Error("Gemini đã nhận lệnh nhưng không có địa chỉ cuộc trò chuyện. Xem video trong cửa sổ Gemini, đừng tạo lại.");
     const shown = await page.evaluate(() => (document.querySelector(".cdk-overlay-container")?.innerText || document.querySelector("input-container")?.innerText || "").replace(/\s+/g, " ").slice(0, 300)).catch(() => "");
     throw new Error("Gemini không nhận lệnh tạo. Trang đang hiện: " + shown);
   } finally {

@@ -60,7 +60,7 @@ Sửa `flow-page-driver.js` → có hiệu lực ngay lần tạo sau. Sửa `ap
 
 - Ô nhập: `.ProseMirror`; nút tạo `aria-label="Bắt đầu tạo"`; khung `.base-prompt-box`.
 - Nút cài đặt: `button.settings-trigger-button` → popover gồm `button[role=radio]` (icon: `image`, `videocam`, `crop_free`=Khung hình, `chrome_extension`=Thành phần, `crop_16_9`, `crop_9_16`, `crop_square`, `x1`–`x4`, chất lượng ảnh Thấp/Trung bình/Cao).
-- Model: nút có `arrow_drop_down` → danh sách `[role=option]`. Video hiện chỉ dùng **Omni 1.2 Flash** và **Omni 1.1 Flash** (Veo đã bỏ). Ảnh: Nano Banana Pro / 2 Lite / 2.1.
+- Model: nút có `arrow_drop_down` → danh sách `[role=option]`. Video hiện chỉ dùng **Omni 1.2 Flash** và **Omni 1.1 Flash** (Veo đã bỏ). Ảnh: Nano Banana Pro (Flow báo ngừng ngày 22/12/2026) / 2 Lite / 2.1 / 3. Ở chế độ ảnh, tỉ lệ là menu xổ xuống (`[role=menuitemradio]`), đứng trước menu model (`[role=menuitem]`).
 - Thời lượng: `input.mdc-slider__input`, giây = giá trị + 3 (3–15 giây). **Omni 1.2 Flash tối đa 15 giây, Omni 1.1 Flash tối đa 10 giây** (giới hạn ở `flow-video-script.js` và `video-settings-panel.tsx`). Độ phân giải chỉ **360p / 720p** (panel canvas chỉ hiện hai nút này khi chọn model Flow).
 - Chọn ảnh: nút `aria-label="Thêm thành phần vào ô nhập câu lệnh"` → hộp trong `.cdk-overlay-container` (`input.search-input`, `button[role=option].asset-item`, nút "Thêm vào câu lệnh"). Tải lên: nút ở `.sidebar-footer` → `input[type=file]` ẩn, bắt bằng cách vá `HTMLInputElement.prototype.click`, gán file qua `DataTransfer`.
 - Gõ `@` (cần khoảng trắng đứng trước) mở hộp chọn; chọn xong chèn `.mention-chip`.
@@ -106,7 +106,7 @@ Mẹo debug: kết quả MCP của canvas rất lớn (>120k ký tự) được 
 ## 7. Model
 
 - Video: `flow-omni-1.2-flash` (Omni 1.2 Flash), `flow-omni-1.1-flash` (Omni 1.1 Flash). Script còn hiểu tên cũ `flow-omni-flash`, `flow-omni-flash-11`.
-- Ảnh: `flow-nano-banana-pro`, `flow-nano-banana-2-lite`, `flow-nano-banana-2-1`.
+- Ảnh: `flow-nano-banana-pro`, `flow-nano-banana-2-lite`, `flow-nano-banana-2-1`, `flow-nano-banana-3`.
 - `syncFlowScripts()` mỗi lần mở app: chép script, đổi tên kênh "Google Flow (tự động)", bỏ model `flow-veo-*`, đổi tên model cũ sang mới, đổi model mặc định trỏ tên cũ.
 - Chế độ ảnh video: ≤ 2 ảnh và `params.mode !== "reference"` → **Khung hình** (đầu/cuối); còn lại → **Thành phần** (ảnh tham chiếu). Ảnh đặt tên theo tên node (nhãn `Ảnh N (tên node)` trong prompt, ≤ 24 ký tự).
 

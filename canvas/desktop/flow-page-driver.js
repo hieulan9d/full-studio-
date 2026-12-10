@@ -79,11 +79,22 @@
     if (b.getAttribute('aria-checked') !== 'true') { realClick(b); await sleep(250); }
   }
   async function setModel(name) {
-    const btn = $$('button').find((b) => /arrow_drop_down/.test(txt(b)) && b.getBoundingClientRect().width);
+    // chế độ ảnh có thêm menu tỉ lệ ("9:16 ▾") đứng trước menu model: bỏ qua nó
+    const btn = $$('button').find((b) => /arrow_drop_down/.test(txt(b)) && !/^\s*\d+:\d+/.test(txt(b)) && b.getBoundingClientRect().width);
     if (!btn) return;
     if (txt(btn).includes(name)) return;
     realClick(btn);
     const opt = await waitFor(() => $$('[role=option],mat-option,.mat-mdc-option,[role=menuitem]').find((o) => txt(o).split('\n')[0].trim().endsWith(name)), 4000, 150, 'model ' + name);
+    realClick(opt);
+    await sleep(300);
+  }
+  // tỉ lệ ảnh: Flow đổi từ nút radio sang menu xổ xuống (menuitemradio); vẫn nhận kiểu radio cũ
+  async function setImageRatio(ratio) {
+    const btn = $$('button').find((b) => /^\s*\d+:\d+/.test(txt(b)) && /arrow_drop_down/.test(txt(b)) && b.getBoundingClientRect().width);
+    if (!btn) return pickRadio(new RegExp('(^|\\s)' + ratio + '$'), 'ratio ' + ratio);
+    if (txt(btn).split('\n')[0].trim() === ratio) return;
+    realClick(btn);
+    const opt = await waitFor(() => $$('[role=menuitemradio]').find((o) => txt(o).split('\n')[0].trim() === ratio), 4000, 150, 'ratio ' + ratio);
     realClick(opt);
     await sleep(300);
   }
@@ -109,7 +120,7 @@
     if (job.kind === 'image') {
       await pickRadio(/^\s*image\b/, 'image');
       const ratio = job.ratio || (job.aspect === 'portrait' ? '9:16' : '16:9');
-      await pickRadio(new RegExp('(^|\\s)' + ratio.replace(':', ':') + '$'), 'ratio ' + ratio);
+      await setImageRatio(ratio);
       if (job.model) await setModel(job.model);
       if (job.quality) await pickRadio(new RegExp('^\\s*' + job.quality + '\\s*$', 'i'), 'quality ' + job.quality);
       await pickRadio(new RegExp('^x' + (job.count || 1) + '$'), 'count');
@@ -343,5 +354,20 @@
     return { state: 'running', videos, elapsed: Date.now() - j.t0 };
   }
 
-  window.__flowUi = { version: 1, submit, poll, log, mediaIdsOnPage, SEL };
+  // Vị trí nút tạo TƯƠI ngay trước cú bấm chuột thật: đóng bảng cài đặt/hộp chọn đang che, rồi kiểm tra đúng nút nằm dưới con trỏ
+  // (bố cục ô nhập có thể dịch chuyển sau khi điền; bấm lệch sẽ trúng nút cài đặt và chỉ mở bảng cài đặt mà không tạo)
+  async function generatePoint() {
+    await closePicker().catch(() => {});
+    await closeSettings().catch(() => {});
+    const btn = $(SEL.generate) || iconBtn($(SEL.composer) || document, 'arrow_forward');
+    if (!btn) return { error: 'UI_NO_GENERATE' };
+    btn.scrollIntoView({ block: 'center' });
+    await sleep(250);
+    const r = btn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const hit = document.elementFromPoint(x, y);
+    return { x, y, ok: !!(hit && (btn === hit || btn.contains(hit))), disabled: !!btn.disabled, settingsOpen: settingsOpen() };
+  }
+
+  window.__flowUi = { version: 1, submit, poll, log, mediaIdsOnPage, generatePoint, SEL };
 })();

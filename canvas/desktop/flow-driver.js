@@ -277,7 +277,17 @@ async function generate(job, onProgress) {
   if (sub.error) { console.log(`${tag}: lỗi khi điền form: ${sub.error}`); throw new Error(sub.error + (sub.log?.length ? "\n" + sub.log.join("\n") : "")); }
   if (sub.clickAt) {
     await page.bringToFront().catch(() => {});
-    await page.mouse.click(sub.clickAt.x, sub.clickAt.y); // chuột thật: Flow mới nhận
+    // vị trí nút tạo lấy lại ngay trước khi bấm (bảng cài đặt/bố cục có thể đã đổi); lệch thì thử lại vài lần
+    const clickGenerate = async () => {
+      let pt = sub.clickAt;
+      for (let k = 0; k < 4; k++) {
+        const p = await page.evaluate(`window.__flowUi.generatePoint()`).catch(() => null);
+        if (p && !p.error) { pt = { x: p.x, y: p.y }; if (p.ok) break; }
+        await sleep(500);
+      }
+      await page.mouse.click(pt.x, pt.y); // chuột thật: Flow mới nhận
+    };
+    await clickGenerate();
     sub.t0 = Date.now();
     // Flow nhận lệnh khi ô nhập được xóa hoặc xuất hiện ô đang chạy (NN%). Chờ tới 12 giây, bấm lại một lần nếu sau 6 giây vẫn chưa có gì.
     const probe = `(() => {
@@ -292,7 +302,7 @@ async function generate(job, onProgress) {
       await sleep(500);
       last = await page.evaluate(probe).catch(() => null);
       if (last && (!last.filled || last.running)) accepted = true;
-      else if (i === 11 && !reclicked && last?.filled) { reclicked = true; await page.mouse.click(sub.clickAt.x, sub.clickAt.y); }
+      else if (i === 11 && !reclicked && last?.filled) { reclicked = true; await clickGenerate(); }
     }
     if (!accepted) throw new Error("Flow không nhận lệnh tạo (ô nhập vẫn còn nội dung sau khi bấm). Kiểm tra credit/giới hạn của Flow." + (last?.dialog ? " Flow hiện: " + last.dialog.replace(/\s+/g, " ") : ""));
   }

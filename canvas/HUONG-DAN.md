@@ -37,6 +37,7 @@ Chỉ chạy **một** trong hai cách một lúc (cùng dùng cổng 8100).
 | `flow-nano-banana-pro` | Ảnh | Nano Banana Pro (mặc định) |
 | `flow-nano-banana-2-lite` | Ảnh | Nano Banana 2 Lite |
 | `flow-nano-banana-2-1` | Ảnh | Nano Banana 2.1 |
+| `flow-nano-banana-3` | Ảnh | Nano Banana 3 |
 | `flow-omni-flash` | Video | Omni 1.1 Flash: chữ, 1 ảnh, 2 ảnh (đầu+cuối), nhiều ảnh tham chiếu |
 | `flow-veo-lite` | Video | Veo 3.1 Lite: bắt buộc có ảnh khung đầu |
 | `flow-veo-fast` | Video | Veo 3.1 Fast: bắt buộc có ảnh khung đầu |
@@ -118,3 +119,9 @@ Sao lưu: dùng **Xuất canvas**, **Xuất tài sản**, **Xuất cài đặt**
 - Ngôn ngữ: `app/web/src/i18n/locales/` (`vi-VN.ts` là bản dịch Việt; khóa thiếu dùng bản `en-US`). Nút ngôn ngữ ở góc trên xoay VI > EN > 中.
 - Git: `git add -A`, `git commit -m "..."`, `git push`. Không commit `.flow-project-id`, API key, `*.db`.
 - Giấy phép: giữ nguyên LICENSE của từng phần (xem bảng nguồn gốc trong `README.md`). `voice-studio/` là AGPL-3.0.
+
+## Muse dùng API ngoài (thay muse2api cục bộ)
+
+Tạo `canvas/muse-remote.local.json` (mẫu: `muse-remote.example.json`; tệp `*.local.json` không bị commit) với `baseUrl` (kết thúc bằng `/v1`) và `apiKey`. Mở lại canvas: kênh "Muse (API ngoài)" tự dùng địa chỉ và key này, bật proxy cục bộ (API ngoài không gửi CORS cho canvas) và không bật muse2api cục bộ nữa. Xoá tệp để quay về muse2api cục bộ (cổng 18610).
+
+Video Muse: `flow-canvas/muse-video-script.js` gửi JSON (API ngoài không nhận multipart), tối đa 10 giây, chỉ dùng ảnh tham chiếu đầu tiên làm khung hình đầu. Script tự gắn vào model video của kênh Muse khi mở canvas.

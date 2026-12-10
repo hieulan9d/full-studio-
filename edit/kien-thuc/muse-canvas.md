@@ -19,8 +19,12 @@ Muse (muse.ai) tạo ảnh và video qua **muse2api**: cổng OpenAI-kiểu ch�
 ## Bẫy đã gặp
 - **Trình duyệt chạy ngầm liên tục** từ lúc mở canvas (không có cửa sổ khi `HEADLESS=true`). Muốn mở theo từng lần tạo thì phải sửa mã `drivers/browser/driver.py` (chưa làm).
 - **Video báo "không khả dụng ở khu vực/tài khoản này"**: là giới hạn phía Muse theo tài khoản; **đổi tài khoản là được** (ảnh vẫn tạo bình thường trên tài khoản đó).
-- Video Muse dài 1–10 giây; tỉ lệ đặt qua `aspect_ratio`.
-- Ảnh thử Muse ra đúng phong cách phấn trắng trên nền đen 9:16 (1152×2048).
+- **Độ phân giải ảnh Muse (`muse::muse-image`)**: Bắt buộc truyền đúng kích thước pixel vào `size` (KHÔNG truyền chuỗi tỉ lệ `"16:9"` vì sẽ rơi về ảnh mờ `498x280`):
+  - `9:16` → `1152x2016`
+  - `16:9` → `1536x864`
+  - `1:1` → `1024x1024`
+- **Endpoint remote**: Có thể cấu hình trong `canvas/muse-remote.local.json` (ví dụ `<muse-remote-endpoint>/v1`; khi dùng endpoint remote thì cổng local `18610` tắt là bình thường).
+- **Video Muse (`muse::muse-video`)**: Dài 1–10 giây, không có watermark sao Google (`USE_CLIP_STAR_MASK = False`). Chạy được tối đa **`WINDOW = 5`** luồng song song, **giãn cách 2–5 giây** giữa mỗi lệnh gửi. Không truyền `x`/`y` trực tiếp vào `canvas_generate_video` (dễ treo node config ở `idle`); chờ ~3s sau khi gửi rồi mới gom lưới dọc 6 hàng/cột bằng `canvas_move_nodes`.
 - Chạy theo đợt nhỏ, mỗi tài khoản chỉ vài yêu cầu cùng lúc (`MUSE2API_ACCOUNT_MAX_CONCURRENCY`). Đừng tạo song song với người khác trên cùng tài khoản.
 - Muse2API là cầu nối không chính thức điều khiển web Muse; có rủi ro điều khoản/khóa tài khoản.
 

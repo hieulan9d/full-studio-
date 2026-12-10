@@ -3,7 +3,7 @@
  * (không FlowKit, không Python). Chỉ chạy trong app desktop (window.desktop.flow).
  * Lần đầu: menu Flow > "Mở Chrome Flow", đăng nhập Google và mở 1 project; app nhớ project đó.
  * Base URL / API Key trong cài đặt canvas điền bừa, không dùng.
- * model: flow-nano-banana-pro | flow-nano-banana-2-lite | flow-nano-banana-2-1
+ * model: flow-nano-banana-pro | flow-nano-banana-2-lite | flow-nano-banana-2-1 | flow-nano-banana-3
  */
 async function flowImage({ prompt, images, params, model }) {
   const flow = window.desktop && window.desktop.flow;
@@ -11,6 +11,7 @@ async function flowImage({ prompt, images, params, model }) {
 
   const MODEL = {
     "flow-nano-banana-pro": "Nano Banana Pro", "flow-nano-banana-2-lite": "Nano Banana 2 Lite", "flow-nano-banana-2-1": "Nano Banana 2.1",
+    "flow-nano-banana-3": "Nano Banana 3",
   }[model] || "Nano Banana 2.1";
 
   // tỉ lệ: Flow có 16:9, 4:3, 1:1, 3:4, 9:16
