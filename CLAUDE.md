@@ -72,4 +72,8 @@ Khi người dùng muốn reel dọc một người dẫn xưng "Hậu" giải �
 nghệ…), không bán hàng, không nhạc, không phụ đề: đọc `phong-cach/dinh-duong-chi-hau/` (`memory/`, `PHONG-CACH.md`, `AGENTS.md`,
 `mau/kich-ban.md`). Rút từ **một** video mẫu và kịch bản 3–7 (2026-11-27), chưa làm tập mới. Khác kit Hằng Thu Pharma.
 
+## Video quân sự tiếng Nhật (kênh YouTube JP, mô phỏng CD Media - Quân Sự)
+Khi người dùng muốn video quân sự/tàu ngầm/vũ khí tiếng Nhật cho YouTube (giọng AI Voice Studio, ảnh + clip AI + tư liệu thật DVIDS + sơ đồ động, phụ đề tiếng Nhật, nhạc nền):
+**dùng skill `tao-video-quan-su-jp`** (`.claude/skills/tao-video-quan-su-jp/`), đọc `references/van-phong-ja.md` trước khi viết kịch bản. Dự án nằm ở `E:\antigravyti\làm youtube\quân sự(JP)\`; đã làm video 01 (2026-12-09), nhạc nền mới chốt nguồn/phong cách, chưa dựng thử.
+
 Trả lời bằng tiếng Việt.

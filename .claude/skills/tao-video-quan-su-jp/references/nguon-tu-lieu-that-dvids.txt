@@ -1,0 +1,8 @@
+Nguồn: DVIDS (dvidshub.net), US Navy / DoD, ghi "PUBLIC DOMAIN" trên trang từng clip (kiểm tra ngày 2026-12-09).
+DOD_107874841 = video/757949 Footage of Submarine Underway
+DOD_102190080 = video/387792 USS Columbus (SSN 762) Underway
+DOD_107878382 = video/758474 USS Ohio Missile Launch
+DOD_104246734 = video/517648 Dive on USS Texas
+DOD_102657902 = video/419396 B-roll USS Ohio (SSGN 726)
+DOD_111209225 = video/972619 Nuclear Deterrence - From Sea
+Ghi credit: "Video: U.S. Navy / DVIDS". Việc dùng không hàm ý Bộ Quốc phòng ủng hộ.
