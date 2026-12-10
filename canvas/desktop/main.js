@@ -14,7 +14,7 @@ const output = require("./output-dir");
 ipcMain.handle("desktop:save-output", (_e, data, name, mime) => output.saveOutput(data, name, mime));
 for (const name of ["generateVideo", "accounts", "check", "add", "open", "use", "rename", "remove", "setMaxParallel"]) ipcMain.handle(`gemini:${name}`, (_e, ...args) => gemini[name](...args));
 
-const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".wasm": "application/wasm" };
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".wasm": "application/wasm", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
 
 let server;
 let muse2api;
@@ -202,7 +202,7 @@ async function connectCanvasAgent(notify) {
   if (notify) dialog.showMessageBox(win, { message: "Đã kết nối Canvas Agent. Mở phiên Claude Code mới để dùng." });
 }
 
-function stopAll() {
+async function stopAll() {
   if (canvasAgent && !canvasAgent.killed) {
     if (process.platform === "win32") spawn("taskkill", ["/pid", String(canvasAgent.pid), "/T", "/F"]);
     else canvasAgent.kill();
@@ -216,8 +216,8 @@ function stopAll() {
     if (process.platform === "win32") spawn("taskkill", ["/pid", String(voiceStudio.pid), "/T", "/F"]);
     else voiceStudio.kill();
   }
-  flow.destroy();
   if (server) server.close();
+  await Promise.allSettled([flow.closeAllBrowsers(), gemini.closeAllBrowsers()]);
 }
 
 // Model ảnh GPT mà 9router đang có (rỗng nếu 9router chưa chạy)
@@ -322,7 +322,7 @@ async function syncFlowScripts() {
 
 async function main() {
   await startWebServer();
-  flow.setup(app, { parallel: true });
+  flow.setup(app, { parallel: true, videoFallback: (job) => gemini.generateVideo(job) });
   gemini.setup(app.getPath("userData"), { parallel: true });
   startMuse2api();
   startVoiceStudio();
@@ -340,4 +340,10 @@ async function main() {
 
 app.whenReady().then(main).catch((e) => { dialog.showErrorBox("Lỗi khởi động", String(e)); app.quit(); });
 app.on("window-all-closed", () => app.quit());
-app.on("before-quit", stopAll);
+let quitting = false;
+app.on("before-quit", (e) => {
+  if (quitting) return;
+  quitting = true;
+  e.preventDefault();
+  Promise.race([stopAll(), new Promise((r) => setTimeout(r, 6000))]).finally(() => app.exit(0));
+});

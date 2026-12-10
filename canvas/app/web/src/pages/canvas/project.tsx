@@ -22,6 +22,7 @@ import { fitNodeSize, nodeSizeFromRatio } from "@/lib/canvas/canvas-node-size";
 import { captureVideoFrame, type VideoFramePosition } from "@/lib/canvas/canvas-video-frame";
 import { App, Button, Modal } from "antd";
 import { NODE_DEFAULT_SIZE, getNodeSpec } from "@/constant/canvas";
+import { AI_CANVAS_GUIDE_CONTENT, AI_GUIDE_NODE_TITLE, createAiGuideNode, isAiGuideNode } from "@/constant/ai-canvas-guide";
 import { ActiveConnectionPath, ConnectionPath } from "@/components/canvas/canvas-connections";
 import { CanvasConfigComposer } from "@/components/canvas/canvas-config-composer";
 import { CanvasConfigNodePanel } from "@/components/canvas/canvas-config-node-panel";
@@ -1130,6 +1131,34 @@ function InfiniteCanvasPage() {
     const focusSelectedNode = useCallback(() => {
         const nodeId = selectedNodeIdsRef.current.values().next().value;
         if (nodeId) focusNode(nodeId);
+    }, [focusNode]);
+
+    const insertOrFocusAiGuide = useCallback(() => {
+        const existing = nodesRef.current.find((node) => isAiGuideNode(node));
+        if (existing) {
+            const nextNodes = nodesRef.current.map((node) =>
+                node.id === existing.id
+                    ? {
+                          ...node,
+                          title: AI_GUIDE_NODE_TITLE,
+                          metadata: {
+                              ...node.metadata,
+                              content: AI_CANVAS_GUIDE_CONTENT,
+                              isAiGuide: true,
+                          } as CanvasNodeData["metadata"],
+                      }
+                    : node,
+            );
+            nodesRef.current = nextNodes;
+            setNodes(nextNodes);
+            focusNode(existing.id);
+            return;
+        }
+        const guideNode = createAiGuideNode();
+        const nextNodes = [guideNode, ...nodesRef.current];
+        nodesRef.current = nextNodes;
+        setNodes(nextNodes);
+        focusNode(guideNode.id);
     }, [focusNode]);
 
     useEffect(() => () => void (focusAnimRef.current && cancelAnimationFrame(focusAnimRef.current)), []);
@@ -3177,6 +3206,7 @@ function InfiniteCanvasPage() {
                     onOpenPlugins={() => setPluginManagerOpen(true)}
                     onUndo={undoCanvas}
                     onRedo={redoCanvas}
+                    onInsertAiGuide={insertOrFocusAiGuide}
                     agentOpen={agentPanelOpen}
                     compactAgentStatus={{ connected: localAgentConnected, enabled: localAgentEnabled, activity: localAgentActivity }}
                     onToggleAgent={toggleAgentPanel}

@@ -28,6 +28,7 @@ let dir = "";
 let store = { accounts: [], active: "" }; // accounts: [{ id, name, email, profile, loggedIn, checkedAt }]
 let queue = Promise.resolve();
 let pool = null; // chỉ app bật: mỗi tài khoản một cửa sổ, chạy song song
+const childPids = new Map(); // id -> child.pid
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const file = () => path.join(dir, "gemini-driver.json");
@@ -100,12 +101,15 @@ async function openWindow(id) {
   if (!exe) throw new Error("Không tìm thấy Brave/Chrome/Edge (có thể đặt biến FLOW_BROWSER).");
   const profile = path.join(dir, find(a.id).profile);
   fs.mkdirSync(profile, { recursive: true });
-  spawn(exe, [
+  const child = spawn(exe, [
     `--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1", `--user-data-dir=${profile}`,
     "--no-first-run", "--no-default-browser-check", "--window-size=1280,860",
     "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--disable-features=CalculateNativeWinOcclusion",
     HOME,
-  ], { detached: true, stdio: "ignore" }).unref();
+  ], { detached: true, stdio: "ignore" });
+  if (child.pid) childPids.set(a.id, child.pid);
+  child.on("exit", () => { if (childPids.get(a.id) === child.pid) childPids.delete(a.id); });
+  child.unref();
   for (let i = 0; i < 40 && !(await debugInfo(port)); i++) await sleep(500);
   if (!(await debugInfo(port))) throw new Error("Không mở được trình duyệt Gemini (cổng " + port + "). Nếu profile này đang mở sẵn, đóng cửa sổ đó rồi thử lại.");
   await cleanTabs(port, "https://gemini.google.com/");
@@ -213,9 +217,10 @@ const visibleClickable = (page, text) => page.evaluate((t) => [...document.query
 // Đợi video trong cuộc trò chuyện rồi tải về. Không gửi gì nên không tốn lượt.
 const LIMIT = /hạn mức|giới hạn|hết lượt|limit|quota|try again tomorrow|quay lại vào ngày mai/i;
 
-// máy chủ quá tải: không phải hết hạn mức, thử lại sau (không tự gửi lại)
+// máy chủ quá tải: không phải hết hạn mức, thử lại có giới hạn (đóng mở lại Brave)
 const BUSY = /high traffic|full capacity|at capacity|quá tải/i;
 const REFUSAL = /không thể tạo|can[’']?t (create|generate|make)|cannot (create|generate)|unable to (create|generate)|vi phạm|violat|chính sách|policy/i;
+const STOP_IMMEDIATELY = /captcha|google\.com\/sorry|xác minh|unusual activity|hoạt động bất thường|Cần đăng nhập|accounts\.google/i;
 
 async function download(chatUrl, id, timeoutMin = 10) {
   if (!/^https:\/\/gemini\.google\.com\/app\/[0-9a-f]+$/.test(chatUrl)) throw new Error("Địa chỉ cuộc trò chuyện không hợp lệ: " + chatUrl);
@@ -251,12 +256,42 @@ async function download(chatUrl, id, timeoutMin = 10) {
       await sleep(5000);
     }
     throw new Error(`Hết giờ chờ video. Gemini đang hiện: "${text}". Lấy lại sau bằng --fetch ${chatUrl}`);
+  } catch (e) {
+    const msg = String(e?.message || e);
+    if (!e.limit && !REFUSAL.test(msg) && !STOP_IMMEDIATELY.test(msg)) e.chatUrl = chatUrl;
+    throw e;
   } finally {
     b.disconnect();
   }
 }
 
-// Gửi rồi tải. Hết hạn mức: dừng tài khoản đó trong ngày, chuyển tài khoản khác. Lỗi khác KHÔNG tự tạo lại.
+async function runAccountWithRetry(id, job, maxRetries = 2) {
+  let pendingChatUrl = "";
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const chat = pendingChatUrl || (await submit(job, id));
+      if (!pendingChatUrl) console.error("[gemini] đã gửi: " + chat);
+      return { ...(await download(chat, id, job.timeoutMin)), chat };
+    } catch (e) {
+      const msg = String(e?.message || e);
+      if (e?.limit) {
+        await closeBrowser(id).catch(() => {});
+        throw e;
+      }
+      if (STOP_IMMEDIATELY.test(msg) || REFUSAL.test(msg) || /đã nhận lệnh nhưng không có địa chỉ/i.test(msg)) {
+        throw e;
+      }
+      if (attempt > maxRetries) throw e;
+      if (/Gemini báo lỗi, không có video|Gemini đang quá tải/i.test(msg)) pendingChatUrl = "";
+      else if (e?.chatUrl) pendingChatUrl = e.chatUrl;
+      console.error(`[gemini] lỗi lần ${attempt}/${maxRetries + 1}: ${msg.split("\n")[0]} -> đóng trình duyệt, thử lại sau ${3 * attempt}s`);
+      await closeBrowser(id).catch(() => {});
+      await sleep(3000 * attempt);
+    }
+  }
+}
+
+// Gửi rồi tải. Hết hạn mức: dừng tài khoản đó trong ngày, chuyển tài khoản khác. Lỗi tạm thời: đóng/mở lại tối đa 2 lần; captcha/đăng nhập/chính sách dừng ngay.
 // GEMINI_ACCOUNT=id|tên|email: chỉ dùng đúng tài khoản đó (để chạy nhiều tài khoản song song).
 async function generate(job) {
   const today = new Date().toDateString();
@@ -267,9 +302,7 @@ async function generate(job) {
     let release;
     try { release = lockAccount(dir, a.id); } catch (e) { last = e.message; continue; }
     try {
-      const chat = await submit(job, a.id);
-      console.error("[gemini] đã gửi: " + chat);
-      return { ...(await download(chat, a.id, job.timeoutMin)), chat };
+      return await runAccountWithRetry(a.id, job);
     } catch (e) {
       if (!e.limit) throw e;
       last = e.message;
@@ -299,9 +332,7 @@ function readyAccounts() {
 async function runOnAccount(id, job) {
   const release = lockAccount(dir, id); // cùng khoá với dòng lệnh
   try {
-    const chat = await submit(job, id);
-    console.error("[gemini] đã gửi: " + chat);
-    return { ...(await download(chat, id, job.timeoutMin)), chat };
+    return await runAccountWithRetry(id, job);
   } catch (e) {
     if (e.limit && !e.temporary) patch(id, { limitedDay: new Date().toDateString() });
     throw e;
@@ -329,8 +360,13 @@ async function verify() {
 async function generateFromCanvas(job) {
   const tmp = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "gemini-ref-"));
   try {
+    const used = new Set();
     const images = (job.images || []).map((img, i) => {
-      const target = path.join(tmp, `anh-${i + 1}.${/jpe?g/.test(img.mime) ? "jpg" : /webp/.test(img.mime) ? "webp" : "png"}`);
+      const ext = /jpe?g/.test(img.mime) ? "jpg" : /webp/.test(img.mime) ? "webp" : "png";
+      let base = String(img.name || "").replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").replace(/\.(png|jpe?g|webp)$/i, "").trim() || `anh-${i + 1}`;
+      if (used.has(base.toLowerCase())) base = `${base}-${i + 1}`;
+      used.add(base.toLowerCase());
+      const target = path.join(tmp, `${base}.${ext}`);
       fs.writeFileSync(target, Buffer.from(img.base64, "base64"));
       return target;
     });
@@ -380,6 +416,18 @@ const api = {
     };
     return pool ? pool.exclusive(id, drop) : drop(); // đang tạo thì đợi xong mới đóng cửa sổ
   }),
+  async closeAllBrowsers() {
+    load();
+    for (const a of store.accounts) {
+      if (a.port) await closeBrowser(a.id).catch(() => {});
+    }
+    if (process.platform === "win32") {
+      for (const pid of childPids.values()) {
+        try { spawn("taskkill", ["/pid", String(pid), "/T", "/F"]); } catch {}
+      }
+    }
+    childPids.clear();
+  },
 };
 module.exports = api;
 

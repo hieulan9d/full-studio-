@@ -1,7 +1,7 @@
 // Chia việc tạo Flow / Gemini cho nhiều tài khoản chạy song song (canvas). Mỗi tài khoản một việc tại một thời điểm.
 // Captcha, "hoạt động bất thường", đòi đăng nhập: dừng tài khoản đó và KHÔNG gửi lại việc đó ở đâu khác.
 // Hết điểm hoặc tài khoản đang bận ở tiến trình khác: chuyển việc sang tài khoản khác.
-const FLAGGED = /captcha|unusual activity|hoạt động bất thường|Cần đăng nhập|accounts\.google|xác minh|Chưa chọn project/i;
+const FLAGGED = /captcha|google\.com\/sorry|unusual activity|hoạt động bất thường|Cần đăng nhập|accounts\.google|xác minh|Chưa chọn project/i;
 const OTHER_ACCOUNT = /không đủ điểm|hết điểm|đang bận tạo/i;
 
 // accounts() -> id các tài khoản dùng được (ưu tiên trước đứng trước); limit() -> số cửa sổ chạy cùng lúc; run(id, job) -> Promise
@@ -28,7 +28,7 @@ function createFlowPool({ accounts, limit, run, log = console.log, name = "Flow"
     if (held.has("*")) return;
     for (let i = 0; i < jobs.length; i++) {
       const item = jobs[i];
-      const usable = accounts().filter((id) => !blocked.has(id) && !item.tried.has(id));
+      const usable = accounts(item.job).filter((id) => !blocked.has(id) && !item.tried.has(id));
       if (!usable.length) {
         jobs.splice(i--, 1);
         item.reject(item.error || new Error([...blocked.values()][0] || `Không còn tài khoản ${name} dùng được.`));

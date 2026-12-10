@@ -54,21 +54,33 @@ if (require.main === module) {
   const base = path.dirname(path.resolve(argv[0]));
   const jobs = JSON.parse(fs.readFileSync(argv[0], "utf8").replace(/^\uFEFF/, ""));
   const dataDir = process.env.FLOW_DATA || "D:\\infiniti canvas";
+  let activeSource = source;
   let config = { accounts: [] };
-  try { config = JSON.parse(fs.readFileSync(path.join(dataDir, source + "-driver.json"), "utf8")); } catch {}
+  try { config = JSON.parse(fs.readFileSync(path.join(dataDir, activeSource + "-driver.json"), "utf8")); } catch {}
   const today = new Date().toDateString();
-  const accounts = config.accounts.filter((a) => (source === "gemini" ? a.loggedIn !== false && a.limitedDay !== today : a.projectId));
+  const min = config.minCredits?.video ?? 50;
+  let accounts = config.accounts.filter((a) => (activeSource === "gemini" ? a.loggedIn !== false && a.limitedDay !== today : a.projectId && (min <= 0 || a.credits == null || a.credits > min)));
+  if (!accounts.length && source === "flow") {
+    let gemConfig = { accounts: [] };
+    try { gemConfig = JSON.parse(fs.readFileSync(path.join(dataDir, "gemini-driver.json"), "utf8")); } catch {}
+    const gemAccounts = (gemConfig.accounts || []).filter((a) => a.loggedIn !== false && a.limitedDay !== today);
+    if (gemAccounts.length) {
+      console.error("[batch] Tất cả tài khoản Flow đã chạm mức điểm dừng -> chuyển cả lô sang Gemini web");
+      activeSource = "gemini";
+      accounts = gemAccounts;
+    }
+  }
   if (!accounts.length) throw new Error(`Không có tài khoản ${source} dùng được. Đăng nhập trong canvas (Cài đặt) trước.`);
 
   const run = (job, account) => new Promise((resolve) => {
-    const args = source === "gemini" ? ["gemini-driver.js", "--make-video"] : ["flow-cli.js"];
+    const args = activeSource === "gemini" ? ["gemini-driver.js", "--make-video"] : ["flow-cli.js"];
     args[0] = path.join(__dirname, args[0]);
     args.push("--name", job.name, "--aspect", job.aspect || "9:16");
     if (job.promptFile) args.push("--prompt-file", path.resolve(base, job.promptFile));
     else args.push("--prompt", job.prompt || "");
     for (const image of job.images || []) args.push("--image", path.resolve(base, image));
-    if (source === "flow" && job.seconds) args.push("--seconds", String(job.seconds));
-    const env = { ...process.env, [source === "gemini" ? "GEMINI_ACCOUNT" : "FLOW_ACCOUNT"]: account.id };
+    if (activeSource === "flow" && job.seconds) args.push("--seconds", String(job.seconds));
+    const env = { ...process.env, [activeSource === "gemini" ? "GEMINI_ACCOUNT" : "FLOW_ACCOUNT"]: account.id };
     const child = spawn(process.execPath, args, { env });
     let out = "";
     child.stdout.on("data", (d) => (out += d));

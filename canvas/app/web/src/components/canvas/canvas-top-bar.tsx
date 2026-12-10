@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Bot, Download, Home, Images, Menu, PanelLeftClose, PanelLeftOpen, Plus, Redo2, Trash2, Undo2, Upload } from "lucide-react";
-import { Button, Dropdown, Modal, Tooltip } from "antd";
+import { BookOpen, Bot, Copy, Download, ExternalLink, Home, Images, Menu, PanelLeftClose, PanelLeftOpen, Plus, Redo2, Trash2, Undo2, Upload } from "lucide-react";
+import { App, Button, Dropdown, Modal, Tooltip } from "antd";
+import copy from "copy-to-clipboard";
 import { useTranslation } from "react-i18next";
 
 import { UserStatusActions } from "@/components/layout/user-status-actions";
+import { AI_CANVAS_GUIDE_CONTENT, AI_COPY_PROMPT } from "@/constant/ai-canvas-guide";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useCanvasSidePanelStore } from "@/stores/use-canvas-side-panel-store";
 import { useThemeStore } from "@/stores/use-theme-store";
@@ -28,6 +30,7 @@ export function CanvasTopBar({
     onOpenPlugins,
     onUndo,
     onRedo,
+    onInsertAiGuide,
     agentOpen,
     compactAgentStatus,
     onToggleAgent,
@@ -50,17 +53,43 @@ export function CanvasTopBar({
     onOpenPlugins: () => void;
     onUndo: () => void;
     onRedo: () => void;
+    onInsertAiGuide: () => void;
     agentOpen: boolean;
     compactAgentStatus: { connected: boolean; enabled: boolean; activity: string };
     onToggleAgent: () => void;
 }) {
+    const { message } = App.useApp();
     const colorTheme = useThemeStore((state) => state.theme);
     const { t } = useTranslation();
     const theme = canvasThemes[colorTheme];
     const titleRef = useRef<HTMLDivElement>(null);
     const [shortcutsOpen, setShortcutsOpen] = useState(false);
+    const [aiGuideOpen, setAiGuideOpen] = useState(false);
     const sidePanelOpen = useCanvasSidePanelStore((state) => state.panelOpen);
     const toggleSidePanel = useCanvasSidePanelStore((state) => state.togglePanel);
+
+    const handleInsertAiGuide = () => {
+        onInsertAiGuide();
+        message.success(t("canvas.aiGuide.inserted"));
+        setAiGuideOpen(false);
+    };
+
+    const handleCopyAiPrompt = async () => {
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(AI_COPY_PROMPT);
+            } else if (!(await copy(AI_COPY_PROMPT))) {
+                throw new Error("copy_failed");
+            }
+            message.success(t("canvas.aiGuide.promptCopied"));
+        } catch {
+            if (await copy(AI_COPY_PROMPT)) {
+                message.success(t("canvas.aiGuide.promptCopied"));
+            } else {
+                message.error(t("canvas.aiGuide.copyFailed"));
+            }
+        }
+    };
 
     useEffect(() => {
         if (!isTitleEditing) return;
@@ -91,6 +120,7 @@ export function CanvasTopBar({
                         menu={{
                             items: [
                                 { key: "home", icon: <Home className="size-4" />, label: t("canvas.home"), onClick: onHome },
+                                { key: "ai-guide", icon: <BookOpen className="size-4" />, label: t("canvas.aiGuide.button"), onClick: () => setAiGuideOpen(true) },
                                 { key: "docs", icon: <BookOpen className="size-4" />, label: t("canvas.docs"), onClick: () => window.open(DOCS_URL, "_blank", "noopener,noreferrer") },
                                 { key: "projects", icon: <Images className="size-4" />, label: t("canvas.projects"), onClick: onProjects },
                                 { type: "divider" },
@@ -144,6 +174,15 @@ export function CanvasTopBar({
                     <Button
                         type="text"
                         className="!h-10 !rounded-xl !px-3 !font-medium"
+                        style={{ background: aiGuideOpen ? theme.toolbar.activeBg : theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
+                        icon={<BookOpen className="size-4" />}
+                        onClick={() => setAiGuideOpen(true)}
+                    >
+                        {t("canvas.aiGuide.button")}
+                    </Button>
+                    <Button
+                        type="text"
+                        className="!h-10 !rounded-xl !px-3 !font-medium"
                         style={{ background: agentOpen ? theme.toolbar.activeBg : theme.toolbar.panel, color: theme.node.text, boxShadow: "0 10px 30px rgba(28,25,23,.10)" }}
                         icon={<Bot className="size-4" />}
                         onClick={onToggleAgent}
@@ -169,6 +208,44 @@ export function CanvasTopBar({
                     <Shortcut keys={["Delete / Backspace"]} value={t("canvas.shortcut.delete")} />
                     <Shortcut keys={["Esc"]} value={t("canvas.shortcut.escape")} />
                     <Shortcut keys={[t("canvas.shortcut.dropMedia")]} value={t("canvas.shortcut.upload")} />
+                </div>
+            </Modal>
+            <Modal
+                title={t("canvas.aiGuide.title")}
+                open={aiGuideOpen}
+                onCancel={() => setAiGuideOpen(false)}
+                footer={null}
+                centered
+                width={680}
+            >
+                <div className="space-y-3 border-t pt-4" style={{ borderColor: theme.node.stroke }}>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Button type="primary" icon={<BookOpen className="size-4" />} onClick={handleInsertAiGuide}>
+                            {t("canvas.aiGuide.insertOrUpdate")}
+                        </Button>
+                        <Button icon={<Copy className="size-4" />} onClick={() => void handleCopyAiPrompt()}>
+                            {t("canvas.aiGuide.copyPrompt")}
+                        </Button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs" style={{ color: theme.node.muted }}>
+                        <span>{t("canvas.aiGuide.docLinkLabel")}</span>
+                        <a
+                            href="http://127.0.0.1:3100/huong-dan-ai.md"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono underline hover:opacity-80"
+                            style={{ color: theme.node.text }}
+                        >
+                            <span>http://127.0.0.1:3100/huong-dan-ai.md</span>
+                            <ExternalLink className="size-3" />
+                        </a>
+                    </div>
+                    <pre
+                        className="max-h-[52vh] overflow-y-auto whitespace-pre-wrap break-words rounded-xl border p-3.5 font-mono text-xs leading-relaxed"
+                        style={{ borderColor: theme.node.stroke, background: theme.toolbar.panel, color: theme.node.text }}
+                    >
+                        {AI_CANVAS_GUIDE_CONTENT}
+                    </pre>
                 </div>
             </Modal>
         </>

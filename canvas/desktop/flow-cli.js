@@ -25,10 +25,13 @@ Module._load = function (request, ...rest) {
   return request === "electron" ? electron : load.call(this, request, ...rest);
 };
 const driver = require("./flow-driver.js");
+const gemini = require("./gemini-driver.js");
 const { generateWithRetry } = require("./flow-retry.js");
 const { saveOutput, outputDir } = require("./output-dir.js");
 const { lockAccount } = require("./account-lock.js");
-driver.setup({ getPath: () => process.env.FLOW_DATA || "D:\\infiniti canvas" });
+const defaultDataDir = process.env.FLOW_DATA || "D:\\infiniti canvas";
+gemini.setup(defaultDataDir);
+driver.setup({ getPath: () => defaultDataDir }, { videoFallback: (job) => gemini.generateVideo(job) });
 
 const argv = process.argv.slice(2);
 const all = (flag) => argv.flatMap((a, i) => (a === flag && argv[i + 1] ? [argv[i + 1]] : []));
@@ -86,8 +89,9 @@ async function main() {
       ratio: opt("--aspect", "9:16"),
       count: 1,
       timeoutMin: Number(opt("--timeout", "5")),
+      retries,
     });
-    const items = await generateWithRetry({ generate, restart, retries });
+    const items = await generateWithRetry({ generate, restart, retries: 0 });
     return items.forEach((item) => save(item.data, name, item.mime));
   }
   const generate = () => handlers["flow:generate-video"](null, {
@@ -100,8 +104,9 @@ async function main() {
     seconds: Number(opt("--seconds", "6")),
     count: 1,
     timeoutMin: Number(opt("--timeout", "10")),
+    retries,
   });
-  const items = await generateWithRetry({ generate, restart, retries, fetchLast: () => driver.fetchVideo(0) });
+  const items = await generateWithRetry({ generate, restart, retries: 0, fetchLast: () => driver.fetchVideo(0) });
   items.forEach((item) => save(item.data, name));
 }
 

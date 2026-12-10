@@ -1,127 +1,140 @@
 # Infinity Studio — Hướng dẫn sử dụng
 
-Canvas vô hạn để tạo **ảnh, video, âm thanh** bằng Google Flow (qua FlowKit) và VoiceStudio, có thể nối với Claude Code.
+Canvas vô hạn để tạo **ảnh, video, âm thanh** bằng **Google Flow**, **Gemini web** (tự động qua Brave CDP), **Muse** và **VoiceStudio**, tích hợp sẵn **Hướng dẫn AI** và kết nối **MCP** với Claude Code / AI agent.
+
+---
 
 ## 1. Cài đặt lần đầu
 
-Cần có: **Node.js 18+**, **Python 3.10+**, **ffmpeg**, **Chrome**.
+Cần có: **Node.js 18+**, **Brave** (khuyên dùng; hỗ trợ Chrome/Edge), **ffmpeg**, và **Python 3.10+** (chỉ cần nếu chạy `muse2api` cục bộ).
 
-```bash
-pip install -r flowkit/requirements.txt
+```powershell
 npm --prefix app/web install --legacy-peer-deps
+npm --prefix app/web run build
 npm --prefix desktop install
 ```
 
-Cài extension FlowKit vào Chrome:
-1. Mở `chrome://extensions`, bật **Developer mode**.
-2. Bấm **Load unpacked**, chọn thư mục `flowkit/extension`.
-3. Mở https://flow.google.com, đăng nhập, **giữ tab này luôn mở**.
+*(Lưu ý: FlowKit cũ ở cổng `:8100` và extension Chrome đã ngừng sử dụng; thư mục `flowkit/` nếu còn chỉ là di sản.)*
+
+---
 
 ## 2. Chạy phần mềm
 
-| Cách | Lệnh | Ghi chú |
+| Cách | Lệnh / File | Ghi chú |
 |---|---|---|
-| Cửa sổ phần mềm (khuyên dùng) | `app.bat` | Tự build web, mở cửa sổ riêng, tự chạy FlowKit và proxy |
-| Web dev | `start.bat` | Mở trình duyệt `localhost:3000`, chậm hơn |
+| **Ứng dụng desktop (khuyên dùng)** | `FullStudio.exe` *(ở thư mục gốc)* hoặc `canvas/app.bat` | Mở cửa sổ Electron, tự chạy web `:3100`, Proxy cục bộ `:23210`, Canvas Agent MCP `:17371` |
+| **Web dev (khi phát triển giao diện)** | `canvas/start.bat` | Chạy Vite dev server, chậm hơn bản build |
 
-Lần đầu `start.bat` hỏi **FLOW_PROJECT_ID** (UUID trong URL project trên flow.google.com), lưu vào `.flow-project-id`.
-Chỉ chạy **một** trong hai cách một lúc (cùng dùng cổng 8100).
+- Khi đóng ứng dụng Electron, phần mềm **tự động đóng sạch mọi cửa sổ Brave** do Flow và Gemini web mở ra (`stopAll()`).
 
-## 3. Cấu hình Flow trong canvas
+---
 
-1. Vào **Cài đặt** (bánh răng) > **Nhập cài đặt**, chọn `flow-canvas/import-flow-config.json`.
-2. Nhập xong có 6 model trong nhà cung cấp "Google Flow (FlowKit)":
+## 3. Thiết lập tài khoản Google Flow & Gemini web (Brave CDP)
+
+Google chặn đăng nhập trong cửa sổ Electron, nên phần mềm điều khiển trình duyệt **Brave thật** qua giao thức CDP (mỗi tài khoản là một profile Brave độc lập).
+
+### 3.1 Tài khoản Google Flow
+1. Mở **Cài đặt** (biểu tượng bánh răng) → **Tài khoản Flow**.
+2. Bấm **Thêm tài khoản**, đặt tên rồi bấm **Mở trình duyệt**.
+3. Đăng nhập Google trên cửa sổ Brave vừa mở và vào một project tại `https://flow.google.com` (app tự nhớ Project ID).
+4. Bấm **Làm mới điểm** để đọc số tín dụng Flow. Có thể đặt **Điểm tối thiểu cho video** (`minCredits.video`, mặc định `50`):
+   - Khi tài khoản `<= 50` điểm, tạo **video** tự bỏ qua tài khoản đó (không mở Brave) và chuyển sang tài khoản khác; tạo **ảnh** (`minCredits.image = 0`) vẫn chạy bình thường.
+
+**Các model Google Flow hiện dùng** (tự đồng bộ khi mở app):
 
 | Model | Loại | Ghi chú |
 |---|---|---|
-| `flow-nano-banana-pro` | Ảnh | Nano Banana Pro (mặc định) |
-| `flow-nano-banana-2-lite` | Ảnh | Nano Banana 2 Lite |
+| `flow-nano-banana-3` | Ảnh | **Khuyên dùng** (Nano Banana 3) |
 | `flow-nano-banana-2-1` | Ảnh | Nano Banana 2.1 |
-| `flow-nano-banana-3` | Ảnh | Nano Banana 3 |
-| `flow-omni-flash` | Video | Omni 1.1 Flash: chữ, 1 ảnh, 2 ảnh (đầu+cuối), nhiều ảnh tham chiếu |
-| `flow-veo-lite` | Video | Veo 3.1 Lite: bắt buộc có ảnh khung đầu |
-| `flow-veo-fast` | Video | Veo 3.1 Fast: bắt buộc có ảnh khung đầu |
+| `flow-nano-banana-2-lite` | Ảnh | Nano Banana 2 Lite |
+| `flow-nano-banana-pro` | Ảnh | Nano Banana Pro (Google báo ngừng 22/12/2026) |
+| `flow-omni-1.2-flash` | Video | **Omni 1.2 Flash**: 3–15 giây, 360p/720p, hỗ trợ ảnh khung đầu/cuối hoặc nhiều ảnh tham chiếu |
+| `flow-omni-1.1-flash` | Video | **Omni 1.1 Flash**: 3–10 giây, 360p/720p |
 
-Chưa có: **Veo 3.1 Quality** (FlowKit chưa biết tên model; cần bắt lại yêu cầu mạng, xem `flowkit/docs/CAPTURE.md`).
-
-> Nhập cài đặt **gộp** vào cài đặt hiện có: nhà cung cấp mới được thêm; nhà cung cấp trùng (cùng id hoặc cùng địa chỉ) được cập nhật model và giữ API key đang có nếu file nhập để trống; nhà cung cấp và cài đặt khác đang có không bị xóa. (Trước đây là ghi đè toàn bộ.)
+### 3.2 Tài khoản Gemini web & cơ chế tự chuyển dự phòng
+1. Mở **Cài đặt** → **Tài khoản Gemini**.
+2. Bấm **Thêm tài khoản**, đăng nhập Google tại `https://gemini.google.com` trên cửa sổ Brave riêng, rồi bấm **Kiểm tra**.
+3. Model trên canvas: **Gemini web (tự động)** → `gemini-web-video` (tỉ lệ `16:9` hoặc `9:16`, ~10 giây, 720p).
+4. **Tự chuyển dự phòng Flow → Gemini web:** khi tạo video Flow gặp `"hoạt động bất thường"` (cửa sổ Flow tự đóng) hoặc toàn bộ tài khoản Flow đều hết/dưới ngưỡng điểm, hệ thống tự động chuyển việc sang tài khoản Gemini web khả dụng.
+5. **Thử lại an toàn:** lỗi UI/mạng tạm thời tự đóng/mở Brave và thử lại tối đa 2 lần (Flow tự tạo project mới). Gặp CAPTCHA, yêu cầu đăng nhập hoặc từ chối chính sách thì dừng ngay để người dùng xử lý.
 
 ### Giới hạn cần nhớ
-- **Thời lượng video Flow:** 4, 6, 8, 10 giây (thanh trượt tự giới hạn tối đa 10s). Không có 2s. Veo do Flow tự quyết định độ dài.
-- **Tham chiếu chỉ là ảnh.** Ảnh tạo: tối đa 7 ảnh tham chiếu. Video và âm thanh tham chiếu **không dùng được** với Flow (script báo lỗi rõ ràng).
-- Thử video **4 giây** trước cho đỡ tốn credit.
+- **Tham chiếu Flow chỉ là ảnh** (tối đa 7 ảnh). Video và âm thanh không dùng làm tham chiếu cho Flow.
+- Không đóng, thu nhỏ hoặc che khuất hoàn toàn cửa sổ Brave trong lúc đang tạo.
 
-## 4. Quy trình làm video tương tự một video mẫu
+---
 
-Flow không nhận video làm tham chiếu, nên: **phân tích video thành chữ, rồi tạo video mới từ prompt**.
+## 4. Muse (API ngoài hoặc `muse2api` cục bộ)
 
-1. Kéo file `.mp4` vào canvas (hoặc nút **Tải video lên** trên node).
-2. Chụp khung hình: **Chụp khung đầu / hiện tại / cuối** (mỗi lần tạo một node ảnh).
-3. Dùng model văn bản có khả năng đọc ảnh để viết prompt mô tả phong cách, bối cảnh, ánh sáng, chuyển động.
-4. Nối prompt (và ảnh khung đầu) vào node video, chọn `flow-omni-flash`, tạo.
+### 4.1 Muse dùng API ngoài (khuyên dùng)
+1. Tạo file `canvas/muse-remote.local.json` theo mẫu `canvas/muse-remote.example.json` (tệp `*.local.json` được gitignore, không bị commit), điền `baseUrl` (kết thúc bằng `/v1`) và `apiKey`.
+2. Mở lại app: kênh **Muse (API ngoài)** tự nhận cấu hình, tự dùng Proxy cục bộ `:23210` (tránh CORS) và không cần chạy `muse2api` cục bộ (cổng `18610` đóng là bình thường).
+3. Xóa tệp `muse-remote.local.json` nếu muốn quay về `muse2api` cục bộ (`127.0.0.1:18610`).
 
-Muốn AI hiểu **chuyển động** thật: dùng Claude Code với skill **Watch** (repo `bradautomates/claude-video`) và Gemini:
-```
-# C:\Users\<tên>\.config\watch\.env   (tự điền key, KHÔNG đưa lên git)
-GEMINI_API_KEY=...
-WATCH_GEMINI_MODEL=gemini-3.8-flash
-```
-Key miễn phí lấy ở aistudio.google.com. Gemini 3.8 Flash: 5 yêu cầu/phút, **20 yêu cầu/ngày** (xem hạn mức thật ở trang Rate limit của AI Studio).
+### 4.2 Lưu ý model Muse
+- **Ảnh (`muse::muse-image`):** không có dấu sao watermark. Khi gọi qua MCP phải truyền kích thước pixel chính xác (`9:16` → `1152x2016`, `16:9` → `1536x864`, `1:1` → `1024x1024`).
+- **Video (`muse::muse-video`):** 1–10 giây, không có dấu sao watermark, chỉ dùng ảnh tham chiếu đầu tiên làm khung hình đầu (`flow-canvas/muse-video-script.js` tự gắn khi mở app).
 
-## 5. Âm thanh với VoiceStudio
+---
 
-1. Mở VoiceStudio và để chạy (backend `http://127.0.0.1:3900`). Mã nguồn ở `voice-studio/`; file cài tải riêng (không có trong repo).
-2. Canvas > **Cài đặt > Nhà cung cấp > Thêm**: giao thức **OpenAI**, endpoint `http://127.0.0.1:3900/v1`, API key bất kỳ (ví dụ `voicestudio`).
-3. **Chọn model > Tải danh sách model**, chọn model đọc chữ: nên dùng `omnivoice` (hoặc `omnivoice-subprocess`). Bỏ qua `whisper*`, `*transcribe`, `faster-whisper` (đó là nhận dạng giọng nói). Đổi loại thành **Âm thanh**, lưu.
-4. **Bật Proxy cục bộ** (Cài đặt > Proxy cục bộ, `http://127.0.0.1:23210`, công tắc bật). VoiceStudio không cho trình duyệt gọi trực tiếp (CORS) nên cần proxy. `app.bat` và `start.bat` đã tự chạy proxy.
-5. Trong node âm thanh chọn model của VoiceStudio, mở **Cài đặt âm thanh**, bấm **Tải danh sách giọng** để quét giọng đã tạo trong VoiceStudio rồi bấm chọn (hoặc gõ mã giọng).
+## 5. Âm thanh với VoiceStudio (`:3900`)
 
-## 6. Nối với Claude Code
+1. Mở ứng dụng cài ngoài **VoiceStudio** (`VoiceStudio.exe`, backend `http://127.0.0.1:3900`). VoiceStudio không vendor trong repo; tải bản cài từ upstream [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) (AGPL-3.0).
+2. Trong Canvas: **Cài đặt > Nhà cung cấp > Thêm**: giao thức **OpenAI**, endpoint `http://127.0.0.1:3900/v1`, API key bất kỳ (ví dụ `voicestudio`).
+3. **Chọn model > Tải danh sách model**, chọn `omnivoice` (hoặc `omnivoice-subprocess`), đổi loại thành **Âm thanh**, lưu. Bỏ qua `whisper*` / `*transcribe` / `faster-whisper`.
+4. **Bật Proxy cục bộ** (`http://127.0.0.1:23210`) vì VoiceStudio không bật CORS (`app.bat` / `FullStudio.exe` tự bật sẵn).
+5. Trong node Âm thanh, nhập lời thẳng vào ô soạn (không nối node Văn bản vào node Âm thanh), mở **Cài đặt âm thanh** → **Tải danh sách giọng** để chọn giọng.
 
-Cho Claude điều khiển canvas bằng chữ (thêm node, nối node…):
+---
 
-1. Chạy Canvas Agent và giữ mở:
-   ```bash
-   npx -y @basketikun/canvas-agent@latest
-   ```
-2. Thêm MCP cho Claude Code. **PowerShell** nuốt dấu `--`, dùng một trong hai:
+## 6. Kết nối AI & MCP (`:17371`) + Hướng dẫn AI tích hợp
+
+### 6.1 Thẻ & nút "Hướng dẫn AI" ngay trên Canvas
+- Mọi dự án canvas mới tự động có sẵn thẻ văn bản **"📖 HƯỚNG DẪN AI — CÁCH DÙNG CANVAS"** chứa đầy đủ quy tắc model, kích thước, proxy và xuất file.
+- Trên thanh công cụ góc trên phải (cạnh nút **Agent**) có nút **Hướng dẫn AI**:
+  - **Đặt / Cập nhật thẻ lên Canvas**: chèn mới hoặc cập nhật thẻ hướng dẫn vào canvas hiện tại.
+  - **Sao chép lệnh giao cho AI**: chép nhanh prompt chỉ đường để dán cho Claude Code / AI agent.
+  - Xem nhanh tài liệu đầy đủ qua HTTP tại **`http://127.0.0.1:3100/huong-dan-ai.md`** (hoặc đọc `canvas/CLAUDE.md`).
+
+### 6.2 Nối với Claude Code qua Canvas Agent MCP (`:17371`)
+1. `FullStudio.exe` / `app.bat` tự chạy Canvas Agent tại `http://127.0.0.1:17371` (hoặc chạy tay `canvas/agent.bat` / `npx -y @basketikun/canvas-agent@latest`).
+2. Thêm MCP `infinite-canvas` vào Claude Code:
    ```powershell
+   # PowerShell (dùng --% để không bị nuốt dấu --)
    claude mcp add infinite-canvas --% -- npx -y @basketikun/canvas-agent@latest mcp
    ```
-   hoặc chạy lệnh gốc trong **cmd**: `claude mcp add infinite-canvas -- npx -y @basketikun/canvas-agent@latest mcp`
-3. Trong canvas bấm **Agent**, dán Local URL và token (thường tự tìm), bấm **Connect**.
-4. Mở phiên Claude Code **mới** và ra lệnh. Ô chat bên phải của canvas chỉ chạy Codex.
+   *(Trong cmd: `claude mcp add infinite-canvas -- npx -y @basketikun/canvas-agent@latest mcp`)*
+3. Trên Canvas bấm **Agent** → kiểm tra Local URL & token → bấm **Connect**.
+4. Mở phiên Claude Code mới và dán lệnh từ nút **Hướng dẫn AI** để AI tự điều khiển canvas.
 
-## 7. Lưu trữ dữ liệu
+---
 
-Canvas, ảnh, video, tài sản, cài đặt nằm trong cơ sở dữ liệu của cửa sổ app, mặc định `%APPDATA%\infinite-canvas-flow`.
-Đổi thư mục: **Cài đặt > Lưu trữ cục bộ > Đổi thư mục** (hoặc menu **Tệp**, nhấn Alt). App khởi động lại, có thể chép dữ liệu cũ sang.
-Sao lưu: dùng **Xuất canvas**, **Xuất tài sản**, **Xuất cài đặt**.
+## 7. Lưu trữ dữ liệu & Xuất file
+
+- **Dữ liệu app:** mặc định tại `%APPDATA%\infinite-canvas-flow` (đổi trong **Cài đặt > Lưu trữ cục bộ > Đổi thư mục**).
+- **Xuất file từ Canvas:** thêm node **Xuất file** (`export:folder`), tick **Xuất toàn bộ canvas** (hoặc nối các node cần xuất) rồi bấm **Xuất ra thư mục**; file và `manifest.json` cũng truy cập được qua `http://127.0.0.1:23210/__export`.
+- **Xuất file CLI (`flow-cli.js`, `gemini-driver.js`, `ai-batch.js`):** mặc định lưu vào `E:\XUAT-VIDEO\AI` (đổi qua biến `OUTPUT_DIR` hoặc `%APPDATA%\infinite-canvas-flow-config.json`).
+
+---
 
 ## 8. Xử lý lỗi thường gặp
 
 | Hiện tượng | Nguyên nhân / cách xử lý |
 |---|---|
-| Tạo ảnh/video báo 404 | Script gọi sai đường dẫn. Nhập lại `import-flow-config.json` (bản mới dùng địa chỉ đầy đủ) |
-| "Script không trả về video" | Script cũ lỗi. Nhập lại `import-flow-config.json` |
-| Video tạo xong nhưng canvas không bắt được | Link Google bị chặn khi tải từ trình duyệt; script mới tải qua FlowKit (`/api/flow/proxy-media`). Chạy lại FlowKit, nhập lại cấu hình |
-| Tải danh sách giọng báo 401 | Node còn dùng model OpenAI. Chọn model của nhà cung cấp VoiceStudio |
-| Tải model/giọng VoiceStudio báo "Yêu cầu thất bại" | CORS. Bật Proxy cục bộ |
-| Chỉ có model OpenAI trong danh sách | Chưa nhập `import-flow-config.json` |
-| Cổng 8100 bị chiếm | Đang chạy cả `start.bat` lẫn `app.bat`. Tắt một cái |
-| Lag khi gõ nhanh / lỗi "Maximum update depth exceeded" | Dùng `app.bat` (bản build, nhanh hơn dev). Đã giảm ưu tiên cập nhật khi gõ; nếu còn lỗi, ghi lại thao tác gây ra |
-| FlowKit không kết nối | Mở tab flow.google.com đã đăng nhập, extension đã nạp. Kiểm tra `http://127.0.0.1:8100/health` |
+| Flow không mở được hoặc báo lỗi đăng nhập | Vào **Cài đặt > Tài khoản Flow**, mở trình duyệt Brave của tài khoản đó, đăng nhập Google và vào 1 project trên `flow.google.com` |
+| Flow báo "hoạt động bất thường" hoặc hết điểm video | App tự chuyển dự phòng sang tài khoản **Gemini web** (nếu đã cấu hình ở **Cài đặt > Tài khoản Gemini**); tránh gửi dồn dập |
+| Flow/Gemini dừng và báo CAPTCHA hoặc xác minh | Bấm mở cửa sổ Brave của tài khoản đó để tự xác minh thủ công; phần mềm không tự vượt CAPTCHA |
+| Ảnh Muse bị mờ (`498x280`) | Truyền sai `size` dạng tỉ lệ; phải truyền pixel chính xác (`1152x2016`, `1536x864`, `1024x1024`) |
+| Tải model/giọng VoiceStudio báo "Yêu cầu thất bại" | Chưa bật Proxy cục bộ (`127.0.0.1:23210`) hoặc chưa mở `VoiceStudio.exe` (`:3900`) |
+| Tải danh sách giọng báo 401 | Node Âm thanh đang chọn model OpenAI thay vì model `omnivoice` của nhà cung cấp VoiceStudio |
+| MCP `infinite-canvas` báo `ConnectionRefused` / `fetch failed` | Mở lại `FullStudio.exe` / `app.bat`, đợi ~15 giây rồi bấm **Agent > Connect** trên Canvas |
+| Đổi code giao diện nhưng app chưa nhận | Chạy `npm --prefix app/web run build` rồi mở lại app |
+
+---
 
 ## 9. Phát triển
 
-- Sau khi sửa `app/web`: `npm --prefix app/web run build` để `app.bat` nhận thay đổi.
-- Kiểu dữ liệu: `npx tsc --noEmit` trong `app/web` (có một lỗi cũ ở `model-script-editor.tsx` không liên quan).
-- Ngôn ngữ: `app/web/src/i18n/locales/` (`vi-VN.ts` là bản dịch Việt; khóa thiếu dùng bản `en-US`). Nút ngôn ngữ ở góc trên xoay VI > EN > 中.
-- Git: `git add -A`, `git commit -m "..."`, `git push`. Không commit `.flow-project-id`, API key, `*.db`.
-- Giấy phép: giữ nguyên LICENSE của từng phần (xem bảng nguồn gốc trong `README.md`). `voice-studio/` là AGPL-3.0.
-
-## Muse dùng API ngoài (thay muse2api cục bộ)
-
-Tạo `canvas/muse-remote.local.json` (mẫu: `muse-remote.example.json`; tệp `*.local.json` không bị commit) với `baseUrl` (kết thúc bằng `/v1`) và `apiKey`. Mở lại canvas: kênh "Muse (API ngoài)" tự dùng địa chỉ và key này, bật proxy cục bộ (API ngoài không gửi CORS cho canvas) và không bật muse2api cục bộ nữa. Xoá tệp để quay về muse2api cục bộ (cổng 18610).
-
-Video Muse: `flow-canvas/muse-video-script.js` gửi JSON (API ngoài không nhận multipart), tối đa 10 giây, chỉ dùng ảnh tham chiếu đầu tiên làm khung hình đầu. Script tự gắn vào model video của kênh Muse khi mở canvas.
+- Build giao diện web: `npm --prefix app/web run build` (bắt buộc sau khi sửa `app/web/src` hoặc `app/web/public`).
+- Kiểm tra kiểu TypeScript: `npx tsc --noEmit` trong `app/web`.
+- Sửa main process (`desktop/main.js`, `desktop/flow-driver.js`, `desktop/gemini-driver.js`, `desktop/preload.js`) → đóng hẳn app và mở lại. Sửa `desktop/flow-page-driver.js` có hiệu lực ngay lần tạo tiếp theo.
+- Không commit `*.local.json`, API key, token, cookie, `*.db`. Giữ nguyên giấy phép của từng thành phần (xem `README.md`).

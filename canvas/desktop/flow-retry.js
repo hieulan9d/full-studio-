@@ -1,7 +1,7 @@
 // Tạo Flow bị lỗi: đóng trình duyệt, mở lại, tự tạo lại (dùng cho flow-cli.js).
 // Không tạo lại khi cần người dùng xử lý (captcha, "hoạt động bất thường", đăng nhập, hết điểm, chưa có project)
 // hoặc khi nội dung bị chính sách chặn (phải sửa prompt).
-const NEEDS_USER = /captcha|unusual activity|hoạt động bất thường|Cần đăng nhập|accounts\.google|không đủ điểm|Chưa chọn project|Không tìm thấy Brave|vi phạm|policy|chính sách/i;
+const NEEDS_USER = /captcha|google\.com\/sorry|unusual activity|hoạt động bất thường|Cần đăng nhập|accounts\.google|xác minh|không đủ điểm|hết điểm|Chưa chọn project|Không tìm thấy Brave|vi phạm|policy|chính sách|từ chối|Tất cả tài khoản Flow/i;
 
 // generate() -> {ok, items, error, stage}; restart() đóng trình duyệt; fetchLast() tải lại video vừa tạo (không tốn điểm)
 async function generateWithRetry({ generate, restart, fetchLast, retries = 2, log = console.log }) {

@@ -69,7 +69,7 @@ export function ConfigFlowAccounts({ active }: { active: boolean }) {
                     <InputNumber
                         min={0}
                         value={state?.minCredits.video ?? 50}
-                        onChange={(value) => setState((prev) => (prev ? { ...prev, minCredits: { image: Number(value) || 0, video: Number(value) || 0 } } : prev))}
+                        onChange={(value) => setState((prev) => (prev ? { ...prev, minCredits: { image: 0, video: Number(value) || 0 } } : prev))}
                         onBlur={() => state && void run("min", () => flow.setMinCredits(state.minCredits.video))}
                     />
                     <span className="text-xs text-stone-500">{t("config.flow.minCreditsHint")}</span>

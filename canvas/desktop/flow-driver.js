@@ -40,6 +40,7 @@ const config = {
   set projectId(v) { if (acct()) acct().projectId = v; },
 };
 let child = null;
+let childPid = null;
 let browser = null; // puppeteer Browser
 let queue = Promise.resolve();
 let pageDriverSrc = "";
@@ -116,9 +117,13 @@ async function launchBrowser(visible) {
     ...(visible ? [] : ["--headless=new", "--disable-gpu", "--mute-audio"]),
     start,
   ], { detached: visible, stdio: "ignore" }); // cửa sổ thật phải còn lại khi lệnh/app kết thúc
+  childPid = child.pid || null;
   if (visible) child.unref();
   const me = child;
-  me.on("exit", () => { if (child === me) { child = null; browser = null; mode = null; } });
+  me.on("exit", () => {
+    if (child === me) { child = null; childPid = null; browser = null; mode = null; }
+    else if (childPid === me.pid) { childPid = null; }
+  });
   mode = visible ? "visible" : "headless";
   let info = null;
   for (let i = 0; i < 40 && !(info = await debugAlive()); i++) await sleep(500);
@@ -265,7 +270,69 @@ async function downloadVideoViaUi(page, key, baseline = []) {
   }
 }
 
-async function generate(job, onProgress) {
+const NEEDS_USER = /captcha|google\.com\/sorry|unusual activity|hoạt động bất thường|Cần đăng nhập|accounts\.google|xác minh|không đủ điểm|hết điểm|Chưa chọn project|Không tìm thấy Brave|vi phạm|policy|chính sách|từ chối|Tất cả tài khoản Flow/i;
+const FALLBACK_TO_GEMINI = /unusual activity|hoạt động bất thường|không đủ điểm|hết điểm|mức dừng|Tất cả tài khoản Flow|Không còn tài khoản Flow/i;
+const NO_FALLBACK = /captcha|google\.com\/sorry|Cần đăng nhập|accounts\.google|xác minh|vi phạm|policy|chính sách|từ chối/i;
+let videoFallback = null;
+
+async function createNewProject() {
+  const oldId = config.projectId || "";
+  const page = await flowPage(true, { visible: true });
+  await page.goto(HOME, { waitUntil: "domcontentloaded" }).catch(() => {});
+  await page.bringToFront().catch(() => {});
+  if (/accounts\.google\.com|google\.com\/sorry/i.test(page.url())) {
+    throw new Error("Cần đăng nhập Google / xác minh trong cửa sổ trình duyệt Flow.");
+  }
+  let clicked = false;
+  for (let i = 0; i < 30 && !clicked; i++) {
+    if (/accounts\.google\.com|google\.com\/sorry/i.test(page.url())) {
+      throw new Error("Cần đăng nhập Google / xác minh trong cửa sổ trình duyệt Flow.");
+    }
+    clicked = await page.evaluate(() => {
+      const visible = (el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+      const btns = [...document.querySelectorAll("button, a")].filter(visible);
+      const primary = btns.find((b) => /Dự án mới|New project|Tạo dự án/i.test((b.innerText || "") + " " + (b.getAttribute("aria-label") || "")));
+      const fallback = btns.find((b) => /\badd\b/i.test((b.innerText || "") + " " + (b.getAttribute("aria-label") || "")));
+      const target = primary || fallback;
+      if (!target) return false;
+      target.click();
+      return true;
+    }).catch(() => false);
+    if (!clicked) await sleep(500);
+  }
+  if (!clicked) {
+    console.warn("[flow] không thấy nút tạo project mới, giữ project hiện tại");
+    return false;
+  }
+  let newId = "";
+  for (let i = 0; i < 40 && !newId; i++) {
+    await sleep(500);
+    if (/accounts\.google\.com|google\.com\/sorry/i.test(page.url())) {
+      throw new Error("Cần đăng nhập Google / xác minh trong cửa sổ trình duyệt Flow.");
+    }
+    const id = projectOf(page.url());
+    if (id && id !== oldId) newId = id;
+  }
+  if (!newId) {
+    console.warn("[flow] không nhận được UUID project mới, giữ project hiện tại");
+    return false;
+  }
+  mutate(() => { config.projectId = newId; });
+  console.log(`[flow] đã tạo project mới: ${newId}`);
+  for (let i = 0; i < 40; i++) {
+    if (/accounts\.google\.com|google\.com\/sorry/i.test(page.url())) {
+      throw new Error("Cần đăng nhập Google / xác minh trong cửa sổ trình duyệt Flow.");
+    }
+    if (await page.evaluate(`!!document.querySelector('.ProseMirror')`).catch(() => false)) return true;
+    await sleep(500);
+  }
+  return true;
+}
+
+async function generateOnce(job, onProgress) {
   const tag = `[flow] ${job.kind}`;
   console.log(`${tag}: bắt đầu`);
   const page = await pickAccountWithCredits(job); // kiểm tra điểm, thiếu thì tự đổi tài khoản
@@ -324,8 +391,48 @@ async function generate(job, onProgress) {
       try {
         for (const v of st.videos.slice(0, job.count || 1)) out.push(job.kind === "image" ? await downloadVideo(page, v.url) : await downloadVideoViaUi(page, v.id, sub.baseline));
       } catch (e) { e.stage = "download"; throw e; } // Flow đã tạo xong: chỉ được tải lại, không tạo lại
-      refreshCredits(page).catch(() => {}); // cập nhật điểm còn lại (hiện trên menu)
+      if (job.kind === "video") {
+        const left = await refreshCredits(page).catch(() => null); // cập nhật điểm còn lại (hiện trên menu)
+        if (minCredits("video") > 0 && left != null && left <= minCredits("video")) {
+          console.log(`[flow] ${acct()?.name || ""} đã chạm mức điểm dừng video (${left} ≤ ${minCredits("video")}) -> đóng trình duyệt Flow`);
+          await stopOwnBrowser().catch(() => {});
+        }
+      } else {
+        refreshCredits(page).catch(() => {}); // cập nhật điểm còn lại (hiện trên menu)
+      }
       return out; // [{data, mime}]
+    }
+  }
+}
+
+async function generate(job, onProgress) {
+  const maxRetries = Math.max(0, job.retries ?? 2);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await generateOnce(job, onProgress);
+    } catch (e) {
+      const msg = String(e?.message || e);
+      if (e?.stage === "download") {
+        await stopOwnBrowser().catch(() => {});
+        if (job.kind === "video") {
+          try {
+            return [await fetchVideo(0)];
+          } catch (fe) {
+            throw new Error(`Video đã tạo trên Flow nhưng không tải được (${fe.message || fe}). Dùng --fetch 1 để lấy lại, đừng tạo lại.`);
+          }
+        }
+        throw e;
+      }
+      if (/unusual activity|hoạt động bất thường/i.test(msg)) await stopOwnBrowser().catch(() => {});
+      if (NEEDS_USER.test(msg)) throw e;
+      if (attempt > maxRetries) throw e;
+      console.log(`[flow] ${job.kind} lỗi lần ${attempt}/${maxRetries + 1}: ${msg.split("\n")[0]} -> đóng trình duyệt, tạo project mới, thử lại sau ${3 * attempt}s`);
+      await stopOwnBrowser().catch(() => {});
+      await sleep(3000 * attempt);
+      await createNewProject().catch((ce) => {
+        if (NEEDS_USER.test(String(ce?.message || ce))) throw ce;
+        console.warn("[flow] tạo project mới thất bại:", ce?.message || ce);
+      });
     }
   }
 }
@@ -362,18 +469,23 @@ async function runOnAccount(id, job) {
 }
 const generateAs = (job) => { loadConfig(); return generate(job); };
 
-// tài khoản đã có project, tài khoản đang chọn đứng đầu
-function readyAccounts() {
+// tài khoản đã có project (và đủ điểm đã lưu nếu lọc theo kind), tài khoản đang chọn đứng đầu
+function readyAccounts(kind) {
   loadConfig();
-  return store.accounts.filter((a) => a.projectId).sort((a, b) => (b.id === store.active) - (a.id === store.active)).map((a) => a.id);
+  return store.accounts
+    .filter((a) => a.projectId && (!kind || hasEnoughCachedCredits(a, kind)))
+    .sort((a, b) => (b.id === store.active) - (a.id === store.active))
+    .map((a) => a.id);
 }
+const hasAnyProject = () => { loadConfig(); return store.accounts.some((a) => a.projectId); };
 const maxParallel = () => store.maxParallel || 2;
 
-function setup(app, { parallel = false } = {}) {
+function setup(app, { parallel = false, videoFallback: onVideoFallback = null } = {}) {
   userData = app.getPath("userData");
   configPath = path.join(userData, "flow-driver.json");
+  videoFallback = onVideoFallback;
   loadConfig();
-  if (parallel && !pinned()) pool = createFlowPool({ accounts: readyAccounts, limit: maxParallel, run: runOnAccount });
+  if (parallel && !pinned()) pool = createFlowPool({ accounts: (job) => readyAccounts(job?.kind), limit: maxParallel, run: runOnAccount });
 
   ipcMain.handle("flow:status", async () => {
     loadConfig();
@@ -393,10 +505,46 @@ function setup(app, { parallel = false } = {}) {
   ipcMain.handle("flow:show", () => show().catch((e) => { dialog.showErrorBox("Flow", String(e.message || e)); return false; }));
   // job: {prompt, model, mode, aspect, resolution, seconds, count, images:[{base64,mime,name}]}
   const serial = (job) => { const p = queue.then(() => generate(job)); queue = p.catch(() => {}); return p; };
-  const enqueue = (kind) => (_e, job) => {
+  async function tryGeminiVideoFallback(job, reason) {
+    if (typeof videoFallback !== "function") return null;
+    console.log(`[flow] video gặp "${String(reason).split("\n")[0]}" -> chuyển dự phòng sang Gemini web`);
+    try {
+      const fb = await videoFallback({
+        prompt: job.prompt,
+        aspect: job.aspect === "portrait" ? "9:16" : "16:9",
+        images: job.images || [],
+        timeoutMin: job.timeoutMin,
+      });
+      if (fb && fb.ok && fb.data) {
+        return { ok: true, fallback: "gemini-web", items: [{ data: fb.data, mime: fb.mime }], data: fb.data, mime: fb.mime };
+      }
+      return { ok: false, error: `${reason}\n[Chuyển dự phòng Gemini web thất bại]: ${fb?.error || "Không rõ lỗi"}` };
+    } catch (fe) {
+      return { ok: false, error: `${reason}\n[Chuyển dự phòng Gemini web thất bại]: ${String(fe?.message || fe)}` };
+    }
+  }
+  const enqueue = (kind) => async (_e, job) => {
+    if (pool && hasAnyProject() && readyAccounts(kind).length === 0) {
+      const msg = `Tất cả tài khoản Flow đều không đủ điểm tạo video (mức dừng ≤ ${minCredits(kind)} điểm). Tạo ảnh vẫn dùng bình thường.`;
+      if (kind === "video") {
+        const fb = await tryGeminiVideoFallback(job, msg);
+        if (fb) return fb;
+      }
+      return { ok: false, error: msg };
+    }
     // chưa tài khoản nào có project: đi đường cũ để mở cửa sổ và báo người dùng chọn project
-    const p = pool && readyAccounts().length ? pool.submit({ ...job, kind }) : serial({ ...job, kind });
-    return p.then((items) => ({ ok: true, items, data: items[0].data, mime: items[0].mime }), (e) => ({ ok: false, error: String(e.message || e), stage: e.stage }));
+    const p = pool && readyAccounts(kind).length ? pool.submit({ ...job, kind }) : serial({ ...job, kind });
+    try {
+      const items = await p;
+      return { ok: true, items, data: items[0].data, mime: items[0].mime };
+    } catch (e) {
+      const msg = String(e?.message || e);
+      if (kind === "video" && !e?.stage && !NO_FALLBACK.test(msg) && FALLBACK_TO_GEMINI.test(msg)) {
+        const fb = await tryGeminiVideoFallback(job, msg);
+        if (fb) return fb;
+      }
+      return { ok: false, error: msg, stage: e?.stage };
+    }
   };
   ipcMain.handle("flow:generate-video", enqueue("video"));
   // job: {prompt, model, ratio, quality, count, images:[{base64,mime,name}]} -> items:[{data,mime}]
@@ -459,8 +607,13 @@ async function refreshCredits(page) {
   } catch (e) { console.log("[flow] không đọc được điểm: " + (e.message || e)); return null; }
 }
 
-// tài khoản còn dưới 50 điểm thì bỏ qua, tự đổi sang tài khoản khác (chỉnh trong flow-driver.json: "minCredits": { "image": 50, "video": 50 })
-const minCredits = (kind) => ({ image: 50, video: 50, ...(store.minCredits || {}) })[kind] ?? 50;
+// Tạo ảnh không cần ngưỡng điểm (0); video dừng khi điểm <= minCredits.video (mặc định 50, cần > minCredits.video)
+const minCredits = (kind) => (kind === "image" ? 0 : (store.minCredits?.video ?? 50));
+
+function hasEnoughCachedCredits(a, kind) {
+  const need = minCredits(kind);
+  return need <= 0 || a.credits == null || a.credits > need;
+}
 
 // chọn tài khoản còn đủ điểm: thử tài khoản đang dùng trước, thiếu điểm thì lần lượt đổi sang tài khoản khác đã có project
 async function pickAccountWithCredits(job) {
@@ -470,20 +623,24 @@ async function pickAccountWithCredits(job) {
   const notes = [];
   for (const id of order) {
     const a = store.accounts.find((x) => x.id === id);
+    if (!a) continue;
+    if (id !== store.active && !a.projectId) { notes.push(`${a.name}: chưa chọn project`); continue; }
+    if (!hasEnoughCachedCredits(a, job.kind)) { notes.push(`${a.name}: còn ${a.credits} điểm (≤ ${need})`); continue; }
     if (id !== store.active) {
-      if (!a.projectId) { notes.push(`${a.name}: chưa chọn project`); continue; }
       mutate(() => { store.active = id; });
       await stopOwnBrowser();
       onChange();
       console.log(`[flow] đổi sang ${a.name}`);
     }
+    if (need <= 0) return await ensureProjectPage();
     const page = await ensureProjectPage();
     const credits = await refreshCredits(page);
-    if (credits == null || credits >= need) return await ensureProjectPage(); // đọc không được thì cứ chạy, nếu hết điểm Flow sẽ tự báo. Đọc điểm có thể đã chuyển trang: đợi ô nhập sẵn sàng
-    notes.push(`${a.name}: còn ${credits} điểm`);
+    if (credits == null || credits > need) return await ensureProjectPage(); // đọc không được thì cứ chạy, nếu hết điểm Flow sẽ tự báo. Đọc điểm có thể đã chuyển trang: đợi ô nhập sẵn sàng
+    notes.push(`${a.name}: còn ${credits} điểm (≤ ${need})`);
+    await stopOwnBrowser();
   }
-  mutate(() => { store.active = original; }); onChange();
-  throw new Error(`Tất cả tài khoản Flow đều không đủ điểm (cần ≥ ${need}). ${notes.join("; ")}`);
+  if (!pinned() && store.active !== original) { mutate(() => { store.active = original; }); onChange(); }
+  throw new Error(`Tất cả tài khoản Flow đều không đủ điểm: cần > ${need} (mức dừng ≤ ${need}). ${notes.join("; ")}`);
 }
 
 // ───────── Nhiều tài khoản ─────────
@@ -594,10 +751,38 @@ function setMaxParallel(n) {
 function setMinCredits(n) {
   loadConfig();
   const v = Math.max(0, Math.floor(Number(n) || 0));
-  store.minCredits = { image: v, video: v };
+  store.minCredits = { image: 0, video: v };
   saveConfig();
 }
 
+
+async function closeAllBrowsers() {
+  await Promise.allSettled([...workers.values()].map((w) => w.closeAllBrowsers()));
+  await stopOwnBrowser().catch(() => {});
+  if (!pinned()) {
+    loadConfig();
+    let puppeteer = null;
+    for (const a of store.accounts) {
+      if (!a.port) continue;
+      try {
+        const r = await fetch(`http://127.0.0.1:${a.port}/json/version`, { signal: AbortSignal.timeout(800) });
+        if (!r.ok) continue;
+        const info = await r.json();
+        if (!info?.webSocketDebuggerUrl) continue;
+        if (!puppeteer) {
+          const mod = await import("puppeteer-core");
+          puppeteer = mod.default && mod.default.connect ? mod.default : mod;
+        }
+        const b = await puppeteer.connect({ browserWSEndpoint: info.webSocketDebuggerUrl, defaultViewport: null });
+        await b.close().catch(() => {});
+      } catch {}
+    }
+  }
+  if (childPid && process.platform === "win32") {
+    try { spawn("taskkill", ["/pid", String(childPid), "/T", "/F"]); } catch {}
+    childPid = null;
+  }
+}
 
 function destroy() {
   workers.forEach((w) => w.destroy());
@@ -617,4 +802,4 @@ async function fetchVideo(index = 0) {
   return downloadVideoViaUi(page, key, urls.filter((_, i) => i !== index));
 }
 
-module.exports = { setup, init, generateAs, destroy, fetchVideo, closeBrowser: stopOwnBrowser };
+module.exports = { setup, init, generateAs, destroy, closeAllBrowsers, fetchVideo, closeBrowser: stopOwnBrowser };
