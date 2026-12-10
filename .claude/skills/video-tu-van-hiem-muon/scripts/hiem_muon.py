@@ -16,7 +16,7 @@ import hieu_ung as hu
 
 ROOT = os.path.abspath(os.path.dirname(__file__) + "/../../../..").replace("\\", "/")
 KIT = ROOT + "/phong-cach/tu-van-hiem-muon"
-SFXDIR = ROOT + "/phong-cach/saas-animation/audio/sfx"
+SFXDIR = ROOT + "/phong-cach/_shared/audio/sfx"
 W, H, FPS, SPEED, SR = 1080, 1920, 24, 1.1, 48000
 FONT = "C:/Windows/Fonts/seguibli.ttf"
 D, VIDEOS, DO_HOA = "", {}, {}

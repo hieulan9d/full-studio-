@@ -1,19 +1,23 @@
 ---
 name: photoshop-pro-studio
 description: >-
-  Bộ kỹ năng chuyên sâu chỉnh ảnh thương mại chuẩn Studio & Adobe Photoshop 2026:
-  Retouch chân dung & món ăn tự nhiên (khóa bảo vệ 100% mắt/mí mắt/chân mày, chấm xóa
-  mụn/nốt ruồi/vật thừa bằng Big-LaMa + bù hạt da thật, Frequency Separation nhẹ giữ
-  96% lỗ chân lông, chỉnh tươi chuẩn ICC sRGB), Tách nền chủ thể sắc nét (BiRefNet FP16)
-  căn tỷ lệ đồng nhất hàng loạt, xuất file .PSD đa layer chuẩn Photoshop và điều khiển
-  trực tiếp Adobe Photoshop 2026 qua Photoshop MCP / ExtendScript (.jsx).
-  Kích hoạt ngay khi người dùng yêu cầu chỉnh ảnh, retouch da, xóa vật thừa/mụn,
-  tách nền ghép hình, xuất file .PSD hoặc thao tác với Photoshop.
+  Bộ kỹ năng chuyên sâu xử lý ảnh thương mại chuẩn Studio bằng Python GPU Pipeline &
+  chuẩn màu Mizuki 16-bit: Retouch chân dung & món ăn tự nhiên (khóa bảo vệ 100% mắt/mí
+  mắt/chân mày, chấm xóa mụn/nốt ruồi/vật thừa bằng Big-LaMa + bù hạt da thật, Frequency
+  Separation nhẹ giữ 96% lỗ chân lông, chuyển đổi Apple HEIC Display P3 -> sRGB ICC),
+  Tách nền chủ thể sắc nét hàng loạt (BiRefNet FP16) căn tỷ lệ đồng nhất, kiến trúc
+  chỉnh màu & mask sáng tối 16-bit Mizuki Kikkawa, và xuất file .PSD đa layer bằng Python.
+  Kích hoạt khi người dùng yêu cầu retouch da tự nhiên, xóa mụn/vật thừa hàng loạt bằng
+  GPU, tách nền/căn tỷ lệ BiRefNet, chỉnh màu Mizuki 16-bit, hoặc xuất .PSD đa layer
+  từ pipeline Python. KHÔNG dùng cho thao tác điều khiển trực tiếp Adobe Photoshop qua
+  MCP/ExtendScript (layer, selection, filter, Generative Fill/Remove, action, export
+  trực tiếp trong app Photoshop) — các thao tác điều khiển Photoshop trực tiếp phải ủy
+  quyền cho skill `ps`.
 ---
 
-# Photoshop Pro Studio Skill (Retouch Tự Nhiên, Cutout Đồng Bộ & Photoshop 2026 MCP)
+# Photoshop Pro Studio Skill (Python GPU Retouch, Cutout Đồng Bộ & Màu Mizuki 16-Bit)
 
-Skill này đóng gói trọn bộ quy chuẩn xử lý ảnh thương mại & chân dung chuẩn Studio kết hợp **Adobe Photoshop 2026** (`Photoshop MCP Server` + `.PSD` đa layer + GPU Vision Pipeline trên `D:\AI\full studio\voice-studio\.venv\Scripts\python.exe`).
+Skill này đóng gói trọn bộ quy chuẩn xử lý ảnh thương mại & chân dung chuẩn Studio chạy trên **Python GPU Vision Pipeline** (`D:\AI\full studio\voice-studio\.venv\Scripts\python.exe`), xuất `.PSD` đa layer và kiến trúc màu 16-bit Mizuki. Mọi thao tác điều khiển trực tiếp ứng dụng **Adobe Photoshop 2026** qua Photoshop MCP (`ps_do`, `ps_batch`, `ps_recipe`, v.v.) được ủy quyền cho skill **`ps`** (`.claude/skills/ps/SKILL.md`).
 
 ---
 
@@ -48,9 +52,9 @@ Skill này đóng gói trọn bộ quy chuẩn xử lý ảnh thương mại & c
 
 ## 2. Hai Chế Độ Vận Hành Linh Hoạt
 
-### Chế Độ 1: Điều Khiển Trực Tiếp Adobe Photoshop 2026 Qua `photoshop` MCP Server
-- Khi **Adobe Photoshop 2026** đang mở trên màn hình người dùng, sử dụng các tool của MCP server `photoshop` (đã cấu hình trong `~/.gemini/config/mcp_config.json`) hoặc chạy script mẫu [run_photoshop_jsx.jsx](./scripts/run_photoshop_jsx.jsx) để:
-  - Mở tài liệu, nhân đôi Layer (`Spot Heal`, `Frequency Separation Low/High`, `Camera Raw Filter`), tạo Adjustment Layers (`Curves`, `Selective Color`, `Hue/Saturation`, `Vibrance`), chạy Action `.atn` có sẵn của người dùng và lưu `.PSD` / `.JPG`.
+### Chế Độ 1: Ủy Quyền Điều Khiển Trực Tiếp Adobe Photoshop 2026 Cho Skill `ps`
+- Skill này **không** thay thế driver MCP cấp thấp. Khi cần điều khiển trực tiếp **Adobe Photoshop 2026** đang mở (mở tài liệu, thao tác layer, mask, selection, adjustment layer, Generative Fill/Remove, chạy Action `.atn`, lưu/export trực tiếp từ Photoshop), hãy **chuyển sang / kết hợp skill `ps`** (`.claude/skills/ps/SKILL.md`) làm lớp điều khiển Photoshop MCP chuẩn (`ps_get_state`, `ps_get_layers`, `ps_do`, `ps_batch`, `ps_recipe`, `ps_export_frame`).
+- Chỉ giữ lại trong skill này script hỗ trợ sức khỏe tiến trình [check_photoshop_health.ps1](./scripts/check_photoshop_health.ps1) và mẫu ExtendScript nội bộ [run_photoshop_jsx.jsx](./scripts/run_photoshop_jsx.jsx) cho các bước bàn giao/mở file `.PSD` sau khi Python GPU pipeline hoặc quy trình Mizuki hoàn tất.
 
 ### Chế Độ 2: Xử Lý Hàng Loạt Tốc Độ Cao Bằng GPU + Xuất `.PSD` Đa Layer Chuẩn Photoshop
 Khi cần xử lý tự động hàng chục bức ảnh nặng (`12MP – 24MP`) với độ chính xác AI phân vùng ngữ nghĩa (`BiRefNet` + `SegFormer Face Parsing` + `Big-LaMa`):

@@ -134,7 +134,7 @@ cd E:\antigravyti\full-studio\edit
 pip install -r requirements.txt
 python -X utf8 -m vf --help
 ```
-Luôn chạy bằng `python -X utf8 -m vf ...` (tránh lỗi tiếng Việt trên console Windows). Các lệnh chính: `ls`, `check`, `render`, `voice`, `capcut`, `look`… (xem `edit\CLAUDE.md` và `HE-THONG-TONG-HOP.md`).
+Luôn chạy bằng `python -X utf8 -m vf ...` (tránh lỗi tiếng Việt trên console Windows). Các lệnh chính: `ls`, `check`, `render`, `voice`, `capcut`, `look`… (xem `edit\CLAUDE.md` và `docs/HE-THONG-TONG-HOP.md`).
 
 Chạy app web (timeline + xem trước + khung chat Claude):
 ```powershell
@@ -181,7 +181,7 @@ Qua đủ các bước là toàn bộ hệ thống chạy.
 ---
 
 ## 8. Làm video đầu tiên
-- **Video USP sản phẩm (30–45 s):** đọc `edit\kien-thuc\HE-THONG-TONG-HOP.md` mục 6.2. Đưa ảnh sản phẩm lên canvas làm tham chiếu, nhờ Claude viết kịch bản an toàn (hỗ trợ, không "trị"), sinh clip không lời, tạo giọng bằng node âm thanh, canh cảnh theo mốc giọng, render.
+- **Video USP sản phẩm (30–45 s):** đọc `docs/HE-THONG-TONG-HOP.md` mục 6.2. Đưa ảnh sản phẩm lên canvas làm tham chiếu, nhờ Claude viết kịch bản an toàn (hỗ trợ, không "trị"), sinh clip không lời, tạo giọng bằng node âm thanh, canh cảnh theo mốc giọng, render.
 - **Series Đạo lý:** `edit\kien-thuc\dao-ly\PHONG-CACH-DAO-LY.md`; `python -X utf8 canvas-tools/new_ep.py N` tạo dự án từ kịch bản có sẵn.
 - Giao việc cho Claude bằng tiếng Việt trong Claude Code; Claude sẽ sửa `project.json` và chạy `vf`.
 

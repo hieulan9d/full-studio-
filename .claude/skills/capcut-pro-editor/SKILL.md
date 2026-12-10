@@ -99,7 +99,7 @@ Khi người dùng yêu cầu **"nâng cấp"**, **"chuẩn hóa"** hoặc **"d�
    - Với các clip trên Track 0 dài `> 2.3s` đang đứng tĩnh (`common_keyframes` rỗng và `scale == 1.0`), tự động thêm cặp keyframe `KFTypeScaleX` & `KFTypeScaleY` phóng nhẹ từ `1.00 -> 1.06` (hoặc thu từ `1.06 -> 1.00` xen kẽ) suốt thời lượng clip.
 3. **Chuẩn Hóa Bố Cục & Hiệu Ứng Chữ 2 Tầng (Staggered Dual-Tier Typography)**:
    - Đảm bảo Tầng 1 (Vàng Gold `#FFD400`, size `12`, `Y = -0.42`) và Tầng 2 (Trắng `#FFFFFF`, size `9`, `Y = -0.64`) có hiệu ứng vào/ra mượt (`in:Chữ mờ dần hiện vào` + `out:Mờ dần`) và Tầng 2 xuất hiện trễ hơn Tầng 1 `0.25s – 0.4s`.
-4. **Cân Bằng Âm Lượng & Đi `Tactile Micro-SFX` Chuẩn Studio (`phong-cach/kobe-ai-motion-talking-head/CHUYEN-DONG-LOP-PHU-VA-SFX.md`)**:
+4. **Cân Bằng Âm Lượng & Đi `Tactile Micro-SFX` Chuẩn Studio (`phong-cach/_shared/standards/motion-physics-sfx.md`)**:
    - Đưa Voiceover về ngưỡng chuẩn `1.12 – 1.25` (`-14 LUFS`), BGM lùi sâu `-13.5` đến `-15.7 dB` dưới thoại (`volume = 0.24 – 0.34`), tắt tiếng (`volume = 0.0`) các B-roll thừa.
    - Đặt `Micro-SFX` ngắn gọn (`Pop`, `Click`, `Card Riffle`, `Soft Ping` ở mức `-9` đến `-14 dB` dưới Voice) trúng `0ms` frame thẻ/chữ chạm đích và trùng từ nhấn của giọng đọc (`0` SFX rơi lạc vào khoảng nghỉ); tiếng gió lướt `Whoosh` đặt sớm `-3 frames` (`-110ms`); chuỗi 3–5 thẻ liên tiếp nâng nhẹ cao độ `+1 semitone`/nấc.
 5. **Kiểm Tra Nhịp Sóng (Wave Pacing Audit)**:

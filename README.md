@@ -1,36 +1,37 @@
-# Xưởng dựng video toàn diện (full-studio)
+# Xưởng dựng video toàn diện (Full Studio)
 
-Hệ thống làm video bằng lệnh và AI, gồm 3 mắt xích chạy cục bộ:
+Hệ thống làm video bằng AI và lệnh chạy cục bộ, điều phối bằng subagent và các kit phong cách.
 
-| Thư mục | Vai trò | Cổng |
+## Cấu trúc dự án
+
+| Thư mục | Vai trò | Cổng / Ghi chú |
 |---|---|---|
-| `canvas/` | **Infinity Studio**: canvas tạo ảnh và video AI (Google Flow), có agent điều khiển bằng HTTP | 17371 (agent), 3100 (web) |
-| `voice-studio/` | **Voice Studio**: tạo giọng đọc, nhân bản giọng, nhận dạng chữ (whisper) | 3900 |
-| `edit/` | **Hệ thống edit** (`vf`): file dự án JSON, dựng bằng ffmpeg, app web xem trước, xuất CapCut, script làm series | 5180 |
+| `canvas/` | **Infinity Studio**: canvas tạo ảnh/video AI (Muse qua API, Google Flow & Gemini trực tiếp trên Brave) | `17371` (agent), `3100` (web), `18610` (muse2api) |
+| *(cài ngoài)* **VoiceStudio** | **Voice Studio**: tạo giọng đọc, nhân bản giọng, nhận dạng chữ (whisper) — chạy ứng dụng cài ngoài `VoiceStudio.exe`, không vendor trong `voice-studio/` | `http://127.0.0.1:3900` (upstream `debpalash/VoiceStudio`, AGPL-3.0) |
+| `edit/` | **Pipeline dựng ffmpeg (`vf`)**: file dự án JSON, render ffmpeg, app web xem trước, xuất CapCut, làm series | `5180` |
+| `tool-edit/` | **Tool Edit**: phần mềm dựng video kiểu CapCut chạy GPU, có MCP `tool-edit` cho AI | Build ra `tool-edit/release/ToolEdit/ToolEdit.exe` |
+| `phong-cach/` | **Các kit phong cách** (`saas-animation`, `talking-head`, `ugc-ai-thoi-trang`, `viet-han`, `tu-van-hiem-muon`, `hang-thu-pharma`, `dinh-duong-chi-hau`, `kobe-ai-motion-talking-head`, `PHAN-TICH-VIDEO-MAU`) + `memory/` riêng từng kit | Dựng bằng AE, ffmpeg hoặc Tool Edit |
+| `.claude/` | **Subagent & Skills**: `agents/` (`content`, `tao-asset`, `edit`) và `skills/` (gồm `tao-video-quan-su-jp`, `video-tu-van-hiem-muon`, v.v.) | Nạp tự động khi mở Claude Code tại thư mục gốc |
+| `mau/` | **Mẫu bàn giao**: `job.json` và `kich-ban-duyet.md` cho luồng điều phối video | — |
+| `docs/` | **Tài liệu hệ thống**: hướng dẫn AI, cài đặt, kiến trúc tổng hợp, quy trình giao tiếp với project quản lý page | Xem danh sách bên dưới |
+| `launcher/` | **Trình khởi chạy Windows**: mã C# (`FullStudio.cs`) và `build.bat` để build `FullStudio.exe` mở canvas + Voice Studio | `FullStudio.exe` không theo dõi trong git |
 
 ## Luồng làm một video
-1. Viết kịch bản và lời đọc (`edit/kich-ban`, `edit/kien-thuc`).
-2. Tạo giọng ở Voice Studio (hoặc node âm thanh trên canvas, model `omnivoice`).
-3. Sinh ảnh và video trên canvas (`edit/canvas-tools` gọi agent của `canvas/`).
-4. Dựng: `python -X utf8 -m vf check|render|capcut <project.json> ...` (xem `edit/vf/README.md`).
+1. Viết kịch bản và danh sách cảnh (subagent `content`, dừng chờ người dùng duyệt).
+2. Tạo giọng đọc ở Voice Studio / canvas (`omnivoice`) và sinh ảnh/video AI bằng Flow/Gemini (trực tiếp trên Brave) hoặc Muse (canvas API) qua subagent `tao-asset`.
+3. Dựng bằng kit phong cách phù hợp (After Effects, `tool-edit/`, hoặc `edit/` với `python -X utf8 -m vf check|render|capcut`) qua subagent `edit`, rồi tự kiểm QC.
 
-## Nguồn gốc và giấy phép từng phần
+## Tài liệu chính
+- **Cho AI đọc đầu tiên:** [`docs/HUONG-DAN-AI.md`](docs/HUONG-DAN-AI.md) (và [`CLAUDE.md`](CLAUDE.md)).
+- **Cài đặt từ máy sạch:** [`docs/CAI-DAT.md`](docs/CAI-DAT.md).
+- **Chi tiết kỹ thuật hệ thống:** [`docs/HE-THONG-TONG-HOP.md`](docs/HE-THONG-TONG-HOP.md).
+- **Bàn giao từ dự án quản lý page:** [`docs/giao-tiep-project-page.md`](docs/giao-tiep-project-page.md).
+
+## Nguồn gốc và giấy phép
 | Thư mục | Nguồn |
 |---|---|
-| `canvas/` | Giao diện từ [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) (MIT), Việt hóa và thêm vỏ Electron, script Flow (`desktop/`, `flow-canvas/`) |
-| `voice-studio/` | **[debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) (AGPL-3.0), dự án của tác giả khác**, giữ nguyên LICENSE; mô hình giọng có giấy phép riêng |
-| `edit/` | Bộ lệnh `vf`, app web, script series và kiến thức: của chủ repo |
+| `canvas/` | Giao diện từ [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas) (MIT), Việt hóa và thêm vỏ Electron, script Flow/Gemini (`desktop/`, `flow-canvas/`) |
+| *(ứng dụng ngoài)* VoiceStudio | **[debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) (AGPL-3.0)** — cài đặt và chạy độc lập qua `VoiceStudio.exe` (`http://127.0.0.1:3900`), không vendor trong `voice-studio/`; mô hình giọng có giấy phép riêng, chỉ nhân bản giọng khi có sự đồng ý |
+| `edit/`, `tool-edit/`, `phong-cach/` | Bộ lệnh `vf`, Tool Edit, các kit phong cách và tài liệu: của chủ repo |
 
-**Bắt đầu ở đây:** [`CAI-DAT.md`](CAI-DAT.md) (cài từ máy sạch, cấu hình, kiểm tra toàn hệ thống).
-
-Tài liệu tổng hợp cách hoạt động và cách dùng: [`HE-THONG-TONG-HOP.md`](HE-THONG-TONG-HOP.md).
-
-## Cài đặt
-- Xem `edit/SETUP.md` (máy mới) và `edit/CLAUDE.md` (luật dựng, lệnh `vf`).
-- Các script trong `edit/` mặc định đọc canvas ở `E:\antigravyti\infinite-canvas` (xuất file ở `exports/manifest.json`). Đặt `canvas/` ở đường dẫn đó hoặc sửa lại trong script.
-- Canvas cần đăng nhập Google Flow (tài khoản của chính bạn). Không có khóa hay token nào được lưu trong repo; token agent tự tạo ở `%USERPROFILE%\.infinite-canvas\canvas-agent.json`.
-
-## Giấy phép
-- `voice-studio/` theo **AGPL-3.0** (xem `voice-studio/LICENSE` và `LICENSE-NOTICE.md`). Các mô hình giọng có giấy phép riêng; chỉ nhân bản giọng khi có sự đồng ý.
-- Các phần còn lại: xem giấy phép trong từng thư mục (nếu có).
-- Thư mục `canvas/flowkit` (bản cũ) đã được loại khỏi repo này.
+- Không lưu khóa, token hay cookie trong repo; token canvas agent tự tạo ở `%USERPROFILE%\.infinite-canvas\canvas-agent.json`.

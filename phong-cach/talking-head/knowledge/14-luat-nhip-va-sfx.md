@@ -23,7 +23,7 @@ Nội dung kể liền mạch không tự có nhịp như "3 cách… số 1, s�
 6. **Mọi từ còn lại** → phụ đề từng từ (có từ nhấn đổi màu).
 Câu nào không có điểm nào trong 1–5 vẫn phải có phụ đề từng từ + zoom.
 
-## 3. Bảng điểm nhấn → SFX → hiệu ứng (kho đã duyệt `saas-animation/audio/sfx`)
+## 3. Bảng điểm nhấn → SFX → hiệu ứng (kho đã duyệt `phong-cach/_shared/audio/sfx`)
 Mốc SFX: **đúng khung từ được nói** (từ khoá, số) hoặc **đúng khung hiệu ứng vào**; riser kết thúc đúng khung nó dẫn tới.
 | Điểm nhấn | SFX chính | SFX phụ (lệch) | Mức so với giọng | Hiệu ứng hình đi kèm |
 |---|---|---|---|---|

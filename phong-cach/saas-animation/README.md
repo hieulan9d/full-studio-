@@ -56,7 +56,7 @@ saas-ae-kit/
 ├─ lib/
 │  ├─ saas-lib.jsx         thư viện ExtendScript (H.*): ease, layer, kính, môi trường, cảnh dựng sẵn
 │  └─ ui-dashboard.jsx     dựng dashboard chi tiết + panel nền
-├─ audio/sfx/              27 SFX tự tổng hợp (whoosh, pop, typing, riser, impact…)
+├─ (SFX dùng chung tại ../_shared/audio/sfx/ — 27 SFX tự tổng hợp: whoosh, pop, typing, riser, impact…)
 ├─ audio/music/            8 bài nhạc thật Mixkit + giấy phép + INDEX.md (BPM, điểm cắt, tâm trạng)
 ├─ tools/                  sfx_gen.py, music_gen.py, finalize.sh, qc_auto.py, beats.py, analyze-ref.sh,
 │                          compare.sh, sheet.sh, wait-files.sh

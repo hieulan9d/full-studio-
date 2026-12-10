@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 W, H, FPS = 1080, 1920, 30
 HERE = os.path.dirname(os.path.abspath(__file__))
-SFX_DIR = os.path.join(HERE, "..", "..", "saas-animation", "audio", "sfx")
+SFX_DIR = os.path.join(HERE, "..", "..", "_shared", "audio", "sfx")
 FONT_DIRS = ["C:/Windows/Fonts", os.path.join(os.environ.get("LOCALAPPDATA", ""), "Microsoft/Windows/Fonts")]
 NAVY, YELLOW, YELLOW2, WHITE, DARK = (14, 19, 27), (253, 227, 49), (252, 214, 20), (255, 255, 255), (22, 28, 48)
 BASE = "."

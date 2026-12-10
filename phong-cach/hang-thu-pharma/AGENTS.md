@@ -31,7 +31,7 @@
 | `matte` | video trắng/đen người nói (`talking-head/tools/matte.py`); bắt buộc cho `dark`, nên có cho `title` |
 | `caption` | `style`: `ngan`, `hop_toi`, `hop_trang`, `vien`; `accent` (mã màu); `keywords` (danh sách); `y` |
 | `items` | danh sách phần tử, mỗi cái có `type`, `t`, `end` (giây) |
-| `audio` | `bgm` (file), `bgm_db` (mặc định −18), `lufs`, `sfx_auto` (mặc định bật), `sfx`: `[{"t":3.0,"name":"pop_a","db":-14}]` (tên trong `saas-animation/audio/sfx`) |
+| `audio` | `bgm` (file), `bgm_db` (mặc định −18), `lufs`, `sfx_auto` (mặc định bật), `sfx`: `[{"t":3.0,"name":"pop_a","db":-14}]` (tên trong `phong-cach/_shared/audio/sfx`) |
 
 | `type` | Trường riêng | Dùng cho |
 |---|---|---|

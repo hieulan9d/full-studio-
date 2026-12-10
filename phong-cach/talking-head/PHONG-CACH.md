@@ -37,7 +37,7 @@ Callaway và minimal premium (`knowledge/03` B, C) mới có công thức trên 
 | B-roll 9:16 | phủ toàn khung, phóng 122 % (che dấu AI ở mép), push-in 7 %, lớp tối 58 % cho chữ, chữ nhãn ở dưới/trên; 2–4,5 s; giọng vẫn chạy |
 | Nháy trắng | 0,3 s, đỉnh 88 %, ở chỗ chuyển ý |
 | Zoom | các đoạn [vào→ra, từ%→tới%], cuối đoạn nhảy cắt (HOLD); 13 đoạn trong 72 s |
-| SFX | pop/tick/whoosh/swoosh/sparkle/shimmer/riser, −12 đến −18 dB so với giọng (kho `saas-animation/audio/sfx`); **không** impact/glitch/typing cho nội dung y tế |
+| SFX | pop/tick/whoosh/swoosh/sparkle/shimmer/riser, −12 đến −18 dB so với giọng (kho `phong-cach/_shared/audio/sfx`); **không** impact/glitch/typing cho nội dung y tế |
 | Bản giao | −14 LUFS (2 lượt loudnorm), đỉnh ≤ −1 dBTP |
 
 ## Quy trình rút gọn cho video tiếng Việt

@@ -83,7 +83,7 @@ Node canvas chỉ giữ link `blob:`. Muốn có file thật:
 ### 1.5 Xếp node
 Mỗi tập **một cột dọc riêng**, mỗi cảnh một hàng, không xếp ngang. Canvas tự đặt node mới nằm ngang nên **luôn chạy `ep.py layout N X0` sau khi sinh xong**. X0: tập 5=15000, 6=17000, 7=19000, 8=21000, mỗi tập sau +2000.
 
-Tham khảo: `canvas-tools/README.md`, `kien-thuc/HE-THONG-TONG-HOP.md` mục 4.
+Tham khảo: `canvas-tools/README.md`, `docs/HE-THONG-TONG-HOP.md` mục 4.
 
 ---------------------------------------------------------------------------
 
@@ -374,7 +374,7 @@ python -X utf8 -m vf capcut projects/<tên>/project.json <tên> --audio none
 
 ## 10. Tài liệu liên quan
 - `CLAUDE.md`: luật và lệnh nhanh.
-- `kien-thuc/HE-THONG-TONG-HOP.md`: toàn cảnh 3 mắt xích, CapCut, video USP.
+- `docs/HE-THONG-TONG-HOP.md`: toàn cảnh 3 mắt xích, CapCut, video USP.
 - `kien-thuc/dao-ly/PHONG-CACH-DAO-LY.md`: phong cách và cách edit series Đạo lý.
 - `kien-thuc/muse-canvas.md`: cài đặt và bẫy Muse.
 - `canvas-tools/README.md`: script canvas, thẻ `@ảnh`.

@@ -2,11 +2,11 @@
 
 Đã chạy thật: Orbiq v2 (16:9) và 9:16 — 36 SFX + nhạc nền, chuẩn hoá −14 LUFS.
 
-## 1. Bộ SFX của kit (`audio/sfx/`)
+## 1. Bộ SFX dùng chung (`phong-cach/_shared/audio/sfx/`)
 
 Tự tổng hợp bằng `tools/sfx_gen.py` — không tải, không bản quyền, 48 kHz stereo. 12 loại × 2–3 biến thể:
 whoosh, whoosh_fast, swoosh_up, pop, click, tick, typing, riser, impact, sparkle, glitch, shimmer
-(mô tả và cách dùng ở đầu file `sfx_gen.py`). Tạo lại / tạo biến thể khác: `python -I tools/sfx_gen.py audio/sfx --seed 11`.
+(mô tả và cách dùng ở đầu file `sfx_gen.py`). Tạo lại / tạo biến thể khác: `python -I tools/sfx_gen.py ../_shared/audio/sfx --seed 11`.
 
 AI không nghe được âm thanh → kiểm tra bằng phổ tần (`ffmpeg … showspectrumpic`) và mức âm (`volumedetect`).
 

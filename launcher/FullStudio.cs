@@ -1,5 +1,5 @@
-// Launcher "full studido": mở canvas (Electron). Canvas tự mở Voice Studio khi biến VOICESTUDIO_EXE trỏ đúng file cài đặt.
-// Build: launcher\build.bat   ->   full studido.exe (đặt ở thư mục gốc repo, cạnh canvas\ và edit\)
+// Launcher "FullStudio": mở canvas (Electron). Canvas tự mở Voice Studio khi biến VOICESTUDIO_EXE trỏ đúng file cài đặt.
+// Build: launcher\build.bat   ->   FullStudio.exe (đặt ở thư mục gốc repo, cạnh canvas\ và edit\)
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -20,18 +20,18 @@ static class FullStudio
         if (!File.Exists(electron))
         {
             MessageBox.Show("Không tìm thấy Electron của canvas:\n" + electron + "\n\nChạy: npm --prefix canvas/desktop install",
-                "full studido", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                "FullStudio", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
         if (!File.Exists(web(root)))
         {
             MessageBox.Show("Canvas chưa được build:\n" + web(root) + "\n\nChạy: npm --prefix canvas/app/web run build",
-                "full studido", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                "FullStudio", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
         if (!File.Exists(voice))
             MessageBox.Show("Không thấy Voice Studio ở:\n" + voice + "\n\nCanvas vẫn mở, nhưng sẽ không có giọng đọc.",
-                "full studido", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                "FullStudio", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
         var psi = new ProcessStartInfo(electron, ".")
         {

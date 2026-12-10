@@ -12,7 +12,7 @@ Cập nhật `H.VERSION` trong `lib/saas-lib.jsx` cùng lúc.
 - Orbiq v3 = nhạc "Better Times are Coming" (119,8 BPM ≈ lưới 120) + 36 SFX → qc_auto PASS, −14 LUFS.
 
 ## 1.2.0 — 2026-11-15 (video: orbiq v2 + 9:16)
-- Âm thanh: `tools/sfx_gen.py` (27 SFX tự tổng hợp, `audio/sfx/`), `tools/music_gen.py` (nhạc nền đúng BPM, build/hit
+- Âm thanh: `tools/sfx_gen.py` (27 SFX tự tổng hợp, `phong-cach/_shared/audio/sfx/`), `tools/music_gen.py` (nhạc nền đúng BPM, build/hit
   theo mốc cảnh), `H.cue` trong mọi hàm cảnh (mốc lưu trong comment comp), `H.buildAudio`, `tools/finalize.sh` (−14 LUFS).
 - Khung dọc 9:16: `H.setFormat`, `H.frameComp`, `H.frame(layer, s, dy, dx)` (collapse ở khung dọc), ENV/vignette
   theo khung ra, `CFG.v` + `BUILD_FORMAT` trong build.jsx. Kiến thức `11-khung-doc.md`.

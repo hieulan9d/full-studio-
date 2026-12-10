@@ -28,7 +28,7 @@ Mọi ý tưởng là **kỹ thuật**: không chép chữ/hình của mẫu.
 Nền mờ + **đồng hồ** + dòng đỏ "CHỈ ... SUẤT" + dòng xanh/đỏ phụ; mẫu 2 thêm **bộ đếm số suất** (199→196→194 kiểu odometer) và đồng hồ về 12:00 kèm "HẾT SUẤT / Chương trình kết thúc".
 
 ## 5. SFX (cách làm trong dự án này)
-- **Không trích SFX từ video mẫu** (bản quyền). Dùng kho đã duyệt `saas-animation/audio/sfx/` (tổng hợp, không vướng bản quyền).
+- **Không trích SFX từ video mẫu** (bản quyền). Dùng kho đã duyệt `phong-cach/_shared/audio/sfx/` (tổng hợp, không vướng bản quyền).
 - Nghe mẫu bằng số: phát hiện onset tần số cao ngoài lời — tick/gõ phím lặp **~0,15 s** trong lúc typewriter (0,42 / 0,58 / 0,73 / 0,89 s), bật ở lúc pill pop (1,49 s), mỗi từ khoá pop (2,09 / 2,24 s), gõ "100%" (3,63 s). **Chỉ suy từ mốc, chưa nghe được âm sắc.**
 - Bảng gán (mức so với đỉnh file đã chuẩn hoá −3 dBFS, giọng ~−14 LUFS):
 | Hiệu ứng | SFX | Mức |

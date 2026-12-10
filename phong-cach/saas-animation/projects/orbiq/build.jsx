@@ -21,7 +21,7 @@
     hue: 45, dur: 20, brand: 'Orbiq', tagline: 'Meet smarter with Orbiq',
     // âm thanh: nhạc tạo bằng tools/music_gen.py (cùng BPM với lưới), SFX bộ chuẩn của kit
     // nhạc thật (audio/music/INDEX.md): Better Times are Coming 119,8 BPM ≈ lưới 120; cắt từ cut20 trong index.json
-    music: KIT + "/audio/music/mixkit-better-times-are-coming.mp3", musicStart: 37.97, sfxDir: KIT + "/audio/sfx",
+    music: KIT + "/audio/music/mixkit-better-times-are-coming.mp3", musicStart: 37.97, sfxDir: KIT + "/../_shared/audio/sfx",
     // nhạc tự tạo thay thế: music: KIT + "/output/orbiq/music_120.wav", musicStart: 0,
     // 9:16: phóng (%) và dời dọc (px) từng cảnh trong khung dọc. Cảnh thiết kế 1920×1080 → khung 1080 rộng cắt 2 bên.
     v: { S01_Logo: [100, 0], S02_Dashboard: [66, 80], S03_ZoomOut: [112, 0], S04_Live: [100, 0], S05_Chat: [82, 0, -80], S06_Cards: [125, 0], S07_Star: [100, 0], S08_End: [100, 0] },

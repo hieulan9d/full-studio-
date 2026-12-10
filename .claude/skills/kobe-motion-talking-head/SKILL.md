@@ -13,9 +13,9 @@ description: >-
 Skill này kích hoạt khi người dùng muốn làm video **chia sẻ kiến thức, bán khóa học/dịch vụ, review công nghệ/AI, tư vấn chuyên gia hoặc quảng cáo chuyển đổi** theo phong cách **Motion Graphics dẫn chuyện kết hợp người nói thu tròn (`Circle PiP`)**, hoặc khi muốn triển khai **1 phiên Super-Prompt ra trọn bộ 10 kịch bản + VSL + Landing Page**.
 
 Đọc chi tiết thông số đo đạc gốc tại:
-- Quy chuẩn hình ảnh & hiệu ứng: `d:\AI\full studio\phong-cach\kobe-ai-motion-talking-head\PHONG-CACH.md`
-- **Vật lý chuyển động Lớp phủ & Nghệ thuật đi Micro-SFX (BẮT BUỘC ĐỌC TRƯỚC KHI DỰNG)**: `d:\AI\full studio\phong-cach\kobe-ai-motion-talking-head\CHUYEN-DONG-LOP-PHU-VA-SFX.md` (gồm 6 kỹ thuật: `Iris Circle Wipe` trên PiP, `Drop-Bounce + Landing Ripple Ring`, `Bidirectional Optical Blur-Focus`, `State Escalation + Gravity Particles`, `Thread-Line Camera Follow`, `Rapid Riffle 1→10` & bảng đi `Tactile Micro-SFX` `-9..-14 dB` dưới giọng đọc)
-- Tư duy đạo diễn & công thức nội dung/prompt: `d:\AI\full studio\phong-cach\kobe-ai-motion-talking-head\KIEN-THUC-TRUYEN-TAI-TU-2-VIDEO.md`
+- Quy chuẩn hình ảnh & hiệu ứng: `phong-cach/kobe-ai-motion-talking-head/PHONG-CACH.md`
+- **Vật lý chuyển động Lớp phủ & Nghệ thuật đi Micro-SFX (BẮT BUỘC ĐỌC TRƯỚC KHI DỰNG)**: `phong-cach/_shared/standards/motion-physics-sfx.md` (gồm 6 kỹ thuật: `Iris Circle Wipe` trên PiP, `Drop-Bounce + Landing Ripple Ring`, `Bidirectional Optical Blur-Focus`, `State Escalation + Gravity Particles`, `Thread-Line Camera Follow`, `Rapid Riffle 1→10` & bảng đi `Tactile Micro-SFX` `-9..-14 dB` dưới giọng đọc)
+- Tư duy đạo diễn & công thức nội dung/prompt: `phong-cach/kobe-ai-motion-talking-head/KIEN-THUC-TRUYEN-TAI-TU-2-VIDEO.md`
 
 ---
 

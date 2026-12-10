@@ -34,7 +34,7 @@ Video mẫu: `mau-tham-chieu/orbiq_v3_final.mp4` (16:9) và `mau-tham-chieu/orbi
 - **Chọn nhạc trước**, đặt mốc cảnh theo BPM của bài (mỗi cảnh = bội số 2 phách). Thư viện: `audio/music/INDEX.md`
   (8 bài Mixkit — dùng được cho mạng xã hội/quảng cáo online/YouTube, **không** cho TV). Nhạc của khách: `tools/beats.py`.
   Không hợp bài nào: tạo nhạc đúng BPM bằng `tools/music_gen.py`.
-- SFX tự đặt theo mốc chuyển động của từng cảnh (`H.cue` + `H.buildAudio`), bộ 27 SFX ở `audio/sfx/`.
+- SFX tự đặt theo mốc chuyển động của từng cảnh (`H.cue` + `H.buildAudio`), bộ 27 SFX ở `phong-cach/_shared/audio/sfx/`.
 - Bước cuối: `tools/finalize.sh` (−14 LUFS) → `tools/qc_auto.py`.
 
 ## 8 loại cảnh có sẵn hàm dựng

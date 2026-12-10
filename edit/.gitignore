@@ -13,9 +13,9 @@ projects/*/voice/parts/
 an-vuong/
 voice-winhair-tvc/
 repos/
-remotion-app/node_modules/
-remotion-app/out/
-hyperframes-app/node_modules/
+archive/remotion-app/node_modules/
+archive/remotion-app/out/
+archive/hyperframes-app/node_modules/
 node_modules/
 __pycache__/
 *.pyc
