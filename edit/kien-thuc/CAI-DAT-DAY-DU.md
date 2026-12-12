@@ -150,8 +150,8 @@ Mở Claude Code **trong thư mục `E:\antigravyti\full-studio\edit`**. Claude 
 ## 6. Chỉnh cấu hình theo máy của bạn
 | Cần chỉnh | Ở đâu | Sửa gì |
 |---|---|---|
-| Canvas không ở `E:\antigravyti\infinite-canvas` | Biến môi trường `CANVAS_MANIFEST` (script `ep.py`) | Đặt thành đường dẫn tới `exports\manifest.json` thật. Các `projects\dao-ly-tapN\build_project.py` có dòng `manifest.json` cứng: sửa nếu làm lại series Đạo lý |
-| Mã giọng | `voice.profile` trong `projects\<tên>\project.json`; hằng `PROFILE` trong `projects\dao-ly-tapN\make_voice.py` | Thay bằng mã giọng của **bạn** (mục 3) |
+| Canvas không ở `E:\antigravyti\infinite-canvas` | Biến môi trường `CANVAS_MANIFEST` (script `ep.py`) | Đặt thành đường dẫn tới `exports\manifest.json` thật. Các `..\projects\dao-ly\<ngày>_tapNN\build_project.py` có dòng `manifest.json` cứng: sửa nếu làm lại series Đạo lý |
+| Mã giọng | `voice.profile` trong `..\projects\<khách>\<ngày>_<slug>\project.json`; hằng `PROFILE` trong `..\projects\dao-ly\<ngày>_tapNN\make_voice.py` | Thay bằng mã giọng của **bạn** (mục 3) |
 | Thư mục nháp CapCut | `DRAFTS` trong `edit\vf\capcut.py` | Đổi thành thư mục bản nháp CapCut của bạn (thường `...\CapCut\User Data\Projects\com.lveditor.draft`) |
 | **Mẫu CapCut** | `TEMPLATE` trong `edit\vf\capcut.py` (mặc định là bản nháp riêng của chủ repo, **không có trong repo**) | Xuất CapCut cần một **bản nháp CapCut thật của bạn làm khuôn** (có ít nhất một track âm thanh với ≥ 5 đoạn). Làm một bản nháp mẫu trong CapCut rồi trỏ `TEMPLATE` tới đó. Nếu chưa làm, bỏ qua lệnh `vf capcut` (phần còn lại vẫn chạy) |
 | Thư mục thành phẩm Đạo lý | `D:\đạo lý` trong tài liệu | Chép video ra nơi bạn muốn |
@@ -168,13 +168,13 @@ Làm lần lượt; mỗi bước phải qua mới tiếp.
 2. **Canvas sống:** chạy lệnh ở mục 4.4 ra `canvas OK`.
 3. **Tạo 1 giọng ngắn** bằng node âm thanh (mục 4.5), xuất file (đặt `exportRequest` mới), file `.wav/.mp3` xuất hiện trong `exports\` và có trong `manifest.json`.
 4. **Tạo 1 clip 4 giây** (`flow::flow-omni-1.2-flash`, 9:16, 720p, có ảnh tham chiếu), xuất file như trên.
-5. **Dựng thử:** tạo `projects\thu\project.json` với 1 clip (`src` trỏ file xuất), chạy:
+5. **Dựng thử:** tạo `..\projects\_thu\project.json` với 1 clip (`src` trỏ file xuất), chạy:
    ```powershell
-   python -X utf8 -m vf check projects/thu/project.json
-   python -X utf8 -m vf render projects/thu/project.json projects/thu/thu.mp4 --no-audio
+   python -X utf8 -m vf check ../projects/_thu/project.json
+   python -X utf8 -m vf render ../projects/_thu/project.json ../projects/_thu/thu.mp4 --no-audio
    ```
    (Clip đã dọc và `canvas` là 1080×1920 thì **không** dùng `--vertical`.) Có `thu.mp4` mở được là xong.
-6. (Tùy chọn) `python -X utf8 -m vf capcut projects/thu/project.json thu --audio none` sau khi đã đặt `DRAFTS` và `TEMPLATE`.
+6. (Tùy chọn) `python -X utf8 -m vf capcut ../projects/_thu/project.json thu --audio none` sau khi đã đặt `DRAFTS` và `TEMPLATE`.
 
 Qua đủ các bước là toàn bộ hệ thống chạy.
 

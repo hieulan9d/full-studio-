@@ -13,3 +13,6 @@ __pycache__/
 docs/team-*/ca-mau/
 docs/team-*/backup-src/
 **/test/.out/
+
+# Lưu trữ: log cũ
+archive/logs/

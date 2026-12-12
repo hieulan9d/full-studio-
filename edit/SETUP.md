@@ -1,7 +1,7 @@
 # Cài đặt trên máy mới (để dùng hệ thống như bình thường)
 
 1. Cài Python 3.11, ffmpeg (có trong PATH), Git, Claude Code (CLI hoặc app desktop).
-2. Clone repo về bất kỳ đâu (đường dẫn trong dự án đã là tương đối). Riêng thư mục xuất của canvas mặc định đọc ở `E:ntigravyti\infinite-canvas\exports\manifest.json`: nếu để chỗ khác, sửa dòng `manifest.json` trong `projects/dao-ly-tapN/build_project.py`.
+2. Clone repo về bất kỳ đâu (đường dẫn trong dự án đã là tương đối). Riêng thư mục xuất của canvas mặc định đọc ở `E:ntigravyti\infinite-canvas\exports\manifest.json`: nếu để chỗ khác, sửa dòng `manifest.json` trong `../projects/dao-ly/<ngày>_tapNN/build_project.py`.
 3. `pip install -r requirements.txt`
 4. Chạy app: `chay-app.bat` (cổng 5180). Lệnh dựng: `python -X utf8 -m vf <lệnh>` (xem `CLAUDE.md`, `vf/README.md`).
 5. Dịch vụ ngoài (cài riêng, KHÔNG nằm trong repo này):

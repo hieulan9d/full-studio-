@@ -1,0 +1,21 @@
+# Chỉ giữ file nhỏ (job.json, kịch bản, project.json, script); bỏ nguyên liệu và thành phẩm
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.zip
+*.aep
+source/
+final/
+out/
+media/
+tmp/
+muse/
+voice/parts/
+.history/

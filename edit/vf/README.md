@@ -1,6 +1,6 @@
 # vf — bộ lệnh dựng video (kiểu VideoFlow, chạy cục bộ)
 
-Trung tâm là **file dự án JSON** (`projects/<tên>/project.json`). Mọi lệnh đều đọc/ghi file này. Claude dựng bằng cách sửa file đó rồi chạy lệnh.
+Trung tâm là **file dự án JSON** (`projects/<khách>/<ngày>_<slug>/project.json` ở thư mục gốc Full Studio). Mọi lệnh đều đọc/ghi file này. Claude dựng bằng cách sửa file đó rồi chạy lệnh.
 
 Chạy từ thư mục `E:\antigravyti\edit video toàn diện`:
 

@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Mẫu file trạng thái của MỘT video. Chép thành output/<slug>/job.json. Các subagent chỉ đọc/ghi qua file này. Xoá các khoá bắt đầu bằng _ khi dùng.",
+  "_ghi_chu": "Mẫu file trạng thái của MỘT video. Chép thành projects/<khách>/<ngày>_<slug>/job.json. Các subagent chỉ đọc/ghi qua file này. Xoá các khoá bắt đầu bằng _ khi dùng.",
   "slug": "ten-video-khong-dau",
   "brief": {
     "chu_de": "",
@@ -82,7 +82,7 @@
   "loi": [
     { "canh": "c03", "moc_giay": 0.0, "mo_ta": "", "loai": "content | asset | dung | am-thanh", "trang_thai": "mo | da-sua" }
   ],
-  "dau_ra": { "video": "", "bao_cao": "output/<slug>/report.md" },
+  "dau_ra": { "video": "", "bao_cao": "projects/<khách>/<ngày>_<slug>/qc/report.md" },
   "nhat_ky": [
     { "luc": "", "agent": "", "viec": "" }
   ]

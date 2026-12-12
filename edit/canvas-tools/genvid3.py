@@ -1,5 +1,6 @@
 import sys,os,json,time;sys.path.insert(0,os.environ['TEMP']);from cv import call
-sc=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','projects','dao-ly-tap3','scenes.json'),encoding='utf-8'))['scenes']
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from paths import ep_dir
+sc=json.load(open(os.path.join(ep_dir(3),'scenes.json'),encoding='utf-8'))['scenes']
 MOT=["character looks at the window then slowly rests a hand on the small latch, curtain sways gently",
 "a screwdriver turns and a small latch tightens onto the window frame, dust drifts in the light",
 "window guards on the building glow faintly one after another, a street lamp flickers",

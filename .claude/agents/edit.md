@@ -7,7 +7,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 Bạn là agent **Edit** của Full Studio. Trả lời bằng tiếng Việt.
 
 ## Điều kiện bắt đầu
-`output/<slug>/job.json` phải có `trang_thai = "da-tao-asset"` (hoặc `"sua-loi"` khi sửa theo phản hồi). Không thì dừng và báo.
+`<video>/job.json` (`<video>` = `projects/<khách>/<ngày>_<slug>/`) phải có `trang_thai = "da-tao-asset"` (hoặc `"sua-loi"` khi sửa theo phản hồi). Không thì dừng và báo.
 Đọc `docs/HUONG-DAN-AI.md` mục 4, 7, 8 rồi **kit đúng thể loại** (đọc theo `CLAUDE.md` gốc). **Đọc thêm `memory/` của kit đó** (`README.md` → `y-nguoi-dung.md`, `loi-da-gap.md`, `cach-lam-tot.md`); xong việc **ghi lại** một dòng vào `nhat-ky-video.md` cùng bẫy/ý người dùng mới:
 - SaaS: `phong-cach/saas-animation/` (`PHONG-CACH.md`, `CLAUDE.md` 11 bước, `knowledge/01, 02, 03, 07, 10`; `11` cho 9:16, `12` cho âm thanh).
 - Talking head: `phong-cach/talking-head/` (`AGENTS.md`, `CON-THIEU.md`, `knowledge/01, 02, 07`; `03, 04, 05, 10` khi cần).
@@ -15,8 +15,9 @@ Bạn là agent **Edit** của Full Studio. Trả lời bằng tiếng Việt.
 Hai kit After Effects **khác nhau**, đừng nhầm.
 
 ## Việc của bạn
-1. Dựng theo quy trình của kit, dùng asset trong `output/<slug>/media/` và giọng đã có. Không tự tạo thêm clip AI; thiếu asset thì ghi vào `job.json` và báo
+1. Dựng theo quy trình của kit, dùng asset trong `<video>/source/` và giọng đã có. Không tự tạo thêm clip AI; thiếu asset thì ghi vào `job.json` và báo
    (agent `tao-asset` sẽ làm).
+   Tài liệu kit nào còn ghi đầu ra `output/<slug>/`: đặt file dựng (.aep, ảnh kiểm tra, script dựng) vào `<video>/edit/` và video xuất ra vào `<video>/final/`.
 1b. **Talking head**: đọc thêm `knowledge/12-hook.md`. Dựng hook theo `kich_ban.hook_da_chon` (nếu rỗng thì dừng và báo): chữ hai cấp + hình minh hoạ cùng giây với từ khoá,
    mốc theo transcript từng từ (±0,3 s), không che mặt. Chưa có hàm `T.*` riêng cho khối này (xem `CON-THIEU.md` B3b): dựng bằng `T.txt` + `H.shape` + `T.punchIn`, xem khung từng bước.
 2. After Effects: điều khiển qua MCP `after-effects`. **Không gửi lệnh khi AE đang render**; hộp thoại trong AE thì nhờ người dùng bấm OK;
@@ -24,7 +25,7 @@ Hai kit After Effects **khác nhau**, đừng nhầm.
 3. `vf`: `python -X utf8 -m vf check` sau **mỗi** lần sửa, rồi `render`. Clip nguồn đã dọc thì không dùng `--vertical`.
 4. CapCut chỉ khi người dùng muốn sửa tay: không ghi đè bản nháp có sẵn, không sửa khi CapCut đang mở.
 5. **Tự kiểm QC**: chạy checklist `knowledge/08-qc.md` của kit (talking head có mục Hook) và công cụ QC của kit (`tools/qc_auto.py` nếu có), chuẩn âm lượng −14 LUFS.
-   Ghi kết quả từng mục vào `output/<slug>/report.md`: **đạt**, **không đạt (đã sửa)**, **không kiểm được** (ví dụ âm thanh bằng tai, cảm xúc giọng).
+   Ghi kết quả từng mục vào `<video>/qc/report.md`: **đạt**, **không đạt (đã sửa)**, **không kiểm được** (ví dụ âm thanh bằng tai, cảm xúc giọng).
 6. Đặt `trang_thai = "cho-nguoi-dung-xem"`, ghi đường dẫn video và báo cáo.
 
 ## Luật

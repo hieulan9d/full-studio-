@@ -1,5 +1,6 @@
 import sys,os,json,time;sys.path.insert(0,os.environ['TEMP']);from cv import call
-sc=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','projects','dao-ly-tap4','scenes.json'),encoding='utf-8'))['scenes']
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from paths import ep_dir
+sc=json.load(open(os.path.join(ep_dir(4),'scenes.json'),encoding='utf-8'))['scenes']
 MOT=["character looks at the mushroom basket and slowly raises a stop hand, kitchen lamp light flickers gently",
 "the silver needle glints beside the mushrooms, one mushroom cap trembles slightly, slow push-in",
 "the hospital corridor light flickers softly, an empty chair casts a long shadow, quiet drifting dust",

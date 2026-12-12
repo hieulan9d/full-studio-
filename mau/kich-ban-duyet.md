@@ -1,6 +1,6 @@
 # Kịch bản để duyệt: <tên video>
 
-> Mẫu do agent `content` điền, lưu ở `output/<slug>/kich-ban-duyet.md`. Người dùng đọc, sửa hoặc đồng ý.
+> Mẫu do agent `content` điền, lưu ở `projects/<khách>/<ngày>_<slug>/script/kich-ban-duyet.md`. Người dùng đọc, sửa hoặc đồng ý.
 > **Chưa có clip AI hay giọng nào được tạo ở bước này.** Chỉ khi người dùng duyệt mới tạo (tốn credit Flow/Muse).
 
 ## Tóm tắt

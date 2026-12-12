@@ -1,6 +1,6 @@
 # Kế hoạch hệ thống hóa thư mục Full Studio
 
-Chốt ngày 2026-12-12. Trạng thái: **chưa bắt đầu** (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
+Chốt ngày 2026-12-12. Trạng thái: **GĐ0, GĐ1 xong (2026-12-12)** (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
 
 ## 1. Quyết định đã chốt
 
@@ -72,8 +72,8 @@ Git: theo dõi file nhỏ (job.json, script, project.json, build_*.py); bỏ qua
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| 0 | Commit thay đổi đang dở | chưa |
-| 1 | `projects/` + đưa dữ liệu sản xuất về | chưa |
+| 0 | Commit thay đổi đang dở | xong (854a3f1, 312cb17) |
+| 1 | `projects/` + đưa dữ liệu sản xuất về | xong |
 | 2 | `phong-cach/` → `skills/` + lối vào mỏng | chưa |
 | 3 | `assets/`, `templates/`, `archive/` | chưa |
 | 4 | Gọn `docs/` và tài liệu gốc | chưa |
@@ -85,6 +85,8 @@ Git: theo dõi file nhỏ (job.json, script, project.json, build_*.py); bỏ qua
 - **Đạt khi**: `git status` sạch (trừ thư mục team chưa xử lý).
 
 ### Giai đoạn 1: Dự án video về `projects/`
+
+**Đã làm (2026-12-12):** dự án `vf` giữ `project.json` ngay ở thư mục video (không vào `edit/`) vì `src` tương đối; app `vf` tìm `projects/` ở thư mục gốc (biến `VF_PROJECTS`, máy cũ còn `edit/projects` vẫn chạy), liệt kê lồng 3 cấp, xuất vào `final/`, khung chat thêm `--add-dir projects`; `edit/canvas-tools/paths.py` có `ep_dir(n)`; `1117-v2` thuộc `winhair`; log `output/` chuyển vào `archive/logs/`. Chưa kiểm được `vf render` vì media các dự án cũ không có trên máy này. Đường dẫn `output/<slug>/` trong tài liệu các kit (saas-animation, talking-head, tu-van-hiem-muon) để lại cho GĐ2 (biến `PROJECTS_ROOT`).
 Phạm vi: khoảng 37 file nhắc `output/`, 15 file nhắc `canvas/exports`, `edit/app/server.py`.
 1. Tạo `projects/` + `projects/README.md` (khuôn mục 2.2) + `.gitignore` cho phần nặng.
 2. **vf**: thêm biến `VF_PROJECTS` (mặc định `../projects/_vf` nếu tồn tại, nếu không thì `edit/projects` như cũ) trong `edit/app/server.py` và chỗ `vf` đọc `projects/`. Sửa `edit/CLAUDE.md`, `vf/README.md`.

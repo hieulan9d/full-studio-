@@ -72,7 +72,7 @@ Bản kịch bản gửi duyệt phải có: hook, lời đọc, danh sách cả
 
 Vòng đời `job.json.trang_thai`: `moi` → `cho-duyet-kich-ban` → `da-duyet-kich-ban` → `da-tao-asset` → `dang-dung` → `cho-nguoi-dung-xem` → `xong`; có lỗi thì `sua-loi` rồi quay lại dựng. **Phiên chính (quản lý) chỉ chuyển sang `da-duyet-kich-ban` sau khi người dùng nói rõ là duyệt.** Subagent chỉ chạy được khi đúng trạng thái.
 
-Lưu ý: Claude Code chỉ nạp subagent trong `.claude/agents/` của thư mục đang mở. Mở Claude Code **tại thư mục gốc repo** để dùng chúng. Thư mục `output/<slug>/` do agent `content` tạo khi bắt đầu video.
+Lưu ý: Claude Code chỉ nạp subagent trong `.claude/agents/` của thư mục đang mở. Mở Claude Code **tại thư mục gốc repo** để dùng chúng. Thư mục video `projects/<khách>/<ngày>_<slug>/` do agent `content` tạo khi bắt đầu video (khuôn: `projects/README.md`).
 
 ---
 

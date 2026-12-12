@@ -128,13 +128,13 @@ Quy tắc viết prompt AI (rút từ lỗi thật, `docs/HUONG-DAN-AI.md` mục
 
 Chỉ làm khi người dùng đã nói **rõ ràng là duyệt**.
 
-1. Đặt file kịch bản đã duyệt vào: `output\<slug>\kich-ban-duyet.md` (trong thư mục gốc repo Full Studio).
-2. Tạo `output\<slug>\job.json` từ mẫu `mau\job.json` (điền `brief`, `the_loai`, `kit`, `scenes[]`). Đặt `trang_thai = "da-duyet-kich-ban"`. Với talking head, ghi thêm `kich_ban.hook_da_chon` (A/B/C) theo lựa chọn của người dùng.
+1. Đặt file kịch bản đã duyệt vào: `projects\<khách>\<ngày>_<slug>\script\kich-ban-duyet.md` (trong thư mục gốc repo Full Studio).
+2. Tạo `projects\<khách>\<ngày>_<slug>\job.json` từ mẫu `mau\job.json` (điền `brief`, `the_loai`, `kit`, `scenes[]`). Đặt `trang_thai = "da-duyet-kich-ban"`. Với talking head, ghi thêm `kich_ban.hook_da_chon` (A/B/C) theo lựa chọn của người dùng.
    - `the_loai`/`kit` hợp lệ: `saas` → `phong-cach/saas-animation`; `talking-head` → `phong-cach/talking-head`; `giai-thich-vf` → `edit`. (Các kit `ugc-ai-thoi-trang`, `viet-han`, v.v.: ghi đúng thư mục kit trong `phong-cach/`.)
    - Mỗi cảnh trong `scenes[]` dùng khoá: `id, bat_dau_giay, ket_thuc_giay, noi_dung, loi_doc, chu_tren_man_hinh, nguon_asset, prompt_ai, model, anh_tham_chieu, thoi_luong_clip_giay`.
    - Điền `credit.so_clip_ai_duoc_duyet` và `so_anh_ai_duoc_duyet` đúng bằng số người dùng đã duyệt. **Không được tạo vượt số này.**
 3. Mở Claude Code **tại thư mục gốc repo Full Studio** và ra lệnh:
-   > "Làm video `<slug>` theo `output/<slug>/job.json`. Kịch bản đã duyệt. Gọi `tao-asset` rồi `edit`. Báo tôi khi xong hoặc khi có lỗi."
+   > "Làm video `<slug>` theo `projects/<khách>/<ngày>_<slug>/job.json`. Kịch bản đã duyệt. Gọi `tao-asset` rồi `edit`. Báo tôi khi xong hoặc khi có lỗi."
 4. Phiên này đọc `docs/HUONG-DAN-AI.md` rồi chạy subagent đúng thứ tự: `content` (đã làm xong ở bước 1, bỏ qua nếu kịch bản đã đủ) → `tao-asset` → `edit`. Subagent chỉ chạy được khi `trang_thai` đúng.
 
 Vòng đời `trang_thai`: `moi` → `cho-duyet-kich-ban` → `da-duyet-kich-ban` → `da-tao-asset` → `dang-dung` → `cho-nguoi-dung-xem` → `xong` (lỗi thì `sua-loi` rồi quay lại dựng).
@@ -194,7 +194,7 @@ Lưu ý: Tool Edit **chưa dựng lại được video SaaS** (vẫn dùng After
 - Chi tiết: `knowledge/07-*` của kit.
 
 ### Tự kiểm QC (không có agent chấm điểm riêng)
-Agent `edit` tự chạy checklist `knowledge/08-qc.md` của kit và ghi vào `output\<slug>\report.md`: **cái gì đạt, cái gì KHÔNG kiểm được** (đặc biệt âm thanh, cảm xúc giọng, khớp môi).
+Agent `edit` tự chạy checklist `knowledge/08-qc.md` của kit và ghi vào `projects\<khách>\<ngày>_<slug>\qc\report.md`: **cái gì đạt, cái gì KHÔNG kiểm được** (đặc biệt âm thanh, cảm xúc giọng, khớp môi).
 
 ---
 

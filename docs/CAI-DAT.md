@@ -145,7 +145,7 @@ Mở Claude Code **trong thư mục `E:\antigravyti\full-studio\edit`**. Claude 
 | Cần chỉnh | Ở đâu | Sửa gì |
 |---|---|---|
 | Canvas không ở `E:\antigravyti\infinite-canvas` | Biến môi trường `CANVAS_MANIFEST` (script `ep.py`) | Đặt thành đường dẫn tới `exports\manifest.json` thật. Các `projects\dao-ly-tapN\build_project.py` có dòng `manifest.json` cứng: sửa nếu làm lại series Đạo lý |
-| Mã giọng | `voice.profile` trong `projects\<tên>\project.json`; hằng `PROFILE` trong `projects\dao-ly-tapN\make_voice.py` | Thay bằng mã giọng của **bạn** (mục 3) |
+| Mã giọng | `voice.profile` trong `projects\<khách>\<ngày>_<slug>\project.json`; hằng `PROFILE` trong `projects\dao-ly\<ngày>_tapNN\make_voice.py` | Thay bằng mã giọng của **bạn** (mục 3) |
 | Thư mục nháp CapCut | `DRAFTS` trong `edit\vf\capcut.py` | Đổi thành thư mục bản nháp CapCut của bạn (thường `...\CapCut\User Data\Projects\com.lveditor.draft`) |
 | **Mẫu CapCut** | `TEMPLATE` trong `edit\vf\capcut.py` (mặc định là bản nháp riêng của chủ repo, **không có trong repo**) | Xuất CapCut cần một **bản nháp CapCut thật của bạn làm khuôn** (có ít nhất một track âm thanh với ≥ 5 đoạn). Làm một bản nháp mẫu trong CapCut rồi trỏ `TEMPLATE` tới đó. Nếu chưa làm, bỏ qua lệnh `vf capcut` (phần còn lại vẫn chạy) |
 | Thư mục thành phẩm Đạo lý | `D:\đạo lý` trong tài liệu | Chép video ra nơi bạn muốn |

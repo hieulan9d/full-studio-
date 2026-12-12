@@ -46,7 +46,7 @@ Quy ước: **[đã chạy thật]** = đã kiểm tra trong thực tế; **[ch�
 
 ## 3. Mắt xích 3: hệ thống edit `vf` (trung tâm)
 
-### 3.1 File dự án `projects/<tên>/project.json`
+### 3.1 File dự án `projects/<khách>/<ngày>_<slug>/project.json`
 Mọi lệnh đọc/ghi file này. Các trường:
 - `name`, `fps` (30), `canvas` {w,h}: video dọc là `1080×1920`.
 - `clips`: nối tiếp nhau. Mỗi clip `{src, in, dur, speed?, size, label, zoom?, inset?, focus_x?}` hoặc `{gap: giây}`.
@@ -154,13 +154,13 @@ Node canvas chỉ giữ link `blob:` dùng trong cửa sổ app. Muốn có file
 ### 6.1 Series "Đạo lý" (video từ sách → canvas → dựng)
 Chi tiết đầy đủ: `kien-thuc/dao-ly/PHONG-CACH-DAO-LY.md`. Tóm tắt:
 - 9:16, 60–115 s, một giọng đọc liền, hình tranh vẽ tay đen trắng (nét phấn trắng trên nền đen), chữ phụ đề cố định vùng dưới; cấu trúc: câu tóm → "Một:…Sáu:" → số liệu Việt Nam → lời chốt.
-- Quy trình một tập: `python -X utf8 canvas-tools/new_ep.py N` (từ `kich-ban/tapNN.md`) → giọng (`make_voice.py`, `rebuild_voice.py`) → `ep.py img/waitimg/vid/waitvid` → `ep.py export N` → `build_project.py` → `vf check` → `vf render` → chép vào `D:\đạo lý`.
+- Quy trình một tập: `python -X utf8 canvas-tools/new_ep.py N` (từ `projects/dao-ly/_kich-ban/tapNN.md`, tạo `projects/dao-ly/<ngày>_tapNN/`) → giọng (`make_voice.py`, `rebuild_voice.py`) → `ep.py img/waitimg/vid/waitvid` → `ep.py export N` → `build_project.py` → `vf check` → `vf render` → chép vào `D:\đạo lý`.
 - Mỗi tập **một cột dọc riêng** trên canvas: `ep.py layout N X0` (X0: tập 5=15000, 6=17000, 7=19000, 8=21000, +2000 mỗi tập).
 - Kịch bản tập 9–27 soạn sẵn trong `kich-ban/` (chưa làm). Đã làm tập 1–8.
 - Nguyên tắc: không trẻ em/bé trong prompt (Flow chặn); "chết" → "mất mạng"; không số liệu Việt Nam chưa kiểm chứng; chủ đề nhạy cảm (tập 7, 8, 16) cần người có chuyên môn xem trước khi đăng.
 
 ### 6.2 Video USP sản phẩm (phụ khoa, dạ dày…) cho Hằng Thu Pharma
-Dự án mẫu: `projects/dah-day-hang-thu/` (Dạ Dày Hằng Thu, 8 cảnh, ~37 s).
+Dự án mẫu: `projects/hang-thu-pharma/2026-11-11_da-day-usp/` (Dạ Dày Hằng Thu, 8 cảnh, ~37 s).
 - **Nguồn thông tin sản phẩm:** ảnh infographic (công dụng + thành phần) ở `E:\job shoppe\sản phẩm`, bộ tham chiếu bao bì ở `E:\usp phụ khoa\tham chiếu sản phẩm`, file kiến thức/kịch bản mẫu ở `E:\job shoppe\New folder\` (`file kiến thức hằng thu phụ khoa.txt`, `kịch bản phụ khoa.txt`).
 - **Cấu trúc nội dung USP:** câu hỏi mở/hook → hiểu lầm phổ biến → giải thích nguyên nhân → sản phẩm hỗ trợ (USP) → CTA "inbox". 30–45 s.
 - **Cách nói an toàn** (thực phẩm bảo vệ sức khỏe): dùng "hỗ trợ/giúp/góp phần"; bỏ "trị/điều trị/khỏi/nhanh/100%"; bỏ ý nhạy cảm (u xơ, thụ thai, liệt dương…); không ảnh trước/sau; có dòng "Thực phẩm bảo vệ sức khỏe, không phải thuốc, không có tác dụng thay thế thuốc chữa bệnh."
@@ -169,7 +169,7 @@ Dự án mẫu: `projects/dah-day-hang-thu/` (Dạ Dày Hằng Thu, 8 cảnh, ~3
   1. Đưa ảnh tham chiếu sản phẩm và "ảnh mẫu" nhân vật lên canvas (node ảnh).
   2. Sinh từng clip 9:16, 4–7 s, **không lời**, tham chiếu bằng `referenceNodeIds`. Kiểm từng clip.
   3. Tạo giọng bằng node âm thanh (mục 5), xuất cả file giọng và clip (mục 4.3).
-  4. Chép clip vào `projects/<tên>/media/cNN.mp4`, tạo `project.json`, canh cảnh theo mốc giọng, `vf check`, `vf render` (không `--vertical`).
+  4. Chép clip vào `projects/<khách>/<ngày>_<slug>/media/cNN.mp4`, tạo `project.json`, canh cảnh theo mốc giọng, `vf check`, `vf render` (không `--vertical`).
   5. Xuất CapCut (`--audio one`) nếu người dùng muốn sửa tay.
 - **SFX:** người dùng đã chê bản SFX do Claude tự đặt ("dở", sẽ dạy sau). **Đừng tự thêm SFX/sửa draft CapCut khi chưa được hướng dẫn.** Khi được dạy, ghi cách chọn/đặt SFX vào file này.
 - Đã làm thử `dah-day-hang-thu`: còn thiếu nhạc nền, dòng pháp lý ở đáy, cảnh 7 (lọ quay mặt sau) và cảnh 2 (nhân vật chưa đúng ý) cần sinh lại.

@@ -5,14 +5,15 @@ Cấu hình (biến môi trường):  MUSE2API_URL (mặc định http://127.0.0
 Dùng:  python -X utf8 canvas-tools/muse.py <lệnh> ...
   models                  liệt kê model của Muse2API
   test "prompt"           thử 1 ảnh 9:16, in nguyên phản hồi, lưu vào canvas-tools/_muse_test/
-  img N [k ...]           ảnh khung đầu cho mọi cảnh (hoặc chỉ cảnh k) -> projects/dao-ly-tapN/muse/cXX.png
-  vid N [k ...]           video từ ảnh cXX.png + trường "motion" -> projects/dao-ly-tapN/muse/cXX.mp4
+  img N [k ...]           ảnh khung đầu cho mọi cảnh (hoặc chỉ cảnh k) -> projects/dao-ly/<ngày>_tapNN/muse/cXX.png
+  vid N [k ...]           video từ ảnh cXX.png + trường "motion" -> projects/dao-ly/<ngày>_tapNN/muse/cXX.mp4
 Ghi chú: Muse giới hạn duration 1–10 giây (clip_s > 10 sẽ bị cắt về 10). Chạy theo đợt nhỏ (captcha/hạn mức).
 """
 import sys, os, json, time, base64, mimetypes, urllib.request, urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
+sys.path.insert(0, HERE); from paths import ep_dir
 BASE = os.environ.get('MUSE2API_URL', 'http://127.0.0.1:18610').rstrip('/')
 KEY = os.environ.get('MUSE2API_KEY', '')
 
@@ -31,9 +32,9 @@ def download(url, out):
     with urllib.request.urlopen(url, timeout=300) as r, open(out, 'wb') as f: f.write(r.read())
     return os.path.getsize(out)
 
-def scenes(n): return json.load(open(f'{ROOT}/projects/dao-ly-tap{n}/scenes.json', encoding='utf-8'))['scenes']
+def scenes(n): return json.load(open(f'{ep_dir(n)}/scenes.json', encoding='utf-8'))['scenes']
 def outdir(n):
-    d = f'{ROOT}/projects/dao-ly-tap{n}/muse'; os.makedirs(d, exist_ok=True); return d
+    d = f'{ep_dir(n)}/muse'; os.makedirs(d, exist_ok=True); return d
 
 def gen_image(prompt, out, ratio='9:16'):
     r = http('POST', '/v1/images/generations', {"prompt": prompt, "model": "muse-image", "aspect_ratio": ratio, "size": ratio})

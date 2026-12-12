@@ -2,10 +2,10 @@
 
 Hệ thống dựng video bằng lệnh, kiểu VideoFlow chạy cục bộ. Người dùng nói tiếng Việt, bạn sửa **file dự án JSON** rồi chạy bộ lệnh `vf`. App web (`python app/server.py`, cổng 5180) hiển thị timeline + xem trước và có khung chat gọi bạn; app tự nạp lại khi file dự án đổi.
 
-Luôn trả lời tiếng Việt, ngắn gọn, nói rõ đã đổi gì (cảnh nào, giây nào). Không xóa file của người dùng; chỉ ghi trong `projects/<tên>/`.
+Luôn trả lời tiếng Việt, ngắn gọn, nói rõ đã đổi gì (cảnh nào, giây nào). Không xóa file của người dùng; chỉ ghi trong thư mục dự án (`../projects/<khách>/<ngày>_<slug>/`).
 
 ## Cách chạy lệnh
-Từ thư mục gốc này: `python -X utf8 -m vf <lệnh> ...` (xem đầu `vf/cli.py` hoặc `vf/README.md`). File dự án: `projects/<tên>/project.json`.
+Từ thư mục gốc này: `python -X utf8 -m vf <lệnh> ...` (xem đầu `vf/cli.py` hoặc `vf/README.md`). File dự án: `../projects/<khách>/<ngày>_<slug>/project.json` (dự án nằm ở `projects/` của Full Studio, xem `../projects/README.md`; đổi chỗ bằng biến `VF_PROJECTS`).
 
 | Việc | Lệnh |
 |---|---|
@@ -40,12 +40,12 @@ Chưa tự tách nền / tạo hình AI; dò beat là ước lượng; xuất Ca
 ## Series "Đạo lý" (làm video từ sách → canvas → dựng)
 - **Phong cách Đạo lý (cách tạo + cách edit, đọc đầu tiên): `kien-thuc/dao-ly/PHONG-CACH-DAO-LY.md`.** Khi người dùng nói "làm video kiểu Đạo lý / làm tập N" thì làm đúng tài liệu này.
 - Cài đặt máy mới: `SETUP.md`. Kinh nghiệm đã học (phong cách người dùng, cách viết lời thoại cho voice, bẫy canvas/Flow): `kien-thuc/dao-ly/*.md` — ĐỌC trước khi làm tập mới.
-- Quy trình canvas (sinh ảnh/video, xuất file, xếp node dọc): `canvas-tools/README.md`. Mẫu một tập: `projects/dao-ly-tapN/` (scenes.json, loi-thoai.txt, make_voice.py, rebuild_voice.py, build_project.py).
+- Quy trình canvas (sinh ảnh/video, xuất file, xếp node dọc): `canvas-tools/README.md`. Mẫu một tập: `../projects/dao-ly/<ngày>_tapNN/` (scenes.json, loi-thoai.txt, make_voice.py, rebuild_voice.py, build_project.py).
 - Video thành phẩm chép vào `D:\đạo lý\dao-ly-tapN.mp4`. Mỗi tập xếp node canvas theo hàng dọc, mỗi cảnh một hàng.
 - Không có trẻ em/bé trong prompt (Flow chặn); thay "chết/tử vong" bằng "mất mạng"; không có số liệu Việt Nam chưa kiểm chứng.
 
 ## Kịch bản Đạo lý soạn sẵn (tập 9–27)
-- `kich-ban/` có sẵn kịch bản tập 9–27 (từ chương 2–6 của sách), chưa làm gì trên canvas. Khi người dùng báo "làm tập N": chạy `python -X utf8 canvas-tools/new_ep.py N` để tạo `projects/dao-ly-tapN/`, rồi theo `canvas-tools/README.md` và `kien-thuc/dao-ly/PHONG-CACH-DAO-LY.md`. Danh sách và quy tắc: `kich-ban/README.md`. Đối chiếu số điện thoại/luật với PDF trước khi đăng.
+- `../projects/dao-ly/_kich-ban/` có sẵn kịch bản tập 9–27 (từ chương 2–6 của sách), chưa làm gì trên canvas. Khi người dùng báo "làm tập N": chạy `python -X utf8 canvas-tools/new_ep.py N` để tạo `../projects/dao-ly/<hôm nay>_tapNN/`, rồi theo `canvas-tools/README.md` và `kien-thuc/dao-ly/PHONG-CACH-DAO-LY.md`. Danh sách và quy tắc: `../projects/dao-ly/_kich-ban/README.md`. Đối chiếu số điện thoại/luật với PDF trước khi đăng.
 
 ## Tổng hợp toàn hệ thống
 - **`../docs/HE-THONG-TONG-HOP.md`** (`docs/HE-THONG-TONG-HOP.md`): cách hoạt động và cách dùng cả 3 mắt xích (Infinity Studio, Voice Studio, vf), quy trình video USP sản phẩm, xuất CapCut, các bẫy đã gặp. Đọc khi làm việc mới hoặc ở máy mới.

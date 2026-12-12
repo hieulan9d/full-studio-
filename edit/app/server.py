@@ -9,7 +9,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from vf import project as vfp, subs, media  # noqa: E402
 
-PROJECTS = os.path.join(ROOT, 'projects')
+# Dự án: <Full Studio>/projects/<khách>/<ngày>_<slug>/project.json (đặt khác bằng VF_PROJECTS; máy cũ còn edit/projects thì dùng nó)
+PROJECTS = os.environ.get('VF_PROJECTS') or next((d for d in (os.path.join(os.path.dirname(ROOT), 'projects'), os.path.join(ROOT, 'projects')) if os.path.isdir(d)), os.path.join(os.path.dirname(ROOT), 'projects'))
 STATIC = os.path.join(ROOT, 'app', 'static')
 PROXY_DIR = os.path.join(ROOT, 'app', '.proxies'); os.makedirs(PROXY_DIR, exist_ok=True)
 CLAUDE = shutil.which('claude')
@@ -17,7 +18,7 @@ ENV = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')
 # Claude trong khung chat chỉ được: đọc/sửa file trong dự án và chạy bộ lệnh vf (không chạy lệnh tùy ý)
 ALLOWED = 'Read,Edit,Write,Glob,Grep,Bash(python -m vf:*),Bash(python -X utf8 -m vf:*)'
 app = FastAPI()
-state = {'name': 'an-vuong', 'job': None, 'chat_proc': None}
+state = {'name': '', 'job': None, 'chat_proc': None}
 jobs = {}  # id -> {title, status, log, out}
 lock = threading.Lock()
 
@@ -106,8 +107,22 @@ def view(p):
             'errors': vfp.check(p) if p['timeline'] else []}
 
 
+def list_projects():
+    # tên dự án = đường dẫn tương đối tới thư mục chứa project.json, sâu tối đa 3 cấp (vd. dao-ly/2026-11-11_tap01)
+    out = []
+    for dp, dirs, files in os.walk(PROJECTS):
+        rel = os.path.relpath(dp, PROJECTS).replace(chr(92), '/')
+        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('media', 'voice', 'source', 'final', 'out', 'tmp')]
+        if rel.count('/') >= 2: dirs[:] = []
+        if 'project.json' in files and rel != '.': out.append(rel)
+    return sorted(out)
+
+
 @app.get('/api/projects')
-def projects(): return {'active': state['name'], 'list': sorted(d for d in os.listdir(PROJECTS) if os.path.exists(ppath(d)))}
+def projects():
+    lst = list_projects()
+    if not state['name'] and lst: state['name'] = max(lst, key=os.path.basename)  # mới nhất theo ngày ở đầu tên
+    return {'active': state['name'], 'list': lst}
 
 
 @app.post('/api/open')
@@ -172,7 +187,7 @@ def run_job(title, args, out=None):
 @app.post('/api/render')
 async def render(req: Request):
     b = await req.json(); vertical = bool(b.get('vertical')); word = b.get('sub_mode', 'word')
-    out = os.path.join(pdir(), 'out', f"{state['name']}_{'doc_9x16' if vertical else 'ngang'}_{time.strftime('%H%M%S')}.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
+    out = os.path.join(pdir(), 'final', f"{os.path.basename(state['name'])}_{'doc_9x16' if vertical else 'ngang'}_{time.strftime('%H%M%S')}.mp4"); os.makedirs(os.path.dirname(out), exist_ok=True)
     args = ['render', ppath(), out, '--sub-mode', word] + (['--vertical'] if vertical else [])
     return {'job': run_job('Dựng ' + ('bản dọc 9:16' if vertical else 'bản ngang'), args, out)}
 
@@ -216,7 +231,7 @@ async def chat(req: Request):
     if state['chat_proc'] is not None: raise HTTPException(409, 'Claude đang làm việc, đợi xong hoặc bấm Dừng')
     text = (await req.json())['text']; hist = chat_load(); snapshot('truoc-chat')
     cmd = [CLAUDE, '-p', '--output-format', 'stream-json', '--verbose', '--allowedTools', ALLOWED, '--permission-mode', 'acceptEdits',
-           '--append-system-prompt', SYSTEM.format(proj=os.path.relpath(ppath(), ROOT))]
+           '--append-system-prompt', SYSTEM.format(proj=os.path.relpath(ppath(), ROOT)), '--add-dir', PROJECTS]
     if hist['session']: cmd += ['--resume', hist['session']]
     loop = asyncio.get_running_loop(); q: asyncio.Queue = asyncio.Queue()
     hist['messages'].append({'role': 'user', 'text': text})

@@ -14,9 +14,10 @@ import sys, os, json, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from cv import call
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
+from paths import ep_dir
 MANIFEST = os.environ.get('CANVAS_MANIFEST', r'E:/antigravyti/infinite-canvas/exports/manifest.json')
 
-def scenes(n): return json.load(open(f'{ROOT}/projects/dao-ly-tap{n}/scenes.json', encoding='utf-8'))['scenes']
+def scenes(n): return json.load(open(f'{ep_dir(n)}/scenes.json', encoding='utf-8'))['scenes']
 def state():
     r = call('canvas_get_state', {})['result']; return r, {x['id']: x for x in r['nodes']}
 def outs(r, N, cid, typ): return [N[x['toNodeId']] for x in r['connections'] if x['fromNodeId'] == cid and N[x['toNodeId']]['type'] == typ]
@@ -109,7 +110,7 @@ def vid(n, only=None, dry=False):
 def save_nodes(n):
     r, N = state(); ids = []
     for k in range(1, len(scenes(n)) + 1): ids.append(video_of(r, N, n, k)['id'])
-    json.dump(ids, open(f'{ROOT}/projects/dao-ly-tap{n}/video_nodes.json', 'w')); return ids
+    json.dump(ids, open(f'{ep_dir(n)}/video_nodes.json', 'w')); return ids
 
 def export(n):
     ids = save_nodes(n); r, N = state(); ex = [x for x in r['nodes'] if x['type'] == 'export:folder']

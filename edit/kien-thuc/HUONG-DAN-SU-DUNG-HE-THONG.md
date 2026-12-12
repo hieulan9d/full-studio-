@@ -70,7 +70,7 @@ IMAGE_MODEL=flow::flow-nano-banana-pro      (mặc định)
 VIDEO_MODEL=flow::flow-omni-flash           (mặc định)
 IMAGE_MODEL=muse::muse-image   VIDEO_MODEL=muse::muse-video   (dùng Muse)
 ```
-Tập mới: `python -X utf8 canvas-tools/new_ep.py N` tạo `projects/dao-ly-tapN/` từ `kich-ban/`.
+Tập mới: `python -X utf8 canvas-tools/new_ep.py N` tạo `../projects/dao-ly/<ngày>_tapNN/` từ `../projects/dao-ly/_kich-ban/`.
 
 ### 1.4 Xuất file ra đĩa
 Node canvas chỉ giữ link `blob:`. Muốn có file thật:
@@ -304,8 +304,8 @@ Tham khảo: `infinite-canvas/FLOW-KIEN-THUC.md`.
 ## 6. Dựng bằng vf
 
 ### 6.1 Chuẩn bị
-1. Chép clip xuất ra vào `projects/<tên>/media/vNN.mp4` (hoặc `cNN.mp4`) và giọng vào `voice/voice_all.wav`. Dùng `src` tương đối; **không đổi tên/di chuyển `media/`**.
-2. Dựng `project.json`: `python projects/dao-ly-tapN/build_project.py` (series Đạo lý) hoặc `vf add/set`.
+1. Chép clip xuất ra vào `../projects/<khách>/<ngày>_<slug>/media/vNN.mp4` (hoặc `cNN.mp4`) và giọng vào `voice/voice_all.wav`. Dùng `src` tương đối; **không đổi tên/di chuyển `media/`**.
+2. Dựng `project.json`: `python ../projects/dao-ly/<ngày>_tapNN/build_project.py` (series Đạo lý) hoặc `vf add/set`.
 3. Canh cảnh theo mốc giọng (whisper có mốc từng chữ): **đổi cảnh ở đầu câu đầu tiên của cảnh**.
 
 ### 6.2 Luật dựng (bắt buộc)
@@ -318,9 +318,9 @@ Tham khảo: `infinite-canvas/FLOW-KIEN-THUC.md`.
 
 ### 6.3 Lệnh
 ```
-python -X utf8 -m vf check  projects/<tên>/project.json     # sau MỖI lần sửa
-python -X utf8 -m vf render projects/<tên>/project.json out.mp4
-python -X utf8 -m vf capcut projects/<tên>/project.json <tên> --audio none
+python -X utf8 -m vf check  ../projects/<khách>/<ngày>_<slug>/project.json     # sau MỖI lần sửa
+python -X utf8 -m vf render ../projects/<khách>/<ngày>_<slug>/project.json out.mp4
+python -X utf8 -m vf capcut ../projects/<khách>/<ngày>_<slug>/project.json <tên> --audio none
 ```
 - Nguồn đã dọc (1080×1920) thì **không** dùng `--vertical`.
 - `look` ghi `%TEMP%\vf_look.jpg` và ghi đè mỗi lần: chép ảnh ra ngay.
@@ -332,7 +332,7 @@ python -X utf8 -m vf capcut projects/<tên>/project.json <tên> --audio none
 
 ## 7. Quy trình tóm tắt một tập (checklist)
 
-1. `python -X utf8 canvas-tools/new_ep.py N` → có `projects/dao-ly-tapN/` (`scenes.json`, `loi-thoai.txt`).
+1. `python -X utf8 canvas-tools/new_ep.py N` → có `../projects/dao-ly/<ngày>_tapNN/` (`scenes.json`, `loi-thoai.txt`).
 2. Rà lời thoại theo mục 2.3. Đối chiếu số điện thoại/luật với nguồn trước khi đăng.
 3. Giọng: `make_voice.py` → `rebuild_voice.py` (một tiến trình một lúc). Nghe lại bằng whisper.
 4. `clip_s.py N` chọn 6/8/10 giây.
