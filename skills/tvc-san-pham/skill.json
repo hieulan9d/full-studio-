@@ -1,0 +1,21 @@
+{
+  "name": "tvc-san-pham",
+  "ten": "TVC quảng cáo sản phẩm (HyperFrames)",
+  "phien_ban": "1.0.0",
+  "mo_ta": "TVC 15-45 giây quảng cáo sản phẩm thương mại cao cấp (FMCG, mỹ phẩm, dược mỹ phẩm), nhịp beat-grid, chữ vàng 3D, chuyển cảnh có nguyên nhân, end-card nhãn hàng.",
+  "nhan": [
+    "quang-cao",
+    "san-pham",
+    "motion-graphics"
+  ],
+  "trang_thai": "chua-dung",
+  "cong_cu": [
+    "hyperframes"
+  ],
+  "assets_chung": [
+    "standards"
+  ],
+  "loi_vao": ".claude/skills/tvc-qc-san-pham/SKILL.md",
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "talking-head-ae",
+  "ten": "Talking head dọc (After Effects)",
+  "phien_ban": "1.1.0",
+  "mo_ta": "Video người nói dọc 1080x1920 (TikTok/Reels/Shorts): chữ sau lưng người, phụ đề từng từ, B-roll, SFX; dựng bằng After Effects qua MCP; có biến thể v3 Dược sĩ dựng bằng Python/ffmpeg.",
+  "nhan": ["talking-head", "san-pham", "y-te"],
+  "trang_thai": "da-chay-that",
+  "cong_cu": ["after-effects", "ffmpeg", "flow", "muse", "voice-studio", "capcut"],
+  "assets_chung": ["sfx", "ae-lib", "standards"],
+  "loi_vao": ".claude/skills/talking-head-v3/SKILL.md",
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

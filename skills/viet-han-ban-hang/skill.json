@@ -1,0 +1,23 @@
+{
+  "name": "viet-han-ban-hang",
+  "ten": "Việt Hàn / Thiện Trang bán hàng y khoa",
+  "phien_ban": "1.1.0",
+  "mo_ta": "Video dọc bán gói khám cho phòng khám Việt Hàn (KIH) và Thiện Trang: người dẫn thật, B-roll thật, chữ pill vàng, khung thương hiệu và thanh hotline.",
+  "nhan": [
+    "quang-cao",
+    "ban-hang",
+    "y-te"
+  ],
+  "trang_thai": "chua-dung",
+  "cong_cu": [
+    "capcut",
+    "ffmpeg",
+    "hyperframes"
+  ],
+  "assets_chung": [
+    "sfx"
+  ],
+  "loi_vao": ".claude/skills/viet-han-video-ban-hang/SKILL.md",
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

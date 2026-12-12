@@ -1,0 +1,13 @@
+{
+  "name": "hang-thu-pharma",
+  "ten": "Hằng Thu Pharma (HTPM) / An Vượng",
+  "phien_ban": "1.0.0",
+  "mo_ta": "Video talking head dọc: hỏi đáp sức khoẻ ngắn 12-15 s và giới thiệu sản phẩm 38-54 s, đồ hoạ theo khe thời gian, dựng bằng tools/dung.py.",
+  "nhan": ["talking-head", "y-te", "san-pham"],
+  "trang_thai": "dung-thu",
+  "cong_cu": ["ffmpeg", "flow"],
+  "assets_chung": ["sfx"],
+  "loi_vao": ".claude/skills/video-hang-thu-pharma/SKILL.md",
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

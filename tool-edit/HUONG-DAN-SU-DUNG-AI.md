@@ -78,9 +78,9 @@ Chi tiết tham số nằm trong mô tả của từng tool; đọc mô tả khi
 
 ## 6. Thể loại video và kit tham chiếu
 
-Tool Edit được xây để thay dần After Effects. Khi người dùng muốn một thể loại, đọc kit tương ứng trong `phong-cach/` để biết **phong cách, nhịp, thông số**, rồi dựng bằng tool ở mục 4:
-- Talking head dọc (người nói, phụ đề từng từ, chữ sau lưng người): `phong-cach/talking-head/`. Mẫu đã dựng lại trong Tool Edit: `scripts/build-foodtage.mjs` (lần 1, còn khác bản AE).
-- SaaS animation: `phong-cach/saas-animation/` (**Tool Edit chưa dựng lại được**, vẫn dùng After Effects; xem `CHUC-NANG.md` F-61).
+Tool Edit được xây để thay dần After Effects. Khi người dùng muốn một thể loại, đọc kit tương ứng trong `skills/` để biết **phong cách, nhịp, thông số**, rồi dựng bằng tool ở mục 4:
+- Talking head dọc (người nói, phụ đề từng từ, chữ sau lưng người): `skills/talking-head-ae/`. Mẫu đã dựng lại trong Tool Edit: `scripts/build-foodtage.mjs` (lần 1, còn khác bản AE).
+- SaaS animation: `skills/saas-animation/` (**Tool Edit chưa dựng lại được**, vẫn dùng After Effects; xem `CHUC-NANG.md` F-61).
 - Luồng điều phối cả video (kịch bản → giọng + clip AI → dựng): `../HUONG-DAN-AI.md` mục 2.
 
 ## 7. Khi có lỗi

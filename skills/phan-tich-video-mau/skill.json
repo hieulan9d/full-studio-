@@ -1,0 +1,13 @@
+{
+  "name": "phan-tich-video-mau",
+  "ten": "Phân tích video mẫu",
+  "phien_ban": "1.0.0",
+  "mo_ta": "Quy trình và công cụ refkit.py đo video mẫu để dựng lại giống hoặc tạo kit phong cách mới.",
+  "nhan": ["tao-skill"],
+  "trang_thai": "da-chay-that",
+  "cong_cu": ["ffmpeg"],
+  "assets_chung": [],
+  "loi_vao": null,
+  "dau_ra": "ref-notes.md của kit mới trong skills/<tên>/knowledge/ ; số đo tạm: out/<slug>/ (không đưa lên git)",
+  "cap_nhat": "2026-12-12"
+}

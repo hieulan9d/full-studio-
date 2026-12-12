@@ -248,7 +248,7 @@ const bd = await waitJob(bj.data.job_id, 120000);
 pj = await project();
 const bt = pj.media.find((m) => m.id === mclick).beats;
 ok(bd.state === 'done' && near(bt.bpm, 120, 0.3) && near(bt.times[0] % 0.5, 0.3, 0.02), 'Nhan nhip nhac tong hop 120 BPM, nhip dau 0.3s: BPM va pha dung', `${bt?.bpm} BPM, nhip dau ${bt?.times[0]}s`);
-const mixk = resolve('..', '..', 'phong-cach', 'saas-animation', 'audio', 'music', 'mixkit-digital-clouds.mp3');
+const mixk = resolve('..', 'skills', 'saas-animation', 'audio', 'music', 'mixkit-digital-clouds.mp3');
 if (existsSync(mixk)) {
   const mm = await imp(mixk);
   const bj2 = await call('POST', '/beats', { media_id: mm });

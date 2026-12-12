@@ -10,18 +10,6 @@ description: >-
 
 # Video kiểu Hằng Thu Pharma
 
-Toàn bộ kit nằm ở `phong-cach/hang-thu-pharma/` (tính từ gốc dự án). Đọc theo thứ tự:
-
-1. `memory/README.md` rồi các file memory.
-2. `PHONG-CACH.md`: hai dạng `ngan` và `dai`, công thức kịch bản, luật nội dung y tế.
-3. `AGENTS.md`: quy trình, định dạng `plan.json`, luật dựng.
-4. `ref-notes.md`: số đo (vị trí, thời gian, chuyển cảnh) và những gì chưa xác định.
-
-Công cụ dựng: `tools/dung.py`. Mẫu plan: `mau/`.
-
-Ba điều không được bỏ:
-- Chờ người dùng duyệt `plan.md` trước khi tạo asset AI hoặc dựng.
-- Số liệu, công dụng lấy đúng nhãn; có khuyến cáo; liệt kê câu khẳng định sức khoẻ để người có chuyên môn duyệt.
-- SFX và nhạc gốc chưa xác định được: nói rõ khi giao, đừng nói là giống mẫu.
-
-Làm xong thì ghi lại vào `memory/`.
+Toàn bộ kiến thức nằm ở `skills/hang-thu-pharma/` (thư mục gốc Full Studio). Đọc theo thứ tự:
+1. `skills/hang-thu-pharma/PHONG-CACH.md`  2. `skills/hang-thu-pharma/memory/` (README rồi các file)  3. `skills/hang-thu-pharma/AGENTS.md`
+Script: `skills/hang-thu-pharma/tools/` (`dung.py`). Thư mục dự án: `projects/<khách>/<ngày>_<slug>/` (xem `projects/README.md`).

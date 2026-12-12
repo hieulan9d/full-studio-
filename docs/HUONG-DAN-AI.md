@@ -19,16 +19,21 @@ Hiện có các loại video sau (mỗi loại một kit kiến thức hoặc sk
 
 | Loại | Là gì | Kit / Skill |
 |---|---|---|
-| **SaaS** | Quảng cáo phần mềm, giao diện kính, nền tối, motion graphics, 16:9 và 9:16 | `phong-cach/saas-animation/` |
-| **Talking head dọc** | Người nói trước camera, 1080×1920 (TikTok/Reels/Shorts), phụ đề từng từ, chữ sau lưng người, B-roll | `phong-cach/talking-head/` |
-| **UGC AI một cú máy** | Thời trang/sản phẩm, người mẫu AI nói, camera cố định, không chữ — **thể loại thử, đã chạy thật 1 lần (2026-11-15)**; bẫy Flow chặn chữ tuổi/giới tính ở mục 6b của kit | `phong-cach/ugc-ai-thoi-trang/` (`PHONG-CACH.md`, `ref-notes.md`) |
-| **Bán hàng phòng khám Việt Hàn / Thiện Trang** | Người dẫn thật + B-roll thật + chữ pill, khung xanh thương hiệu — rút từ 9 video của khách 2026-11-19, **chưa dựng thử** | `phong-cach/viet-han/` (`PHONG-CACH.md`, `phan-tich/`) |
-| **Tư vấn hiếm muộn** | Một người dẫn nói suốt video + nền đồ hoạ y khoa đổi theo ý — rút từ 20 video mẫu, đã dựng 16 video (2026-11-26) | `.claude/skills/video-tu-van-hiem-muon/` + `phong-cach/tu-van-hiem-muon/` (`PHONG-CACH.md`, `ref-notes.md`, `memory/`) |
-| **Hằng Thu Pharma (HTPM) / An Vượng** | Hỏi đáp ngắn 12–15 s hoặc giới thiệu sản phẩm 38–54 s — rút từ 28 video 2026-11-26, công cụ `tools/dung.py` mới dựng thử | `phong-cach/hang-thu-pharma/` (`PHONG-CACH.md`, `AGENTS.md`, `memory/`) |
-| **Dinh dưỡng "chị Hậu"** | Một người dẫn giải đáp câu hỏi về bữa ăn/nhãn, thẻ hook xanh rêu, không nhạc, dựng bằng ffmpeg — rút từ 1 video mẫu + kịch bản 3–7, 2026-11-27, **chưa làm tập mới** | `phong-cach/dinh-duong-chi-hau/` (`PHONG-CACH.md`, `AGENTS.md`, `memory/`) |
-| **Quân sự tiếng Nhật (YouTube JP)** | Giọng AI Voice Studio, ảnh/clip AI + tư liệu thật DVIDS + sơ đồ động, phụ đề tiếng Nhật, nhạc nền (mô phỏng CD Media - Quân Sự) | `.claude/skills/tao-video-quan-su-jp/` (`references/van-phong-ja.md`) |
+| **SaaS** | Quảng cáo phần mềm, giao diện kính, nền tối, motion graphics, 16:9 và 9:16 | `skills/saas-animation/` |
+| **Talking head dọc** | Người nói trước camera, 1080×1920 (TikTok/Reels/Shorts), phụ đề từng từ, chữ sau lưng người, B-roll | `skills/talking-head-ae/` |
+| **UGC AI một cú máy** | Thời trang/sản phẩm, người mẫu AI nói, camera cố định, không chữ — **thể loại thử, đã chạy thật 1 lần (2026-11-15)**; bẫy Flow chặn chữ tuổi/giới tính ở mục 6b của kit | `skills/ugc-thoi-trang/` |
+| **Bán hàng phòng khám Việt Hàn / Thiện Trang** | Người dẫn thật + B-roll thật + chữ pill, khung xanh thương hiệu — rút từ 9 video của khách 2026-11-19, **chưa dựng thử** | `skills/viet-han-ban-hang/` |
+| **Tư vấn hiếm muộn** | Một người dẫn nói suốt video + nền đồ hoạ y khoa đổi theo ý — rút từ 20 video mẫu, đã dựng 16 video (2026-11-26) | `skills/tu-van-hiem-muon/` (lối vào `.claude/skills/video-tu-van-hiem-muon/`) |
+| **Hằng Thu Pharma (HTPM) / An Vượng** | Hỏi đáp ngắn 12–15 s hoặc giới thiệu sản phẩm 38–54 s — rút từ 28 video 2026-11-26, công cụ `tools/dung.py` mới dựng thử | `skills/hang-thu-pharma/` |
+| **Dinh dưỡng "chị Hậu"** | Một người dẫn giải đáp câu hỏi về bữa ăn/nhãn, thẻ hook xanh rêu, không nhạc, dựng bằng ffmpeg — rút từ 1 video mẫu + kịch bản 3–7, 2026-11-27, **chưa làm tập mới** | `skills/dinh-duong-chi-hau/` |
+| **Quân sự tiếng Nhật (YouTube JP)** | Giọng AI Voice Studio, ảnh/clip AI + tư liệu thật DVIDS + sơ đồ động, phụ đề tiếng Nhật, nhạc nền (mô phỏng CD Media - Quân Sự) | `skills/quan-su-jp/` (`knowledge/van-phong-ja.md`) |
+| **Talking head × motion graphics (Kobe)** | Khung tròn PiP, chữ lớn sau đầu, không karaoke | `skills/kobe-motion/` |
+| **TVC sản phẩm** | Quảng cáo sản phẩm FMCG/mỹ phẩm/dược trên HyperFrames | `skills/tvc-san-pham/` |
+| **Prompt Flow phim ngắn / drama / cổ trang** | Quy chuẩn viết prompt và continuity | `skills/phim-ai-flow-prompt/` |
 
-Hai kit After Effects (`saas-animation` và `talking-head`) **khác nhau, đừng nhầm**. Chúng dùng chung thư viện `phong-cach/_shared/ae-lib/saas-lib.jsx` (qua shim tại `lib/saas-lib.jsx`) nhưng luật, hiệu ứng và quy trình khác nhau.
+Danh mục đầy đủ (nhãn, trạng thái, công cụ): **`skills/INDEX.md`**. Mỗi skill cùng khuôn: `skill.json`, `PHONG-CACH.md`, `memory/`, `AGENTS.md`, `knowledge/`, `tools/`, `templates/`. Đọc `PHONG-CACH.md` → `memory/` → `AGENTS.md`.
+
+Hai kit After Effects (`saas-animation` và `talking-head-ae`) **khác nhau, đừng nhầm**. Chúng dùng chung thư viện `skills/_shared/ae-lib/saas-lib.jsx` (qua shim tại `lib/saas-lib.jsx`) nhưng luật, hiệu ứng và quy trình khác nhau.
 
 Ngoài các kit trên còn có:
 - `edit/` (lệnh `vf`, ffmpeg): **video giải thích nhiều cảnh + giọng đọc, nhiều tập** (series "Đạo lý", video USP sản phẩm), không cần After Effects.
@@ -63,7 +68,7 @@ Quyết định của người dùng (đã chốt):
 - **Subagent Content đưa kịch bản cho người dùng duyệt. Chỉ khi người dùng duyệt mới tạo video.** Không tự tốn credit Flow/Muse trước khi được duyệt.
 - Phát hiện lỗi sau khi giao: sửa **đúng cảnh lỗi**, không dựng lại cả video.
 
-Bản kịch bản gửi duyệt phải có: hook, lời đọc, danh sách cảnh (mốc thời gian, nội dung, **nguồn asset của từng cảnh**: quay thật / Flow / Gemini / Muse / đồ hoạ), và **số clip AI sẽ tạo**. Talking head thêm: **2–3 phương án hook** (chữ + hình minh hoạ, `phong-cach/talking-head/knowledge/12-hook.md`) và **số ảnh AI cho hook**; người dùng chọn một phương án khi duyệt, phiên chính ghi `kich_ban.hook_da_chon` trong `job.json` cùng lúc chuyển `da-duyet-kich-ban`.
+Bản kịch bản gửi duyệt phải có: hook, lời đọc, danh sách cảnh (mốc thời gian, nội dung, **nguồn asset của từng cảnh**: quay thật / Flow / Gemini / Muse / đồ hoạ), và **số clip AI sẽ tạo**. Talking head thêm: **2–3 phương án hook** (chữ + hình minh hoạ, `skills/talking-head-ae/knowledge/12-hook.md`) và **số ảnh AI cho hook**; người dùng chọn một phương án khi duyệt, phiên chính ghi `kich_ban.hook_da_chon` trong `job.json` cùng lúc chuyển `da-duyet-kich-ban`.
 
 **Đã có (viết ngày 2026-11-15, chưa chạy thử trên video thật):**
 - Ba subagent: `.claude/agents/content.md`, `tao-asset.md`, `edit.md` (mỗi cái tự kiểm trạng thái trong `job.json` trước khi chạy).
@@ -92,8 +97,9 @@ full-studio/
     giao-tiep-project-page.md  quy trình bàn giao từ dự án quản lý page
   .claude/
     agents/                3 subagent: content.md, tao-asset.md, edit.md
-    skills/                các skill chuyên biệt (vd: tao-video-quan-su-jp, video-tu-van-hiem-muon)
+    skills/                lối vào mỏng để tự kích hoạt (SKILL.md trỏ về skills/<tên>/) + skill chung (hyperframes, remotion, ps…)
   mau/                     mẫu job.json và kich-ban-duyet.md
+  projects/                dự án video: <khách>/<ngày>_<slug>/ (xem projects/README.md)
   canvas/                  Infinity Studio: tạo ảnh/video AI + voice
     app/ desktop/ flow-canvas/   giao diện, vỏ Electron, script Flow/Gemini
     muse2api/                    cầu nối Muse (cổng 18610)
@@ -102,21 +108,14 @@ full-studio/
     CLAUDE.md                luật dựng + bảng lệnh `vf`
     kien-thuc/               kinh nghiệm đã học (Đạo lý, Muse, CapCut)
     canvas-tools/            script điều khiển canvas bằng HTTP
-    projects/                các dự án đã làm
   tool-edit/               phần mềm dựng video GPU kiểu CapCut + MCP `tool-edit`
     HUONG-DAN-SU-DUNG-AI.md  hướng dẫn AI dựng video bằng Tool Edit
     HUONG-DAN-AI.md          hướng dẫn phát triển/sửa phần mềm Tool Edit
-  phong-cach/              các kit kiến thức dựng video (kèm memory/ riêng từng kit)
+  skills/                  các skill sản xuất video, mỗi skill một gói (danh mục: INDEX.md)
     _shared/                 tài nguyên dùng chung: audio/sfx/, standards/motion-physics-sfx.md, ae-lib/saas-lib.jsx
     HUONG-DAN-KET-HOP.md     cách ghép full-studio với các kit
-    saas-animation/
-    talking-head/
-    ugc-ai-thoi-trang/
-    viet-han/
-    tu-van-hiem-muon/
-    hang-thu-pharma/
-    dinh-duong-chi-hau/
-    PHAN-TICH-VIDEO-MAU/
+    saas-animation/  talking-head-ae/  kobe-motion/  tu-van-hiem-muon/  hang-thu-pharma/  dinh-duong-chi-hau/
+    viet-han-ban-hang/  tvc-san-pham/  ugc-thoi-trang/  quan-su-jp/  phim-ai-flow-prompt/  phan-tich-video-mau/
   launcher/                mã nguồn build ra FullStudio.exe
 ```
 
@@ -128,24 +127,25 @@ full-studio/
 
 | Người dùng yêu cầu | Làm gì |
 |---|---|
-| Video **SaaS** (quảng cáo phần mềm, kính, nền tối, After Effects) | Đọc `phong-cach/saas-animation/` theo thứ tự: `PHONG-CACH.md` → `CLAUDE.md` (quy trình 11 bước) → `knowledge/01, 02, 03, 07, 10` (**07 bắt buộc**: bẫy đã gặp). Khi cần: `knowledge/11` (9:16), `knowledge/12` + `audio/music/INDEX.md` (âm thanh). Dùng `lib/`, `tools/`, mẫu `projects/orbiq/build.jsx` |
-| **Talking head dọc** (người nói, phụ đề từng từ, B-roll) | Đọc `phong-cach/talking-head/`: `AGENTS.md` → `CON-THIEU.md` → `knowledge/01, 02, 07` (**07 bắt buộc**). Khi cần: `03` (hiệu ứng), `04` (chuẩn bị clip), `05` (âm thanh), `10` (font Việt, nội dung y tế). Dùng `lib/` (`saas-lib.jsx` + `th-lib.jsx`), `tools/`, mẫu `examples/foodtage/build.jsx` |
+| Video **SaaS** (quảng cáo phần mềm, kính, nền tối, After Effects) | Đọc `skills/saas-animation/` theo thứ tự: `PHONG-CACH.md` → `AGENTS.md` (quy trình 11 bước) → `knowledge/01, 02, 03, 07, 10` (**07 bắt buộc**: bẫy đã gặp). Khi cần: `knowledge/11` (9:16), `knowledge/12` + `audio/music/INDEX.md` (âm thanh). Dùng `lib/`, `tools/`, mẫu `examples/orbiq/build.jsx` |
+| **Talking head dọc** (người nói, phụ đề từng từ, B-roll) | Đọc `skills/talking-head-ae/`: `AGENTS.md` → `CON-THIEU.md` → `knowledge/01, 02, 07` (**07 bắt buộc**). Khi cần: `03` (hiệu ứng), `04` (chuẩn bị clip), `05` (âm thanh), `10` (font Việt, nội dung y tế). Dùng `lib/` (`saas-lib.jsx` + `th-lib.jsx`), `tools/`, mẫu `examples/foodtage/build.jsx` |
 | Video **giải thích nhiều cảnh + giọng đọc, nhiều tập** | `edit/CLAUDE.md`, `edit/kien-thuc/`, lệnh `vf` |
-| Giải thích + vài cảnh đồ hoạ đắt tiền | `vf` cho bản chính, kit SaaS cho đoạn đồ hoạ (ghép: `phong-cach/HUONG-DAN-KET-HOP.md` mục 3.2, **chưa kiểm**) |
-| Video **Hằng Thu Pharma (HTPM) / An Vượng** | Đọc `phong-cach/hang-thu-pharma/` (`memory/`, `PHONG-CACH.md`, `AGENTS.md`) |
-| Video **quân sự tiếng Nhật (YouTube JP)** | Dùng skill `.claude/skills/tao-video-quan-su-jp/`, đọc `references/van-phong-ja.md` trước khi viết kịch bản |
+| Giải thích + vài cảnh đồ hoạ đắt tiền | `vf` cho bản chính, kit SaaS cho đoạn đồ hoạ (ghép: `skills/HUONG-DAN-KET-HOP.md` mục 3.2, **chưa kiểm**) |
+| Video **Hằng Thu Pharma (HTPM) / An Vượng** | Đọc `skills/hang-thu-pharma/` (`memory/`, `PHONG-CACH.md`, `AGENTS.md`) |
+| Video **quân sự tiếng Nhật (YouTube JP)** | Đọc `skills/quan-su-jp/` (`knowledge/van-phong-ja.md` trước khi viết kịch bản) |
+| Các loại khác (hiếm muộn, chị Hậu, Việt Hàn, TVC, UGC, Kobe, prompt phim) | Tra `skills/INDEX.md`, đọc `PHONG-CACH.md` → `memory/` → `AGENTS.md` của skill |
 | Dựng bằng **Tool Edit** (GPU, kiểu CapCut) | Đọc `tool-edit/HUONG-DAN-SU-DUNG-AI.md` trước khi gọi MCP `tool-edit` |
 
 ### 4.1 Tạo thể loại video mới từ video mẫu (việc riêng, không nằm trong luồng làm video)
-Phân tích video mẫu là **một việc riêng để tạo ra một thể loại video mới**: kết quả là một kit kiến thức mới (như `saas-animation`, `talking-head`) để hệ thống về sau edit theo thể loại đó. Nó **không** chạy trong mỗi lần làm video thường. Khi đã có kit, các lần làm video sau chỉ đọc kit, không phân tích lại.
-Kích hoạt khi người dùng nói họ muốn **thêm thể loại mới / học phong cách từ video mẫu / "video này làm thế nào"**. Khi đó đọc `phong-cach/PHAN-TICH-VIDEO-MAU/PHAN-TICH-VIDEO-MAU.md`. Đầu ra gồm `ref-notes.md` (phiếu phân tích), rồi biến nó thành kit trong `phong-cach/<tên-thể-loại>/` theo cấu trúc các kit hiện có, và thêm một dòng vào bảng chọn kit ở trên cùng `CLAUDE.md` gốc. Chỉ tạo kit khi người dùng yêu cầu; đừng tự dựng thể loại mới.
-Thư mục phân tích: `phong-cach/PHAN-TICH-VIDEO-MAU/` (hướng dẫn `PHAN-TICH-VIDEO-MAU.md` + công cụ `tools/refkit.py`).
+Phân tích video mẫu là **một việc riêng để tạo ra một thể loại video mới**: kết quả là một kit kiến thức mới (như `saas-animation`, `talking-head-ae`) để hệ thống về sau edit theo thể loại đó. Nó **không** chạy trong mỗi lần làm video thường. Khi đã có kit, các lần làm video sau chỉ đọc kit, không phân tích lại.
+Kích hoạt khi người dùng nói họ muốn **thêm thể loại mới / học phong cách từ video mẫu / "video này làm thế nào"**. Khi đó đọc `skills/phan-tich-video-mau/AGENTS.md`. Đầu ra gồm `knowledge/ref-notes.md` (phiếu phân tích), rồi biến nó thành skill trong `skills/<tên>/` theo khuôn chung (sao từ skill có sẵn), thêm một dòng vào `skills/INDEX.md` và bảng chọn skill trong `CLAUDE.md` gốc. Chỉ tạo kit khi người dùng yêu cầu; đừng tự dựng thể loại mới.
+Thư mục phân tích: `skills/phan-tich-video-mau/` (hướng dẫn `AGENTS.md` + công cụ `tools/refkit.py`).
 Quy trình ngắn: chọn **mức giống 1–4** (mặc định 3, hỏi người dùng nếu chưa rõ) → `python -I tools/refkit.py analyze ref.mp4 out/ref` (đo tự động, xác định xương sống thời gian: nhạc, lời hay hình) → xem 4 lượt (tổng quan, 5 khung/giây, từng khung quanh chỗ cắt, ảnh gốc) → đo chi tiết (`pick`, `track`) → viết `projects/<slug>/ref-notes.md` theo mẫu mục 11 của file → dựng → `refkit.py compare` so lặp với mẫu theo thứ tự sửa và ngưỡng dừng ở mục 7.
 Nguyên tắc: mọi kết luận về màu, cỡ, nhịp, ease phải đến từ **số đo**, không đến từ ấn tượng. Bạn chỉ "xem" video qua ảnh khung có mốc giờ, số đo và lời nói theo từng từ.
 Bản quyền: học **kỹ thuật** của mẫu, **không** dùng lại logo, nhân vật, footage, nhạc, giọng, chữ của mẫu; mức 4 chỉ khi người dùng có quyền với mẫu. Công cụ `refkit.py` cần whisper cho lời nói; **chưa kiểm** trên máy này, chạy `refkit.py` không tham số để xem hướng dẫn, và dùng `--no-words` nếu thiếu whisper.
 
 ### 4.2 Memory của từng phong cách
-Mỗi kit có `memory/` (`README.md`, `y-nguoi-dung.md`, `loi-da-gap.md`, `cach-lam-tot.md`, `nhat-ky-video.md`): kinh nghiệm sống thêm dần theo từng video, khác với `knowledge/` (luật đã chốt). **Đọc trước khi làm, ghi sau khi làm** (quy ước nhãn [chạy thật]/[người dùng nói]/[chưa kiểm] ở `memory/README.md`). `y-nguoi-dung.md` thắng mặc định của kit. Hiện có ở các kit trong `phong-cach/` (`saas-animation`, `talking-head`, `ugc-ai-thoi-trang`, `viet-han`, `tu-van-hiem-muon`, `hang-thu-pharma`, `dinh-duong-chi-hau`). Khi tạo thể loại mới (mục 4.1), tạo luôn `memory/` bằng cách chép từ kit có sẵn và đổi tên phong cách.
+Mỗi kit có `memory/` (`README.md`, `y-nguoi-dung.md`, `loi-da-gap.md`, `cach-lam-tot.md`, `nhat-ky-video.md`): kinh nghiệm sống thêm dần theo từng video, khác với `knowledge/` (luật đã chốt). **Đọc trước khi làm, ghi sau khi làm** (quy ước nhãn [chạy thật]/[người dùng nói]/[chưa kiểm] ở `memory/README.md`). `y-nguoi-dung.md` thắng mặc định của kit. Mọi skill trong `skills/` đều có (danh sách: `skills/INDEX.md`). Khi tạo thể loại mới (mục 4.1), tạo luôn `memory/` bằng cách chép từ kit có sẵn và đổi tên phong cách.
 
 Quy tắc ngắn: cần motion/UI/3D/glow → kit After Effects. Cần dựng kiểu CapCut chạy GPU → `tool-edit/`. Cần nhiều tập, nhanh, rẻ → `vf` (`edit/`). Nguyên liệu AI (giọng, ảnh, video) lấy từ Flow/Gemini trên Brave, canvas (Muse) và Voice Studio.
 
@@ -277,8 +277,8 @@ Công cụ mã nguồn mở `github.com/dieplai/cleanplate` (MIT, Rust CLI cần
 - **Không gửi lệnh vào AE khi đang render** (hộp thoại chặn AE). Có hộp thoại trong AE thì mọi lệnh MCP treo: nhờ người dùng bấm OK.
 - Mỗi `ae_run_script` giữ dưới ~60 giây; chia nhỏ cảnh lớn.
 - `saveFrameToPng` ghi bất đồng bộ: chờ file xuất hiện rồi mới đọc.
-- Chữ tiếng Việt phải dùng font có dấu (kiểm bằng `talking-head/tools/fonts_vi.py`).
-- Danh sách đầy đủ: `saas-animation/knowledge/07-mcp-va-bay-loi.md`, `talking-head/knowledge/07-bay-loi.md`.
+- Chữ tiếng Việt phải dùng font có dấu (kiểm bằng `talking-head-ae/tools/fonts_vi.py`).
+- Danh sách đầy đủ: `saas-animation/knowledge/07-mcp-va-bay-loi.md`, `talking-head-ae/knowledge/07-bay-loi.md`.
 
 ### 7.2 Hệ thống `vf` (ffmpeg, không cần AE)
 Chạy từ `edit/`: `python -X utf8 -m vf <lệnh>` (luôn có `-X utf8`). Sửa `projects/<tên>/project.json` rồi `vf check` **sau mỗi lần sửa**, `vf render`. Bảng lệnh và luật dựng đầy đủ ở `edit/CLAUDE.md`. Bẫy: clip nguồn đã dọc và canvas 1080×1920 thì **không** dùng `--vertical`.
@@ -287,7 +287,7 @@ Chạy từ `edit/`: `python -X utf8 -m vf <lệnh>` (luôn có `-X utf8`). Sử
 `vf capcut <project> <tên> --audio none` tạo bản nháp từ một **bản nháp mẫu thật** (`TEMPLATE` trong `edit/vf/capcut.py`, mặc định là bản riêng của chủ repo, **không có trong repo**; xem `docs/CAI-DAT.md` mục 6). Không ghi đè bản nháp có sẵn, không sửa khi CapCut đang mở (chỉ sửa bản sao). Zoom chưa mang sang CapCut, track giọng còn thử nghiệm.
 
 ### 7.4 B-roll cho talking head [chưa kiểm]
-Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`, giai đoạn `broll`, mục "B-roll / thay nền" trong `plan.md`. Việc dùng clip AI từ canvas làm B-roll được `phong-cach/HUONG-DAN-KET-HOP.md` mục 3.3 nêu là điểm ghép giá trị, nhưng **chưa chạy thử trọn vẹn**. Quy tắc: người nói **giới thiệu** ý thì cho thấy mặt; người nói **mô tả hoặc kể ví dụ** thì cho xem hình.
+Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`, giai đoạn `broll`, mục "B-roll / thay nền" trong `plan.md`. Việc dùng clip AI từ canvas làm B-roll được `skills/HUONG-DAN-KET-HOP.md` mục 3.3 nêu là điểm ghép giá trị, nhưng **chưa chạy thử trọn vẹn**. Quy tắc: người nói **giới thiệu** ý thì cho thấy mặt; người nói **mô tả hoặc kể ví dụ** thì cho xem hình.
 
 ---
 
@@ -304,7 +304,7 @@ Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`
 
 ## 9. Nội dung nhạy cảm và bản quyền
 
-- **Y tế, phụ khoa, thực phẩm bảo vệ sức khoẻ**: dùng "hỗ trợ/giúp/góp phần"; bỏ "trị/điều trị/khỏi/nhanh/100%"; không ảnh trước/sau; có dòng "Thực phẩm bảo vệ sức khỏe, không phải thuốc, không có tác dụng thay thế thuốc chữa bệnh". B-roll dùng sơ đồ hoặc minh hoạ, **không hình cơ thể thật**. Liệt kê mọi câu khẳng định sức khoẻ trong báo cáo để người có chuyên môn duyệt. Chưa có danh sách từ cấm chuẩn (xem `talking-head/knowledge/10` và `CON-THIEU.md`).
+- **Y tế, phụ khoa, thực phẩm bảo vệ sức khoẻ**: dùng "hỗ trợ/giúp/góp phần"; bỏ "trị/điều trị/khỏi/nhanh/100%"; không ảnh trước/sau; có dòng "Thực phẩm bảo vệ sức khỏe, không phải thuốc, không có tác dụng thay thế thuốc chữa bệnh". B-roll dùng sơ đồ hoặc minh hoạ, **không hình cơ thể thật**. Liệt kê mọi câu khẳng định sức khoẻ trong báo cáo để người có chuyên môn duyệt. Chưa có danh sách từ cấm chuẩn (xem `talking-head-ae/knowledge/10` và `CON-THIEU.md`).
 - Chủ đề nhạy cảm (series Đạo lý tập 7, 8, 16): cần người có chuyên môn xem trước khi đăng. Không dùng số liệu Việt Nam chưa kiểm chứng.
 - **Nhạc**: 8 bài Mixkit trong `saas-animation/audio/music/` dùng cho mạng xã hội/quảng cáo online/YouTube, **không dùng cho TV**, không đăng lại công khai.
 - **Tài nguyên ví dụ Foodtage** (SFX, meme, clip, font) thuộc tài liệu khoá học: chỉ để học, không dùng cho video thương mại.
@@ -326,10 +326,10 @@ Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`
 ## 11. Thứ tự đọc khi bắt đầu một việc
 
 1. File này.
-2. Xác định **loại video** (mục 4) rồi đọc đúng kit theo bảng ở đó. Chỉ khi người dùng muốn **tạo thể loại mới từ video mẫu** thì đọc `PHAN-TICH-VIDEO-MAU` (mục 4.1); làm video thường thì không cần.
+2. Xác định **loại video** (mục 4) rồi đọc đúng kit theo bảng ở đó. Chỉ khi người dùng muốn **tạo thể loại mới từ video mẫu** thì đọc `skills/phan-tich-video-mau/` (mục 4.1); làm video thường thì không cần.
 3. Cần nguyên liệu AI: mục 6 ở trên, rồi `docs/HE-THONG-TONG-HOP.md` mục 4–5, `canvas/TICH-HOP-EDIT.md`, `edit/kien-thuc/muse-canvas.md`.
 4. Cần cài hoặc sửa lỗi môi trường: `docs/CAI-DAT.md` (mục 9 là bảng lỗi).
-5. Cần ghép các hệ thống với nhau: `phong-cach/HUONG-DAN-KET-HOP.md`.
+5. Cần ghép các hệ thống với nhau: `skills/HUONG-DAN-KET-HOP.md`.
 6. Dòng `vf`/series: `edit/CLAUDE.md`, `edit/kien-thuc/`. Dựng GPU bằng Tool Edit: `tool-edit/HUONG-DAN-SU-DUNG-AI.md`.
 
 ## 12. Cách giữ file này đúng

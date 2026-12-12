@@ -85,7 +85,7 @@ const lin = resolve(MEDIA, 'ramp-lin.mp4');
 const saw = resolve(MEDIA, 'ramp-saw.mp4');
 if (!existsSync(lin)) run('ffmpeg', ['-f', 'lavfi', '-i', 'color=c=gray:s=360x640:r=30:d=10', '-f', 'lavfi', '-i', 'sine=f=440:d=10', '-vf', "geq=lum='16+219*T/10':cb=128:cr=128", ...common, '-shortest', lin]);
 if (!existsSync(saw)) run('ffmpeg', ['-f', 'lavfi', '-i', 'color=c=gray:s=360x640:r=30:d=6', '-f', 'lavfi', '-i', 'sine=f=440:d=6', '-vf', "geq=lum='16+219*mod(T*2,1)':cb=128:cr=128", ...common, '-shortest', saw]);
-const aroll = resolve('..', 'phong-cach/talking-head/examples/foodtage/media/aroll.mp4');
+const aroll = resolve('..', 'skills/talking-head-ae/examples/foodtage/media/aroll.mp4');
 const aroll6 = resolve(MEDIA, 'aroll6.mp4');
 if (existsSync(aroll) && !existsSync(aroll6)) run('ffmpeg', ['-v', 'error', '-y', '-ss', '2', '-t', '6', '-i', aroll, '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', '-c:a', 'aac', aroll6]);
 

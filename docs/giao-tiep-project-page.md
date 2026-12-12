@@ -46,15 +46,16 @@ Bạn (page project) đảm nhận bước 1–2 và là người **giao nhận*
 
 ## 2. Chọn loại video (kit) — quyết định trước khi viết kịch bản
 
-| Nhu cầu của page | Loại | Kit (trong `phong-cach\`) | Ghi chú |
+| Nhu cầu của page | Loại | Kit (trong `skills\`) | Ghi chú |
 |---|---|---|---|
-| Người nói trước camera, phụ đề từng từ, chữ sau lưng người, B-roll (TikTok/Reels/Shorts, 9:16) | **talking-head** | `talking-head/` | Cần clip người nói **quay thật** (hoặc clip AI nói). Mới kiểm chứng tiếng Anh; tiếng Việt còn trong `CON-THIEU.md` |
-| Người mẫu AI nói + khoe sản phẩm, **một cú máy**, camera cố định, **không chữ** | **ugc-ai-thoi-trang** | `ugc-ai-thoi-trang/` | Thể loại thử, đã chạy thật 1 lần. Clip Flow Omni + giọng AI |
-| Quảng cáo gói khám/tầm soát/thẩm mỹ phòng khám: MC + B-roll thật + khung thương hiệu | **viet-han** | `viet-han/` | **Chưa dựng thử.** Nội dung y tế: theo mục 7 |
+| Người nói trước camera, phụ đề từng từ, chữ sau lưng người, B-roll (TikTok/Reels/Shorts, 9:16) | **talking-head** | `talking-head-ae/` | Cần clip người nói **quay thật** (hoặc clip AI nói). Mới kiểm chứng tiếng Anh; tiếng Việt còn trong `CON-THIEU.md` |
+| Người mẫu AI nói + khoe sản phẩm, **một cú máy**, camera cố định, **không chữ** | **ugc-thoi-trang** | `ugc-thoi-trang/` | Thể loại thử, đã chạy thật 1 lần. Clip Flow Omni + giọng AI |
+| Quảng cáo gói khám/tầm soát/thẩm mỹ phòng khám: MC + B-roll thật + khung thương hiệu | **viet-han** | `viet-han-ban-hang/` | **Chưa dựng thử.** Nội dung y tế: theo mục 7 |
 | Quảng cáo phần mềm/SaaS, giao diện kính, nền tối, motion graphics (16:9 + 9:16) | **saas** | `saas-animation/` | Dựng bằng After Effects |
+| Các loại khác (hiếm muộn, HTPM, chị Hậu, TVC, quân sự JP…) | xem `skills\INDEX.md` | `skills\<tên>\` | Danh mục đầy đủ, trạng thái từng skill |
 | Video giải thích nhiều cảnh + giọng đọc, nhiều tập (series) | **giải thích `vf`** | `edit/` (lệnh `vf`) | ffmpeg, không cần AE, rẻ và nhanh |
 
-Nếu loại video page cần **không có kit**: **dừng và báo người dùng**. Đừng tự bịa phong cách. (Tạo kit mới từ video mẫu là việc riêng, chỉ làm khi người dùng yêu cầu: `phong-cach/PHAN-TICH-VIDEO-MAU/PHAN-TICH-VIDEO-MAU.md`.)
+Nếu loại video page cần **không có kit**: **dừng và báo người dùng**. Đừng tự bịa phong cách. (Tạo kit mới từ video mẫu là việc riêng, chỉ làm khi người dùng yêu cầu: `skills/phan-tich-video-mau/AGENTS.md`.)
 
 Trước khi viết kịch bản cho một loại, đọc `PHONG-CACH.md` của kit và **`memory/y-nguoi-dung.md`** (giọng văn, hook người dùng thích/chê; file này thắng mặc định của kit) để kịch bản đúng ý ngay từ đầu.
 
@@ -76,7 +77,7 @@ slug: <ten-khong-dau>
 - Nền tảng: tiktok | reels | shorts | youtube | web
 - Tỷ lệ: 9:16 (mặc định) | 16:9
 - Thời lượng: ... giây
-- Loại video (kit): talking-head | ugc-ai-thoi-trang | viet-han | saas | giai-thich-vf
+- Loại video (kit): talking-head | ugc-thoi-trang | viet-han | saas | giai-thich-vf (loại khác: tên skill trong skills/INDEX.md)
 - Ngôn ngữ: vi
 - Giọng đọc: có / không. Nếu có: mã giọng người dùng chỉ định (KHÔNG tự đổi)
 - Nhạc: có / không (gợi ý thể loại; nhạc lấy từ kho của kit)
@@ -130,7 +131,7 @@ Chỉ làm khi người dùng đã nói **rõ ràng là duyệt**.
 
 1. Đặt file kịch bản đã duyệt vào: `projects\<khách>\<ngày>_<slug>\script\kich-ban-duyet.md` (trong thư mục gốc repo Full Studio).
 2. Tạo `projects\<khách>\<ngày>_<slug>\job.json` từ mẫu `mau\job.json` (điền `brief`, `the_loai`, `kit`, `scenes[]`). Đặt `trang_thai = "da-duyet-kich-ban"`. Với talking head, ghi thêm `kich_ban.hook_da_chon` (A/B/C) theo lựa chọn của người dùng.
-   - `the_loai`/`kit` hợp lệ: `saas` → `phong-cach/saas-animation`; `talking-head` → `phong-cach/talking-head`; `giai-thich-vf` → `edit`. (Các kit `ugc-ai-thoi-trang`, `viet-han`, v.v.: ghi đúng thư mục kit trong `phong-cach/`.)
+   - `the_loai`/`kit` hợp lệ: `saas` → `skills/saas-animation`; `talking-head` → `skills/talking-head-ae`; `giai-thich-vf` → `edit`. `ugc-thoi-trang` → `skills/ugc-thoi-trang`; `viet-han` → `skills/viet-han-ban-hang`; loại khác: thư mục skill theo `skills/INDEX.md`.
    - Mỗi cảnh trong `scenes[]` dùng khoá: `id, bat_dau_giay, ket_thuc_giay, noi_dung, loi_doc, chu_tren_man_hinh, nguon_asset, prompt_ai, model, anh_tham_chieu, thoi_luong_clip_giay`.
    - Điền `credit.so_clip_ai_duoc_duyet` và `so_anh_ai_duoc_duyet` đúng bằng số người dùng đã duyệt. **Không được tạo vượt số này.**
 3. Mở Claude Code **tại thư mục gốc repo Full Studio** và ra lệnh:
@@ -172,7 +173,7 @@ Chọn công cụ dựng theo loại video:
 
 | Loại | Công cụ dựng | Đọc trước |
 |---|---|---|
-| talking-head, saas (motion/UI/3D/glow) | **After Effects** qua MCP `after-effects` (panel Claude Bridge phải "đã kết nối") | `phong-cach/<kit>/AGENTS.md` hoặc `CLAUDE.md`, `knowledge/07` (bẫy lỗi, **bắt buộc**) |
+| talking-head, saas (motion/UI/3D/glow) | **After Effects** qua MCP `after-effects` (panel Claude Bridge phải "đã kết nối") | `skills/<kit>/AGENTS.md`, `knowledge/07` (bẫy lỗi, **bắt buộc**) |
 | Dựng kiểu CapCut, chạy GPU, có phụ đề từng từ, chữ sau lưng người, chuyển cảnh, màu | **Tool Edit** (MCP `tool-edit`) | `tool-edit\HUONG-DAN-SU-DUNG-AI.md` (đọc trước, bắt buộc) |
 | Nhiều tập, nhanh, rẻ | **`vf`** (ffmpeg) | `edit\CLAUDE.md` |
 
@@ -231,7 +232,7 @@ Khi xong, báo người dùng:
 
 Phát hiện lỗi sau khi giao: sửa **đúng cảnh lỗi**, không dựng lại cả video.
 
-**Sau mỗi video**: ghi vào `memory/` của kit đã dùng (`phong-cach\<kit>\memory\`): một dòng vào `nhat-ky-video.md`, bẫy mới vào `loi-da-gap.md`, cách làm tốt vào `cach-lam-tot.md`, lời khen/chê của người dùng vào `y-nguoi-dung.md`. Nhãn: [chạy thật] / [người dùng nói] / [chưa kiểm]. Không ghi điều chưa kiểm chứng như thể đã chạy được. Không ghi token/key/cookie.
+**Sau mỗi video**: ghi vào `memory/` của kit đã dùng (`skills\<kit>\memory\`): một dòng vào `nhat-ky-video.md`, bẫy mới vào `loi-da-gap.md`, cách làm tốt vào `cach-lam-tot.md`, lời khen/chê của người dùng vào `y-nguoi-dung.md`. Nhãn: [chạy thật] / [người dùng nói] / [chưa kiểm]. Không ghi điều chưa kiểm chứng như thể đã chạy được. Không ghi token/key/cookie.
 
 ---
 
@@ -255,7 +256,7 @@ Phát hiện lỗi sau khi giao: sửa **đúng cảnh lỗi**, không dựng l�
 - `docs\HUONG-DAN-AI.md` — hướng dẫn gốc của Full Studio (đọc đầu tiên ở phía Full Studio)
 - `mau\job.json`, `mau\kich-ban-duyet.md` — mẫu bàn giao
 - `.claude\agents\content.md | tao-asset.md | edit.md` — 3 subagent
-- `phong-cach\<kit>\PHONG-CACH.md`, `memory\` — phong cách + kinh nghiệm
+- `skills\<kit>\PHONG-CACH.md`, `memory\` — phong cách + kinh nghiệm
 - `tool-edit\HUONG-DAN-SU-DUNG-AI.md` — dùng Tool Edit để dựng
 - `edit\CLAUDE.md` — dựng bằng `vf`
 - `docs\CAI-DAT.md`, `docs\HE-THONG-TONG-HOP.md` — cài đặt, chi tiết hệ thống

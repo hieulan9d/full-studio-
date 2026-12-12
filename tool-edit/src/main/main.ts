@@ -1305,7 +1305,7 @@ app.whenReady().then(async () => {
     fontIndex = new FontIndex(cacheDir());
     setTimeout(() => void fontIndex?.scan(), 1500); // quet nen: khong chan giao dien
     library = new Library(path.join(app.getPath('userData'), 'library.json'));
-    const defaults = (process.env.TOOL_EDIT_LIBRARY ? process.env.TOOL_EDIT_LIBRARY.split(';') : [path.resolve(app.getAppPath(), '..', '..', 'phong-cach', 'saas-animation', 'audio'), path.resolve(app.getAppPath(), '..', 'phong-cach', 'saas-animation', 'audio')]).filter((d) => d && fs.existsSync(d));
+    const defaults = (process.env.TOOL_EDIT_LIBRARY ? process.env.TOOL_EDIT_LIBRARY.split(';') : [path.resolve(app.getAppPath(), '..', '..', 'skills', 'saas-animation', 'audio'), path.resolve(app.getAppPath(), '..', 'skills', 'saas-animation', 'audio')]).filter((d) => d && fs.existsSync(d));
     for (const d of defaults) library.addDir(d);
     setTimeout(() => void library?.scanAll(), 2500);
   }

@@ -1,0 +1,13 @@
+{
+  "name": "quan-su-jp",
+  "ten": "Quân sự tiếng Nhật (YouTube)",
+  "phien_ban": "1.0.0",
+  "mo_ta": "Video YouTube quân sự tiếng Nhật 10-20 phút, giọng AI, ảnh/clip AI + tư liệu thật DVIDS + sơ đồ động, cho kênh kiếm tiền.",
+  "nhan": ["tai-lieu", "motion-graphics"],
+  "trang_thai": "da-chay-that",
+  "cong_cu": ["ffmpeg", "flow", "voice-studio", "muse"],
+  "assets_chung": [],
+  "loi_vao": ".claude/skills/tao-video-quan-su-jp/SKILL.md",
+  "dau_ra": "Dự án ngoài repo: E:\\antigravyti\\làm youtube\\quân sự(JP)\\video-NN\\",
+  "cap_nhat": "2026-12-12"
+}

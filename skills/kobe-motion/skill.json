@@ -1,0 +1,13 @@
+{
+  "name": "kobe-motion",
+  "ten": "Kobe Motion × Talking Head",
+  "phien_ban": "1.0.0",
+  "mo_ta": "Video talking head dọc kết hợp motion graphics: sân khấu đồ họa ẩn dụ + người nói thu tròn (Circle PiP), không phụ đề từng từ; kèm công thức viết 10 kịch bản 3-Hook.",
+  "nhan": ["talking-head", "motion-graphics", "quang-cao"],
+  "trang_thai": "chua-dung",
+  "cong_cu": ["hyperframes", "ffmpeg", "flow"],
+  "assets_chung": ["standards"],
+  "loi_vao": ".claude/skills/kobe-motion-talking-head/SKILL.md",
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

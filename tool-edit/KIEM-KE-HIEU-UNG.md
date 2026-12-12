@@ -1,6 +1,6 @@
 # KIỂM KÊ HIỆU ỨNG CỦA HAI KIT (đầu vào cho Tool Edit)
 
-Ngày: 2026-11-16. Nguồn: `../phong-cach/saas-animation/lib/{saas-lib,ui-dashboard}.jsx`, `../phong-cach/talking-head/lib/{saas-lib,th-lib}.jsx` (~2300 dòng).
+Ngày: 2026-11-16. Nguồn: `../skills/saas-animation/lib/{saas-lib,ui-dashboard}.jsx`, `../skills/talking-head-ae/lib/{saas-lib,th-lib}.jsx` (~2300 dòng).
 **Phương pháp và độ tin cậy [chưa kiểm sâu]:** đếm tên hiệu ứng AE (`ADBE ...`) bằng lệnh tìm chuỗi và liệt kê tên hàm trợ giúp. **Chưa đọc từng hàm**, chưa mở 3D (`orbit`, `place`, `buildEnv*`) kỹ. Danh sách là điểm xuất phát; giai đoạn 6 phải đọc từng hàm khi port.
 
 Cột "Cách làm trong Tool Edit" là **đề xuất [thiết kế]**. Ưu tiên: P1 = cần cho dựng cơ bản/talking head, P2 = cần cho SaaS, P3 = sau.

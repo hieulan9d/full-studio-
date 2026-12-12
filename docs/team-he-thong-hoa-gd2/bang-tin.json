@@ -1,0 +1,230 @@
+{
+  "goal": "GĐ2: chuẩn hóa mọi kit trong skills/ theo một khuôn, lối vào .claude/skills mỏng",
+  "mode": "subagent",
+  "status": "done",
+  "started": "2026-12-12T04:27:40.064Z",
+  "members": [
+    {
+      "name": "lead",
+      "dept": "Ban điều phối",
+      "role": "coordinator",
+      "model": "opus",
+      "status": "done",
+      "task": "Đổi tên, thay đường dẫn, INDEX.md, kiểm duyệt",
+      "updated": "2026-12-12T08:12:46.904Z"
+    },
+    {
+      "name": "talking-head",
+      "dept": "Phòng Talking head",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "talking-head-ae (gộp v3), kobe-motion",
+      "updated": "2026-12-12T04:30:12.183Z"
+    },
+    {
+      "name": "y-te",
+      "dept": "Phòng Y tế",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "tu-van-hiem-muon, hang-thu-pharma, dinh-duong-chi-hau",
+      "updated": "2026-12-12T04:30:11.480Z"
+    },
+    {
+      "name": "quang-cao",
+      "dept": "Phòng Quảng cáo",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "saas-animation, ugc-thoi-trang, viet-han-ban-hang, tvc-san-pham",
+      "updated": "2026-12-12T04:31:15.627Z"
+    },
+    {
+      "name": "phim-tai-lieu",
+      "dept": "Phòng Phim & Tài liệu",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "quan-su-jp, phim-ai-flow-prompt, phan-tich-video-mau",
+      "updated": "2026-12-12T04:29:39.411Z"
+    },
+    {
+      "name": "verifier",
+      "dept": "Phòng Kiểm định",
+      "role": "verifier",
+      "model": "opus",
+      "status": "done",
+      "task": "Rà tiêu chí đạt và đường dẫn sau đợt 1",
+      "updated": "2026-12-12T04:42:43.394Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Chuẩn hóa kit nhóm talking-head",
+      "owner": "talking-head",
+      "status": "done",
+      "updated": "2026-12-12T08:12:46.387Z"
+    },
+    {
+      "id": "t2",
+      "title": "Chuẩn hóa kit nhóm y-te",
+      "owner": "y-te",
+      "status": "done",
+      "updated": "2026-12-12T08:12:46.491Z"
+    },
+    {
+      "id": "t3",
+      "title": "Chuẩn hóa kit nhóm quang-cao",
+      "owner": "quang-cao",
+      "status": "done",
+      "updated": "2026-12-12T08:12:46.596Z"
+    },
+    {
+      "id": "t4",
+      "title": "Chuẩn hóa kit nhóm phim-tai-lieu",
+      "owner": "phim-tai-lieu",
+      "status": "done",
+      "updated": "2026-12-12T08:12:46.700Z"
+    },
+    {
+      "id": "t5",
+      "title": "Kiểm định",
+      "owner": "verifier",
+      "status": "done",
+      "deps": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
+      "updated": "2026-12-12T08:12:46.803Z"
+    }
+  ],
+  "posts": [
+    {
+      "time": "2026-12-12T04:27:41.026Z",
+      "from": "lead",
+      "to": [
+        "talking-head",
+        "y-te",
+        "quang-cao",
+        "phim-tai-lieu"
+      ],
+      "type": "brief",
+      "text": "Đợt 1: chuẩn hóa kit theo ke-hoach.md"
+    },
+    {
+      "time": "2026-12-12T04:28:42.632Z",
+      "from": "talking-head",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "bat dau doc kit"
+    },
+    {
+      "time": "2026-12-12T04:29:30.843Z",
+      "from": "y-te",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "tu-van-hiem-muon xong, qua py_compile"
+    },
+    {
+      "time": "2026-12-12T04:29:39.338Z",
+      "from": "phim-tai-lieu",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Xong 3 kit, xem ket-qua-phim-tai-lieu.md"
+    },
+    {
+      "time": "2026-12-12T04:29:46.142Z",
+      "from": "quang-cao",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "saas-animation + ugc-thoi-trang xong, dang lam viet-han-ban-hang"
+    },
+    {
+      "time": "2026-12-12T04:30:11.404Z",
+      "from": "y-te",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "3 kit xong, báo cáo ket-qua-y-te.md"
+    },
+    {
+      "time": "2026-12-12T04:30:12.094Z",
+      "from": "talking-head",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "xong talking-head-ae (gop v3) va kobe-motion; bao cao ket-qua-talking-head.md"
+    },
+    {
+      "time": "2026-12-12T04:30:19.883Z",
+      "from": "quang-cao",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "viet-han-ban-hang xong, lam tvc-san-pham"
+    },
+    {
+      "time": "2026-12-12T04:31:15.554Z",
+      "from": "quang-cao",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "4 kit xong, xem ket-qua-quang-cao.md"
+    },
+    {
+      "time": "2026-12-12T04:33:59.059Z",
+      "from": "lead",
+      "to": [
+        "verifier"
+      ],
+      "type": "brief",
+      "text": "Đợt 2: kiểm định toàn bộ GĐ2 (chỉ đọc)"
+    },
+    {
+      "time": "2026-12-12T04:34:04.145Z",
+      "from": "verifier",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "Bắt đầu kiểm định GĐ2"
+    },
+    {
+      "time": "2026-12-12T04:39:25.802Z",
+      "from": "verifier",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "Xong kiểm cấu trúc kit, frontmatter, mất thông tin; đang kiểm code"
+    },
+    {
+      "time": "2026-12-12T04:42:43.311Z",
+      "from": "verifier",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Xong: 7 lỗi phải sửa (con trỏ mục 6b ugc, CLAUDE.md kit trong KET-HOP, tên kit cũ ở giao-tiep/HUONG-DAN-AI, assets_chung 3 kit, motion-physics-sfx kobe). Không mất luật; code compile qua. Báo cáo: ket-qua-verifier.md"
+    }
+  ],
+  "updated": "2026-12-12T08:12:47.018Z",
+  "finished": "2026-12-12T08:12:47.017Z",
+  "summary": "12 skill cùng khuôn trong skills/, INDEX.md, 8 lối vào mỏng; verifier bắt 7 lỗi con trỏ, lead đã sửa"
+}

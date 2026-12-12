@@ -89,7 +89,7 @@ Cột "Trạng thái": `chưa làm` / `đang làm` / `xong (đã kiểm)`.
 
 ### Giai đoạn 0: Nền móng và spike (cỡ S) | Trạng thái: xong (đã kiểm), còn 2 mục chưa đo: so với AE và xem cửa sổ bằng mắt
 Việc:
-1. **Kiểm kê hiệu ứng** trong `../phong-cach/*/lib/saas-lib.jsx`, `th-lib.jsx` (và `ui-dashboard.jsx`): liệt kê mọi hiệu ứng/thao tác AE đang dùng, ghi vào `KIEM-KE-HIEU-UNG.md`. Đây là danh sách tối thiểu cho giai đoạn 6.
+1. **Kiểm kê hiệu ứng** trong `../skills/*/lib/saas-lib.jsx`, `th-lib.jsx` (và `ui-dashboard.jsx`): liệt kê mọi hiệu ứng/thao tác AE đang dùng, ghi vào `KIEM-KE-HIEU-UNG.md`. Đây là danh sách tối thiểu cho giai đoạn 6.
 2. Dựng khung Electron + TypeScript + Vite + WebGPU. Ép chạy bằng RTX; app báo tên GPU đang dùng.
 3. Một khung RGBA16F 1080×1920 vẽ bằng WebGPU, Output Transform Rec.709, xuất PNG.
 4. Schema dự án v0 + validator + op `apply_ops` tối thiểu.

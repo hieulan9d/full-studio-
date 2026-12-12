@@ -1,6 +1,6 @@
 # Kế hoạch hệ thống hóa thư mục Full Studio
 
-Chốt ngày 2026-12-12. Trạng thái: **GĐ0, GĐ1 xong (2026-12-12)** (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
+Chốt ngày 2026-12-12. Trạng thái: **GĐ0, GĐ1, GĐ2 xong (2026-12-12)** (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
 
 ## 1. Quyết định đã chốt
 
@@ -74,7 +74,7 @@ Git: theo dõi file nhỏ (job.json, script, project.json, build_*.py); bỏ qua
 |---|---|---|
 | 0 | Commit thay đổi đang dở | xong (854a3f1, 312cb17) |
 | 1 | `projects/` + đưa dữ liệu sản xuất về | xong |
-| 2 | `phong-cach/` → `skills/` + lối vào mỏng | chưa |
+| 2 | `phong-cach/` → `skills/` + lối vào mỏng | xong (chưa commit lúc ghi) |
 | 3 | `assets/`, `templates/`, `archive/` | chưa |
 | 4 | Gọn `docs/` và tài liệu gốc | chưa |
 | 5 | (Tùy chọn) phần mềm vào `apps/` | chưa |
@@ -99,6 +99,8 @@ Phạm vi: khoảng 37 file nhắc `output/`, 15 file nhắc `canvas/exports`, `
 - **Đạt khi**: rà `output/<slug>`, `edit/projects`, `media/` (ngữ cảnh subagent) = 0.
 
 ### Giai đoạn 2: `phong-cach/` → `skills/` (chia team được)
+
+**Đã làm (2026-12-12):** 12 skill cùng khuôn, danh mục `skills/INDEX.md`; `talking-head-v3` gộp vào `talking-head-ae` (người dùng chốt), `tao-video-quan-su-jp`, `tvc-qc-san-pham`, `phim-ai-flow-prompt` chuyển thân vào `skills/`; 8 lối vào `.claude/skills/` chỉ còn `SKILL.md` mỏng; `CLAUDE.md` gốc thay các mục thể loại bằng bảng chọn skill. Báo cáo team + verifier: `docs/team-he-thong-hoa-gd2/`. Để lại: script mẫu `talking-head-ae/tools/v3/` còn đường dẫn cứng máy cũ; vài file được tài liệu nhắc nhưng chưa từng có trong repo (`safe_zone_9x16.py`…); chưa thử kích hoạt lối vào trong một phiên Claude mới.
 Phạm vi: 40 file / 102 chỗ nhắc `phong-cach/`, 9 skill trong `.claude/skills` trỏ sang kit.
 1. `git mv phong-cach skills` (một commit chỉ đổi tên, chưa sửa nội dung). `skills/_shared` để tạm, giai đoạn 3 xử lý.
 2. Thay toàn bộ `phong-cach/` → `skills/` trong: `CLAUDE.md`, `README.md`, `docs/`, `.claude/agents`, `.claude/skills`, `tool-edit/` (4 file tài liệu + 3 script), `mau/job.json`, bên trong các kit. Kiểm script có đường dẫn tương đối kiểu `../../phong-cach`.

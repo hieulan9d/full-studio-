@@ -1,0 +1,19 @@
+{
+  "name": "dinh-duong-chi-hau",
+  "ten": "Dinh dưỡng chị Hậu (AVPM Chi Hau)",
+  "phien_ban": "1.0.0",
+  "mo_ta": "Reel dọc một người dẫn xưng Hậu giải đáp một câu hỏi về bữa ăn hoặc nhãn thực phẩm, không bán hàng, không nhạc, không phụ đề.",
+  "nhan": [
+    "talking-head",
+    "y-te"
+  ],
+  "trang_thai": "chua-dung",
+  "cong_cu": [
+    "ffmpeg",
+    "flow"
+  ],
+  "assets_chung": [],
+  "loi_vao": null,
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

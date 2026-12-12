@@ -100,7 +100,7 @@ Khi thêm thư mục mã, **cập nhật sơ đồ này**.
 4. `NHAT-KY.md`: gần đây có gì đổi, có lỗi nào đang mở.
 5. Cần hiểu hệ thống rộng hơn (kit, canvas, voice, subagent): `../HUONG-DAN-AI.md`.
 
-Kit kiến thức hiệu ứng cần chuyển từ After Effects sang Tool Edit nằm ở `../phong-cach/` (`saas-animation`, `talking-head`).
+Kit kiến thức hiệu ứng cần chuyển từ After Effects sang Tool Edit nằm ở `../skills/` (`saas-animation`, `talking-head`).
 Kiểm kê hiệu ứng các kit đang dùng là việc đầu tiên của giai đoạn 0.
 
 **Cập nhật giao diện (2026-11-17):** phần mềm mở bằng **Trang chủ** (tạo/mở/quản lý dự án); toàn bộ giao diện bằng tiếng Việt có dấu; phím tắt đổi được ở **⚙ Cài đặt**; khung kéo/thu phóng được; có thanh đo âm lượng trái/phải; tab **Âm thanh** chứa thư mục SFX/nhạc do người dùng thêm, **AI chỉ dùng âm thanh trong các thư mục này** và mọi SFX AI gợi ý chờ duyệt. Chi tiết: `CHUC-NANG.md` F-80..F-86. AI không mở Trang chủ/Cài đặt; các route quản lý dự án và cài đặt là **chỉ giao diện**.

@@ -1,0 +1,13 @@
+{
+  "name": "saas-animation",
+  "ten": "SaaS Animation (After Effects)",
+  "phien_ban": "1.3.1",
+  "mo_ta": "Quảng cáo/giới thiệu phần mềm 15-30 giây, nền tối, giao diện kính, dựng bằng After Effects, ra 16:9 và 9:16 có nhạc và SFX.",
+  "nhan": ["quang-cao", "motion-graphics"],
+  "trang_thai": "da-chay-that",
+  "cong_cu": ["after-effects", "ffmpeg"],
+  "assets_chung": ["sfx", "ae-lib"],
+  "loi_vao": null,
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

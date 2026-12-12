@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const BASE = `http://127.0.0.1:${process.env.TOOL_EDIT_PORT ?? 17480}`;
-const KIT = resolve('..', 'phong-cach/talking-head/examples/foodtage');
+const KIT = resolve('..', 'skills/talking-head-ae/examples/foodtage');
 const A = resolve(KIT, 'assets');
 const OUT = resolve('out/gd6');
 mkdirSync(resolve(OUT, 'icons'), { recursive: true });

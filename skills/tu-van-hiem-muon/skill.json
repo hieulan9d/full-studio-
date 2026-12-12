@@ -1,0 +1,13 @@
+{
+  "name": "tu-van-hiem-muon",
+  "ten": "Tư vấn hiếm muộn",
+  "phien_ban": "1.0.0",
+  "mo_ta": "Reel dọc một người dẫn AI tư vấn hiếm muộn/phụ khoa, nền đồ hoạ y khoa động từ Flow, thẻ hook và phụ đề từ đang đọc.",
+  "nhan": ["talking-head", "y-te"],
+  "trang_thai": "da-chay-that",
+  "cong_cu": ["ffmpeg", "flow"],
+  "assets_chung": ["sfx"],
+  "loi_vao": ".claude/skills/video-tu-van-hiem-muon/SKILL.md",
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ugc-thoi-trang",
+  "ten": "UGC AI thời trang (một cú máy)",
+  "phien_ban": "1.0.0",
+  "mo_ta": "Video dọc 10-15 giây, một người mẫu AI nói và khoe sản phẩm thời trang, camera cố định, không chữ, giọng AI.",
+  "nhan": ["quang-cao", "thoi-trang", "ugc"],
+  "trang_thai": "dung-thu",
+  "cong_cu": ["flow", "voice-studio", "ffmpeg"],
+  "assets_chung": [],
+  "loi_vao": null,
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}

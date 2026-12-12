@@ -1,0 +1,13 @@
+{
+  "name": "phim-ai-flow-prompt",
+  "ten": "Phim AI: quy chuẩn prompt Flow",
+  "phien_ban": "1.0.0",
+  "mo_ta": "Quy chuẩn viết prompt Flow cho phim ngắn, drama gia đình và cổ trang: thời lượng, asset, camera, thoại, continuity.",
+  "nhan": ["phim"],
+  "trang_thai": "da-chay-that",
+  "cong_cu": ["flow"],
+  "assets_chung": [],
+  "loi_vao": ".claude/skills/phim-ai-flow-prompt/SKILL.md",
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "2026-12-12"
+}
