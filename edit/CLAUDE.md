@@ -48,4 +48,4 @@ Chưa tự tách nền / tạo hình AI; dò beat là ước lượng; xuất Ca
 - `../projects/dao-ly/_kich-ban/` có sẵn kịch bản tập 9–27 (từ chương 2–6 của sách), chưa làm gì trên canvas. Khi người dùng báo "làm tập N": chạy `python -X utf8 canvas-tools/new_ep.py N` để tạo `../projects/dao-ly/<hôm nay>_tapNN/`, rồi theo `canvas-tools/README.md` và `kien-thuc/dao-ly/PHONG-CACH-DAO-LY.md`. Danh sách và quy tắc: `../projects/dao-ly/_kich-ban/README.md`. Đối chiếu số điện thoại/luật với PDF trước khi đăng.
 
 ## Tổng hợp toàn hệ thống
-- **`../docs/HE-THONG-TONG-HOP.md`** (`docs/HE-THONG-TONG-HOP.md`): cách hoạt động và cách dùng cả 3 mắt xích (Infinity Studio, Voice Studio, vf), quy trình video USP sản phẩm, xuất CapCut, các bẫy đã gặp. Đọc khi làm việc mới hoặc ở máy mới.
+- **`../docs/apps/HE-THONG-TONG-HOP.md`** (`docs/apps/HE-THONG-TONG-HOP.md`): cách hoạt động và cách dùng cả 3 mắt xích (Infinity Studio, Voice Studio, vf), quy trình video USP sản phẩm, xuất CapCut, các bẫy đã gặp. Đọc khi làm việc mới hoặc ở máy mới.

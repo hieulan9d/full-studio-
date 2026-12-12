@@ -6,7 +6,7 @@ Hãy đọc mã hiện tại, triển khai và kiểm thử thay đổi cho plug
 
 **Quyết định thiết kế quan trọng nhất** — Mỗi khu vực cần một ảnh bối cảnh chuẩn có thể dùng lại. Các góc cùng nhìn thấy một phần căn nhà phải chia sẻ bằng chứng hình ảnh về phần đó. Chỉ chạy song song những tác vụ đã đủ ảnh tham chiếu. Khi có lỗi, giữ lại kết quả tốt và chạy lại đúng phần bị ảnh hưởng.
 
-Đọc trước `docs/HUONG-DAN-AI.md`, `canvas/CLAUDE.md` mục 8.3, `canvas/app/AGENTS.md` và các báo cáo trong `docs/team-ra-soat-canvas/`, `docs/team-sua-loi-cao/`. Kiểm tra Git, kể cả tệp chưa được theo dõi. Giữ nguyên thay đổi đang làm dở. Không ghi đè tài nguyên gốc. Chưa có yêu cầu chạy sinh media trả phí cho đợt này. Dùng dữ liệu có sẵn và mô phỏng provider trước.
+Đọc trước `docs/ai/HUONG-DAN-AI.md`, `canvas/CLAUDE.md` mục 8.3, `canvas/app/AGENTS.md` và các báo cáo trong `docs/team-ra-soat-canvas/`, `docs/team-sua-loi-cao/`. Kiểm tra Git, kể cả tệp chưa được theo dõi. Giữ nguyên thay đổi đang làm dở. Không ghi đè tài nguyên gốc. Chưa có yêu cầu chạy sinh media trả phí cho đợt này. Dùng dữ liệu có sẵn và mô phỏng provider trước.
 
 ## 2. Ca tái hiện có sẵn trên máy
 

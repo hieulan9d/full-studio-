@@ -115,7 +115,7 @@ Với `flow`/`muse` phải có: prompt 9:16, thời lượng clip (Flow Omni 1.2
 -
 ```
 
-Quy tắc viết prompt AI (rút từ lỗi thật, `docs/HUONG-DAN-AI.md` mục 6.1):
+Quy tắc viết prompt AI (rút từ lỗi thật, `docs/ai/HUONG-DAN-AI.md` mục 6.1):
 - Clip không lời: thêm `no speech, mouth closed, no talking, no text overlays, no captions`.
 - **Không** có trẻ em/bé trong prompt (Flow chặn).
 - **Không** viết chữ nêu tuổi/giới tính người ("young", "woman", "adult"): Flow từng chặn. Dùng "the model from the reference image".
@@ -136,7 +136,7 @@ Chỉ làm khi người dùng đã nói **rõ ràng là duyệt**.
    - Điền `credit.so_clip_ai_duoc_duyet` và `so_anh_ai_duoc_duyet` đúng bằng số người dùng đã duyệt. **Không được tạo vượt số này.**
 3. Mở Claude Code **tại thư mục gốc repo Full Studio** và ra lệnh:
    > "Làm video `<slug>` theo `projects/<khách>/<ngày>_<slug>/job.json`. Kịch bản đã duyệt. Gọi `tao-asset` rồi `edit`. Báo tôi khi xong hoặc khi có lỗi."
-4. Phiên này đọc `docs/HUONG-DAN-AI.md` rồi chạy subagent đúng thứ tự: `content` (đã làm xong ở bước 1, bỏ qua nếu kịch bản đã đủ) → `tao-asset` → `edit`. Subagent chỉ chạy được khi `trang_thai` đúng.
+4. Phiên này đọc `docs/ai/HUONG-DAN-AI.md` rồi chạy subagent đúng thứ tự: `content` (đã làm xong ở bước 1, bỏ qua nếu kịch bản đã đủ) → `tao-asset` → `edit`. Subagent chỉ chạy được khi `trang_thai` đúng.
 
 Vòng đời `trang_thai`: `moi` → `cho-duyet-kich-ban` → `da-duyet-kich-ban` → `da-tao-asset` → `dang-dung` → `cho-nguoi-dung-xem` → `xong` (lỗi thì `sua-loi` rồi quay lại dựng).
 
@@ -155,15 +155,15 @@ Vòng đời `trang_thai`: `moi` → `cho-duyet-kich-ban` → `da-duyet-kich-ban
 **Giọng đọc**: dùng node âm thanh trên canvas, model `omnivoice`, nhập lời **thẳng vào ô soạn** (không nối node văn bản vào, nếu không giọng đọc thừa "Văn bản 1"). Dùng đúng mã giọng người dùng chỉ định. Sau đó cắt lặng đầu/cuối, whisper nghe lại để lấy mốc từng chữ. Nhân bản giọng **chỉ khi chủ giọng đồng ý**.
 
 **Video/ảnh**:
-- Flow: **tạo trực tiếp trên Brave** bằng `node canvas/desktop/flow-cli.js` (không qua canvas), xem `docs/HUONG-DAN-AI.md` mục 6.1b. Canvas chỉ dùng cho Muse và giọng.
+- Flow: **tạo trực tiếp trên Brave** bằng `node canvas/desktop/flow-cli.js` (không qua canvas), xem `docs/ai/HUONG-DAN-AI.md` mục 6.1b. Canvas chỉ dùng cho Muse và giọng.
 - **Flow báo lỗi thì không dừng**: lệnh tự đóng Brave, mở lại, tạo lại (tối đa 2 lần). Chỉ dừng khi đăng nhập, captcha, "hoạt động bất thường", hết điểm; để người dùng xử lý.
 - Muse: `muse-image`, `muse-video`. **Tạo từng video một, tuần tự.**
 - Sinh theo **đợt nhỏ** (3 rồi 5–6 clip), mỗi clip ~1–2 phút. Không chạy hai tiến trình tạo cùng lúc. Đừng thu nhỏ/che cửa sổ Flow khi đang tạo.
 - Clip dùng ảnh tham chiếu thường có **khung 0 giây trắng**: cắt ~0,3 s đầu.
-- Lấy file ra đĩa bằng node **"Xuất file"** (xem `docs/HUONG-DAN-AI.md` mục 6.2). Nhận diện file bằng `nodeId`/`order`, không bằng tên.
+- Lấy file ra đĩa bằng node **"Xuất file"** (xem `docs/ai/HUONG-DAN-AI.md` mục 6.2). Nhận diện file bằng `nodeId`/`order`, không bằng tên.
 - Mỗi clip tạo xong: ghi `scenes[i].asset` (file, độ dài, `kiem`) vào `job.json`; clip lỗi/lệch thì tạo lại **đúng cảnh đó** (tăng `so_lan_tao`, cập nhật `credit`).
 
-Chi tiết sâu: `docs\HE-THONG-TONG-HOP.md` mục 4–5, `canvas\TICH-HOP-EDIT.md`.
+Chi tiết sâu: `docs\apps\HE-THONG-TONG-HOP.md` mục 4–5, `canvas\TICH-HOP-EDIT.md`.
 
 ---
 
@@ -246,19 +246,19 @@ Phát hiện lỗi sau khi giao: sửa **đúng cảnh lỗi**, không dựng l�
 | Tool Edit báo app chưa chạy | Nhờ người dùng mở `ToolEdit.exe` |
 | Thấy không có tool `mcp__tool-edit__*` | Phiên cũ không nạp thêm MCP: nhờ người dùng mở phiên mới trong thư mục gốc Full Studio và chấp nhận server |
 | AE treo mọi lệnh | Có hộp thoại trong AE: nhờ người dùng bấm OK |
-| Đường dẫn trong tài liệu gốc ghi `E:\antigravyti\...` không tồn tại | Đừng đoán: kiểm tra thực tế, xem `docs/CAI-DAT.md` mục 6 |
-| Lỗi môi trường khác | `docs\CAI-DAT.md` mục 9 |
+| Đường dẫn trong tài liệu gốc ghi `E:\antigravyti\...` không tồn tại | Đừng đoán: kiểm tra thực tế, xem `docs/getting-started/CAI-DAT.md` mục 6 |
+| Lỗi môi trường khác | `docs\getting-started\CAI-DAT.md` mục 9 |
 
 ---
 
 ## 11. Danh sách file cần biết
 
-- `docs\HUONG-DAN-AI.md` — hướng dẫn gốc của Full Studio (đọc đầu tiên ở phía Full Studio)
+- `docs\ai\HUONG-DAN-AI.md` — hướng dẫn gốc của Full Studio (đọc đầu tiên ở phía Full Studio)
 - `templates\job.json`, `templates\kich-ban-duyet.md` — mẫu bàn giao
 - `.claude\agents\content.md | tao-asset.md | edit.md` — 3 subagent
 - `skills\<kit>\PHONG-CACH.md`, `memory\` — phong cách + kinh nghiệm
 - `tool-edit\HUONG-DAN-SU-DUNG-AI.md` — dùng Tool Edit để dựng
 - `edit\CLAUDE.md` — dựng bằng `vf`
-- `docs\CAI-DAT.md`, `docs\HE-THONG-TONG-HOP.md` — cài đặt, chi tiết hệ thống
+- `docs\getting-started\CAI-DAT.md`, `docs\apps\HE-THONG-TONG-HOP.md` — cài đặt, chi tiết hệ thống
 
 Cập nhật file này khi Full Studio đổi quy trình (đặc biệt các nhãn "chưa dựng thử/thể loại thử" khi chúng đã chạy thật).

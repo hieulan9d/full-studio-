@@ -8,7 +8,7 @@ Rút ra từ 3 video trong `Downloads/talking head`:
 - **HD2** (25:33, tiếng Anh, kênh TomsProject): 3 animation kiểu Callaway trong AE — đường dẫn + viên thuốc chữ, danh sách gạch đầu dòng, thẻ kính HUD nằm **sau lưng người nói**.
 - **HD1** (50:50, tiếng Việt): quy trình edit talking head dọc trong DaVinci Resolve/Fusion — chữ hook to, chữ sau lưng người, icon bay, zoom giật, ánh sáng chuyển cảnh. Kỹ thuật được đổi sang AE ở mục 5.
 
-Luật chung khi dựng qua MCP (đặt tên layer, keyframe thay expression, precomp theo cảnh, easing, thứ tự làm, matchName hiệu ứng) **giữ nguyên như `docs/saas-ae-layer.md` mục 1**. Tài liệu này chỉ ghi phần riêng của talking head.
+Luật chung khi dựng qua MCP (đặt tên layer, keyframe thay expression, precomp theo cảnh, easing, thứ tự làm, matchName hiệu ứng) **giữ nguyên như `knowledge/nguon/saas-ae-layer.md` mục 1**. Tài liệu này chỉ ghi phần riêng của talking head.
 
 ---
 

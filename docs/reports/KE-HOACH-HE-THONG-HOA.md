@@ -1,6 +1,6 @@
 # Kế hoạch hệ thống hóa thư mục Full Studio
 
-Chốt ngày 2026-12-12. Trạng thái: **GĐ0–GĐ3 xong (2026-12-12)** (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
+Chốt ngày 2026-12-12. Trạng thái: **GĐ0–GĐ4 xong (2026-12-12)**, còn GĐ5 tùy chọn (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
 
 ## 1. Quyết định đã chốt
 
@@ -75,8 +75,8 @@ Git: theo dõi file nhỏ (job.json, script, project.json, build_*.py); bỏ qua
 | 0 | Commit thay đổi đang dở | xong (854a3f1, 312cb17) |
 | 1 | `projects/` + đưa dữ liệu sản xuất về | xong |
 | 2 | `phong-cach/` → `skills/` + lối vào mỏng | xong (8ac615b) |
-| 3 | `assets/`, `templates/`, `archive/` | xong |
-| 4 | Gọn `docs/` và tài liệu gốc | chưa |
+| 3 | `assets/`, `templates/`, `archive/` | xong (ddd6e38) |
+| 4 | Gọn `docs/` và tài liệu gốc | xong |
 | 5 | (Tùy chọn) phần mềm vào `apps/` | chưa |
 
 ### Giai đoạn 0: Dọn trạng thái git
@@ -140,6 +140,8 @@ Phạm vi: 21 file / 29 chỗ nhắc `_shared/`, 17 file / 22 chỗ nhắc `mau/
 - **Đạt khi**: rà `_shared/`, `mau/` = 0.
 
 ### Giai đoạn 4: Tài liệu
+
+**Đã làm (2026-12-12):** `docs/` chia thành `ai/` (HUONG-DAN-AI, giao-tiep-project-page), `getting-started/` (CAI-DAT), `apps/` (HE-THONG-TONG-HOP), `reports/` (kế hoạch này, báo cáo phim trường); thêm `docs/README.md` làm mục lục; sửa mọi chỗ trỏ tới (subagent, CLAUDE.md, README, edit/, skill). **Không** chuyển `docs/team-*` vào `docs/reports/team/`: Team UI (`serve.mjs` của skill `team`) chỉ đọc `docs/team-*`, chuyển đi thì mất lịch sử trên UI. `CLAUDE.md` gốc rút từ 9,8 KB còn 5,6 KB (thêm bản đồ repo, giữ đủ luật). Thêm `AGENTS.md` gốc trỏ về `CLAUDE.md`.
 1. `docs/` chia: `getting-started/` (CAI-DAT), `ai/` (HUONG-DAN-AI, standards, quy tắc tạo skill), `apps/` (HE-THONG-TONG-HOP, tài liệu canvas gốc nếu tách), `troubleshooting/`, `reports/`.
 2. `docs/team-*` → `docs/reports/team/` (gitignore `backup-src`, `*.json` đo đạc lớn). Sửa skill `team` không cần: nó nhận thư mục team bất kỳ; chỉ đổi quy ước trong `CLAUDE.md` là tạo ở `docs/reports/team/<việc>/`.
 3. `CLAUDE.md` gốc rút còn: đọc `docs/ai/HUONG-DAN-AI.md` → bảng định tuyến (thể loại → `skills/<tên>`) → quy tắc memory → nguồn tạo AI → chế độ team. Danh sách chi tiết chỉ ở `skills/INDEX.md`.

@@ -120,7 +120,7 @@ full-studio/
   launcher/                mã nguồn build ra FullStudio.exe
 ```
 
-**Lưu ý đường dẫn.** VoiceStudio là ứng dụng cài ngoài chạy tại cổng `:3900` (không nằm trong repo này). Một số tài liệu và script cũ còn ghi đường dẫn cứng theo máy gốc (`E:\antigravyti\infinite-canvas`, v.v.). Khi một đường dẫn trong tài liệu không tồn tại trên máy hiện tại, **đừng đoán**: kiểm tra thực tế hoặc hỏi người dùng. `docs/CAI-DAT.md` mục 6 nói cách đổi cấu hình theo máy. Tài nguyên dung lượng lớn hoặc có bản quyền riêng (như nhạc `audio/music` của SaaS hay `assets` của Foodtage) không nằm trong repo git công khai.
+**Lưu ý đường dẫn.** VoiceStudio là ứng dụng cài ngoài chạy tại cổng `:3900` (không nằm trong repo này). Một số tài liệu và script cũ còn ghi đường dẫn cứng theo máy gốc (`E:\antigravyti\infinite-canvas`, v.v.). Khi một đường dẫn trong tài liệu không tồn tại trên máy hiện tại, **đừng đoán**: kiểm tra thực tế hoặc hỏi người dùng. `docs/getting-started/CAI-DAT.md` mục 6 nói cách đổi cấu hình theo máy. Tài nguyên dung lượng lớn hoặc có bản quyền riêng (như nhạc `audio/music` của SaaS hay `assets` của Foodtage) không nằm trong repo git công khai.
 
 ---
 
@@ -247,7 +247,7 @@ Kết quả mỗi việc và cách agent xử lý:
 
 Gọi canvas bằng `edit/canvas-tools/cv.py` (`call(tên_tool, input)` tới `127.0.0.1:17371`). Token ở `%USERPROFILE%\.infinite-canvas\canvas-agent.json`, **không bao giờ đọc ra, in ra hay commit**. Tool chính: `canvas_get_state`, `canvas_apply_ops`, `canvas_generate_image|video|audio`, `canvas_create_node`, `canvas_run_generation`, `canvas_delete_nodes` (khoá `ids`). Danh sách đầy đủ: `canvas/app/canvas-agent/src/canvas/schemas.ts`. Kiểm tra nhanh Muse: `edit/canvas-tools/muse.py models|test "prompt"` (cần `MUSE2API_KEY` trong terminal).
 
-Quy tắc tạo clip (đã rút ra khi làm thật, chi tiết ở `docs/HE-THONG-TONG-HOP.md` mục 4.4):
+Quy tắc tạo clip (đã rút ra khi làm thật, chi tiết ở `docs/apps/HE-THONG-TONG-HOP.md` mục 4.4):
 - Clip không lời: thêm "no speech, mouth closed, no talking, no text overlays, no captions, no children".
 - Không đưa **trẻ em/bé** vào prompt (Flow chặn). Hình giải phẫu: không máu, không ghê.
 - Khoá sản phẩm bằng ảnh tham chiếu thật; chữ nhỏ trên bao bì vẫn dễ lệch, phải kiểm từng clip.
@@ -285,7 +285,7 @@ Công cụ mã nguồn mở `github.com/dieplai/cleanplate` (MIT, Rust CLI cần
 Chạy từ `edit/`: `python -X utf8 -m vf <lệnh>` (luôn có `-X utf8`). Sửa `projects/<tên>/project.json` rồi `vf check` **sau mỗi lần sửa**, `vf render`. Bảng lệnh và luật dựng đầy đủ ở `edit/CLAUDE.md`. Bẫy: clip nguồn đã dọc và canvas 1080×1920 thì **không** dùng `--vertical`.
 
 ### 7.3 CapCut
-`vf capcut <project> <tên> --audio none` tạo bản nháp từ một **bản nháp mẫu thật** (`TEMPLATE` trong `edit/vf/capcut.py`, mặc định là bản riêng của chủ repo, **không có trong repo**; xem `docs/CAI-DAT.md` mục 6). Không ghi đè bản nháp có sẵn, không sửa khi CapCut đang mở (chỉ sửa bản sao). Zoom chưa mang sang CapCut, track giọng còn thử nghiệm.
+`vf capcut <project> <tên> --audio none` tạo bản nháp từ một **bản nháp mẫu thật** (`TEMPLATE` trong `edit/vf/capcut.py`, mặc định là bản riêng của chủ repo, **không có trong repo**; xem `docs/getting-started/CAI-DAT.md` mục 6). Không ghi đè bản nháp có sẵn, không sửa khi CapCut đang mở (chỉ sửa bản sao). Zoom chưa mang sang CapCut, track giọng còn thử nghiệm.
 
 ### 7.4 B-roll cho talking head [chưa kiểm]
 Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`, giai đoạn `broll`, mục "B-roll / thay nền" trong `plan.md`. Việc dùng clip AI từ canvas làm B-roll được `skills/HUONG-DAN-KET-HOP.md` mục 3.3 nêu là điểm ghép giá trị, nhưng **chưa chạy thử trọn vẹn**. Quy tắc: người nói **giới thiệu** ý thì cho thấy mặt; người nói **mô tả hoặc kể ví dụ** thì cho xem hình.
@@ -320,7 +320,7 @@ Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`
 - Chưa có quy trình được duyệt cho nhạc nền talking head và cho SFX tiếng Việt.
 - Việc nối giọng Voice Studio vào kit After Effects, và chèn đoạn đồ hoạ SaaS vào video `vf`, **chưa chạy thử trọn vẹn**.
 - Talking head mới kiểm chứng với tiếng Anh. Chưa có video tiếng Việt, bộ font Việt, phong cách y tế chuẩn.
-- Có chỗ **tài liệu mâu thuẫn**: `edit/kien-thuc/muse-canvas.md` nói thư mục `muse2api` không có `src` và chạy từ `E:\antigravyti\infinite-canvas\muse2api\src`; `canvas/muse2api/INFINITY-STUDIO.md` và `docs/CAI-DAT.md` mục 4.6 (cập nhật 2026-11-15, mới hơn) nói `src/` đã nằm trong repo. Tin hai file mới hơn, nhưng kiểm tra thực tế trước khi dựa vào.
+- Có chỗ **tài liệu mâu thuẫn**: `edit/kien-thuc/muse-canvas.md` nói thư mục `muse2api` không có `src` và chạy từ `E:\antigravyti\infinite-canvas\muse2api\src`; `canvas/muse2api/INFINITY-STUDIO.md` và `docs/getting-started/CAI-DAT.md` mục 4.6 (cập nhật 2026-11-15, mới hơn) nói `src/` đã nằm trong repo. Tin hai file mới hơn, nhưng kiểm tra thực tế trước khi dựa vào.
 
 ---
 
@@ -328,8 +328,8 @@ Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`
 
 1. File này.
 2. Xác định **loại video** (mục 4) rồi đọc đúng kit theo bảng ở đó. Chỉ khi người dùng muốn **tạo thể loại mới từ video mẫu** thì đọc `skills/phan-tich-video-mau/` (mục 4.1); làm video thường thì không cần.
-3. Cần nguyên liệu AI: mục 6 ở trên, rồi `docs/HE-THONG-TONG-HOP.md` mục 4–5, `canvas/TICH-HOP-EDIT.md`, `edit/kien-thuc/muse-canvas.md`.
-4. Cần cài hoặc sửa lỗi môi trường: `docs/CAI-DAT.md` (mục 9 là bảng lỗi).
+3. Cần nguyên liệu AI: mục 6 ở trên, rồi `docs/apps/HE-THONG-TONG-HOP.md` mục 4–5, `canvas/TICH-HOP-EDIT.md`, `edit/kien-thuc/muse-canvas.md`.
+4. Cần cài hoặc sửa lỗi môi trường: `docs/getting-started/CAI-DAT.md` (mục 9 là bảng lỗi).
 5. Cần ghép các hệ thống với nhau: `skills/HUONG-DAN-KET-HOP.md`.
 6. Dòng `vf`/series: `edit/CLAUDE.md`, `edit/kien-thuc/`. Dựng GPU bằng Tool Edit: `tool-edit/HUONG-DAN-SU-DUNG-AI.md`.
 
