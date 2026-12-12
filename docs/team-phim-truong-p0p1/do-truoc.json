@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "api": "legacy",
+    "srcDir": "E:\\antigravyti\\full studio\\docs\\team-phim-truong-p0p1\\backup-src",
+    "providerDelayMs": 300,
+    "mapAspect": "16:9",
+    "cameras": 4,
+    "luu_y": "Provider GIẢ, trễ cố định 300ms (ca f: C2=900ms). Không có mạng/model thật; chất lượng ảnh KHÔNG được đo. Thời gian là đồng hồ thật của Node (±~10ms), chưa gồm thời gian vẽ canvas thật của trình duyệt (stub no-op) nên 'prep' bị đánh giá thấp.",
+    "at": "2026-12-12T03:22:00.851Z"
+  },
+  "rows": [
+    {
+      "luot": "a",
+      "mo_ta": "Lần đầu, sinh tất cả 4 góc",
+      "firstImageMs": 348,
+      "totalMs": 348,
+      "generateCalls": 4,
+      "reused": 0,
+      "lyTuong_calls": 4
+    },
+    {
+      "luot": "b",
+      "mo_ta": "Bấm sinh tất cả lần nữa, không đổi gì",
+      "firstImageMs": 359,
+      "totalMs": 359,
+      "generateCalls": 4,
+      "reused": 0,
+      "lyTuong_calls": 0
+    },
+    {
+      "luot": "c",
+      "mo_ta": "Chỉ sửa C2 (yaw+action) rồi sinh tất cả",
+      "firstImageMs": 357,
+      "totalMs": 357,
+      "generateCalls": 4,
+      "reused": 0,
+      "lyTuong_calls": 1,
+      "lan_goi_moi_goc": "1/1/1/1",
+      "nodes_anh_tren_canvas": 4
+    },
+    {
+      "luot": "d",
+      "mo_ta": "Bấm sinh tất cả 2 lần liên tiếp khi đang sinh (cùng đầu vào)",
+      "totalMs": 356,
+      "generateCalls": 8,
+      "reused": 0,
+      "lyTuong_calls": 4,
+      "maxInFlight": 8,
+      "nodes_anh_tren_canvas": 8,
+      "ghi_chu": "node trùng = số node ảnh > 4 (mỗi lần bấm thêm node mới vì camera chưa có generatedNodeId)"
+    },
+    {
+      "luot": "e",
+      "mo_ta": "Kéo C1 (yaw 45→200) khi ảnh cũ đang sinh",
+      "yaw_sau_khi_ket_thuc": 45,
+      "mat_chinh_sua_keo": true,
+      "anh_C1_gan_voi_camera_hien_hanh_khong_danh_dau_cu": true,
+      "ghi_chu": "mat_chinh_sua_keo=true: kết quả muộn ghi đè vị trí mới. Ảnh C1 sinh từ yaw=45 nhưng gắn vào camera yaw hiện hành (legacy không có inputKey/stale)."
+    },
+    {
+      "luot": "f",
+      "mo_ta": "C2 chậm 900ms, C3 lỗi, C1+C4 300ms ok",
+      "firstImageMs": 952,
+      "totalMs": 952,
+      "generateCalls": 4,
+      "so_anh_thanh_cong": 3,
+      "loi": "C3:LOI_GIA_LAP_C3",
+      "ghi_chu": "firstImageMs ≈ totalMs (≈900) nghĩa là ảnh nhanh chưa hiện sớm; lý tưởng ≈300ms"
+    }
+  ]
+}

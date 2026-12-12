@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "api": "new",
+    "srcDir": "E:\\antigravyti\\full studio\\canvas\\app\\plugins\\canvas\\ai-set\\src",
+    "providerDelayMs": 300,
+    "mapAspect": "16:9",
+    "cameras": 4,
+    "luu_y": "Provider GIẢ, trễ cố định 300ms (ca f: C2=900ms). Không có mạng/model thật; chất lượng ảnh KHÔNG được đo. Thời gian là đồng hồ thật của Node (±~10ms), chưa gồm thời gian vẽ canvas thật của trình duyệt (stub no-op) nên 'prep' bị đánh giá thấp.",
+    "at": "2026-12-12T03:32:05.769Z"
+  },
+  "rows": [
+    {
+      "luot": "a",
+      "mo_ta": "Lần đầu, sinh tất cả 4 góc",
+      "firstImageMs": 330,
+      "totalMs": 332,
+      "generateCalls": 4,
+      "reused": 0,
+      "lyTuong_calls": 4
+    },
+    {
+      "luot": "b",
+      "mo_ta": "Bấm sinh tất cả lần nữa, không đổi gì",
+      "firstImageMs": null,
+      "totalMs": 1,
+      "generateCalls": 0,
+      "reused": 4,
+      "lyTuong_calls": 0
+    },
+    {
+      "luot": "c",
+      "mo_ta": "Chỉ sửa C2 (yaw+action) rồi sinh tất cả",
+      "firstImageMs": 324,
+      "totalMs": 324,
+      "generateCalls": 1,
+      "reused": 3,
+      "lyTuong_calls": 1,
+      "lan_goi_moi_goc": "0/1/0/0",
+      "nodes_anh_tren_canvas": 4
+    },
+    {
+      "luot": "d",
+      "mo_ta": "Bấm sinh tất cả 2 lần liên tiếp khi đang sinh (cùng đầu vào)",
+      "totalMs": 328,
+      "generateCalls": 4,
+      "reused": 0,
+      "lyTuong_calls": 4,
+      "maxInFlight": 4,
+      "nodes_anh_tren_canvas": 4,
+      "ghi_chu": "bấm đúp được gộp theo khóa: nodes ảnh = 4, 4 lời gọi"
+    },
+    {
+      "luot": "e",
+      "mo_ta": "Kéo C1 (yaw 45→200) khi ảnh cũ đang sinh",
+      "yaw_sau_khi_ket_thuc": 200,
+      "mat_chinh_sua_keo": false,
+      "anh_C1_gan_voi_camera_hien_hanh_khong_danh_dau_cu": false,
+      "bản_cũ_C1": 1,
+      "ghi_chu": "mat_chinh_sua_keo=false: yaw kéo giữ nguyên; ảnh muộn của C1 vào previousViewNodeIds, không gắn làm view hiện hành"
+    },
+    {
+      "luot": "f",
+      "mo_ta": "C2 chậm 900ms, C3 lỗi, C1+C4 300ms ok",
+      "firstImageMs": 326,
+      "totalMs": 919,
+      "generateCalls": 4,
+      "so_anh_thanh_cong": 3,
+      "loi": "C3:LOI_GIA_LAP_C3",
+      "ghi_chu": "firstImageMs ≈ 300 (ảnh nhanh hiện sớm), totalMs ≈ 900 (chờ góc chậm); ảnh ok còn khi kết thúc"
+    },
+    {
+      "luot": "g",
+      "mo_ta": "Chỉ đổi lời thoại rồi sinh tất cả",
+      "firstImageMs": null,
+      "totalMs": 0,
+      "generateCalls": 0,
+      "reused": 4,
+      "lyTuong_calls": 0
+    },
+    {
+      "luot": "h",
+      "mo_ta": "Xem nhanh (buildQuickViewSheet)",
+      "totalMs": 31,
+      "generateCalls": 0,
+      "lyTuong_calls": 0
+    }
+  ]
+}

@@ -83,3 +83,8 @@ Khi người dùng muốn video quân sự/tàu ngầm/vũ khí tiếng Nhật c
 **dùng skill `tao-video-quan-su-jp`** (`.claude/skills/tao-video-quan-su-jp/`), đọc `references/van-phong-ja.md` trước khi viết kịch bản. Dự án nằm ở `E:\antigravyti\làm youtube\quân sự(JP)\`; đã làm video 01 (2026-12-09), nhạc nền mới chốt nguồn/phong cách, chưa dựng thử.
 
 Trả lời bằng tiếng Việt.
+
+## Chế độ team
+CHE-DO-TEAM: BAT
+Việc lớn chia được thành ≥2 phần độc lập → tự dùng skill `team` (không chờ người
+dùng gõ /team). Việc nhỏ, câu hỏi → làm bình thường.

@@ -1,0 +1,366 @@
+{
+  "goal": "Phim trường AI P0/P1: ảnh gắn đúng camera, hình học đúng tỉ lệ, dùng lại kết quả, ảnh chuẩn khu vực, xem nhanh",
+  "mode": "subagent",
+  "status": "done",
+  "started": "2026-12-12T03:17:37.980Z",
+  "members": [
+    {
+      "name": "lead",
+      "dept": "Ban điều phối",
+      "role": "coordinator",
+      "model": "opus",
+      "status": "done",
+      "task": "Chia việc, kiểm duyệt",
+      "updated": "2026-12-12T03:52:37.903Z"
+    },
+    {
+      "name": "loi-anh",
+      "dept": "Phòng Lõi dữ liệu",
+      "role": "worker",
+      "model": "opus",
+      "status": "done",
+      "task": "types, media, core/*",
+      "updated": "2026-12-12T03:28:36.389Z"
+    },
+    {
+      "name": "hinh-hoc",
+      "dept": "Phòng Hình học",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "spatial, geometry",
+      "updated": "2026-12-12T03:21:03.894Z"
+    },
+    {
+      "name": "kiem-thu",
+      "dept": "Phòng Kiểm thử",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "khung test + đo trước/sau",
+      "updated": "2026-12-12T03:32:29.559Z"
+    },
+    {
+      "name": "ca-mau",
+      "dept": "Phòng Phân tích cảnh",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "xác minh lỗi ca mẫu",
+      "updated": "2026-12-12T03:23:26.759Z"
+    },
+    {
+      "name": "giao-dien",
+      "dept": "Phòng Giao diện",
+      "role": "worker",
+      "model": "opus",
+      "status": "done",
+      "task": "studio-modal (đợt 2)",
+      "updated": "2026-12-12T03:39:35.834Z"
+    },
+    {
+      "name": "yeu-cau-ai",
+      "dept": "Phòng Lệnh AI",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "index.tsx (đợt 2)",
+      "updated": "2026-12-12T03:32:26.211Z"
+    },
+    {
+      "name": "verifier",
+      "dept": "Phòng Kiểm định",
+      "role": "verifier",
+      "model": "opus",
+      "status": "done",
+      "task": "rà soát (đợt 3)",
+      "updated": "2026-12-12T03:50:01.594Z"
+    },
+    {
+      "name": "tai-lieu",
+      "dept": "Phòng Tài liệu",
+      "role": "worker",
+      "model": "sonnet",
+      "status": "done",
+      "task": "hướng dẫn (đợt 3)",
+      "updated": "2026-12-12T03:41:58.650Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Lõi dữ liệu",
+      "owner": "loi-anh",
+      "status": "done",
+      "updated": "2026-12-12T03:29:09.156Z"
+    },
+    {
+      "id": "t2",
+      "title": "Hình học",
+      "owner": "hinh-hoc",
+      "status": "done",
+      "updated": "2026-12-12T03:29:09.257Z"
+    },
+    {
+      "id": "t3",
+      "title": "Khung test + đo trước",
+      "owner": "kiem-thu",
+      "status": "done",
+      "updated": "2026-12-12T03:29:09.360Z"
+    },
+    {
+      "id": "t4",
+      "title": "Phân tích ca mẫu",
+      "owner": "ca-mau",
+      "status": "done",
+      "updated": "2026-12-12T03:29:09.463Z"
+    },
+    {
+      "id": "t5",
+      "title": "Giao diện modal",
+      "owner": "giao-dien",
+      "deps": [
+        "t1",
+        "t2"
+      ],
+      "updated": "2026-12-12T03:40:07.268Z",
+      "status": "done"
+    },
+    {
+      "id": "t6",
+      "title": "aiSetRequest + nút nhanh",
+      "owner": "yeu-cau-ai",
+      "deps": [
+        "t1",
+        "t2"
+      ],
+      "updated": "2026-12-12T03:40:07.369Z",
+      "status": "done"
+    },
+    {
+      "id": "t7",
+      "title": "Test ca nghiệm thu + đo sau",
+      "owner": "kiem-thu",
+      "deps": [
+        "t1",
+        "t3"
+      ],
+      "updated": "2026-12-12T03:40:07.470Z",
+      "status": "done"
+    },
+    {
+      "id": "t8",
+      "title": "Rà soát",
+      "owner": "verifier",
+      "deps": [
+        "t5",
+        "t6",
+        "t7"
+      ],
+      "updated": "2026-12-12T03:52:37.687Z",
+      "status": "done"
+    },
+    {
+      "id": "t9",
+      "title": "Tài liệu",
+      "owner": "tai-lieu",
+      "deps": [
+        "t5",
+        "t6"
+      ],
+      "updated": "2026-12-12T03:52:37.796Z",
+      "status": "done"
+    }
+  ],
+  "posts": [
+    {
+      "time": "2026-12-12T03:17:39.924Z",
+      "from": "lead",
+      "to": [
+        "loi-anh",
+        "hinh-hoc",
+        "kiem-thu",
+        "ca-mau"
+      ],
+      "type": "brief",
+      "text": "Đợt 1 bắt đầu, xem ke-hoach.md"
+    },
+    {
+      "time": "2026-12-12T03:19:25.999Z",
+      "from": "kiem-thu",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "bat dau doc ke-hoach + backup-src"
+    },
+    {
+      "time": "2026-12-12T03:21:03.786Z",
+      "from": "hinh-hoc",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Xong geometry.ts, spatial.ts, test 13 ca PASS, tsc sach, sua ca ai-set-cone.py"
+    },
+    {
+      "time": "2026-12-12T03:22:29.278Z",
+      "from": "kiem-thu",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Khung test + bench xong; do-truoc.md/json, ket-qua-kiem-thu.md. Cu: 4/0->4 goi, 1 goc sua->4 goi, bam dup 8 goi"
+    },
+    {
+      "time": "2026-12-12T03:22:31.010Z",
+      "from": "loi-anh",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "Đã đọc mã + xác minh provider (muse2api: ảnh tối đa 4 ref, báo lỗi nếu >4; Muse video chỉ first_frame; Flow video >2 ảnh tự chuyển reference). Bắt đầu viết types + core."
+    },
+    {
+      "time": "2026-12-12T03:22:32.332Z",
+      "from": "ca-mau",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "Da trich khung + xem xong: tranh co o s5b (22-28s) nhung khong o s6/s7 (34-40s); tui kem doi kieu/mat o f5b; chuan bi viet bao cao"
+    },
+    {
+      "time": "2026-12-12T03:23:26.678Z",
+      "from": "ca-mau",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Xong ket-qua-ca-mau.md + khung trong ca-mau/"
+    },
+    {
+      "time": "2026-12-12T03:27:34.771Z",
+      "from": "loi-anh",
+      "to": [
+        "lead"
+      ],
+      "type": "question",
+      "text": "types/core/image-io/media xong, file của tôi tsc sạch. Còn lỗi ở spatial.ts (không phải file của tôi): AiSetCamera.uid bắt buộc nên createDefaultCameras/sanitizeRequestCameras thiếu uid. Cần sửa 2 dòng: import { newCameraUid } from './core/identity'; thêm uid: newCameraUid() (sanitize: uid: item.uid || newCameraUid(), kèm dialogue/sceneState). Lead hoặc giao-dien sửa ở đợt 2."
+    },
+    {
+      "time": "2026-12-12T03:28:36.306Z",
+      "from": "loi-anh",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Xong. Báo cáo: ket-qua-loi-anh.md. File của tôi tsc sạch; còn lỗi spatial.ts (uid) + modal/index (đổi API) đã liệt kê."
+    },
+    {
+      "time": "2026-12-12T03:29:09.882Z",
+      "from": "lead",
+      "to": [
+        "giao-dien",
+        "yeu-cau-ai",
+        "kiem-thu"
+      ],
+      "type": "brief",
+      "text": "Đợt 2: nối API mới vào modal/index, test nghiệm thu + đo sau. Lead đã thêm uid vào spatial createDefaultCameras/sanitizeRequestCameras."
+    },
+    {
+      "time": "2026-12-12T03:30:11.214Z",
+      "from": "giao-dien",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "Bat dau doc ke-hoach va studio-modal.tsx"
+    },
+    {
+      "time": "2026-12-12T03:30:23.805Z",
+      "from": "kiem-thu",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "Dot 2 bat dau: viet nghiem-thu.test.ts"
+    },
+    {
+      "time": "2026-12-12T03:32:26.106Z",
+      "from": "yeu-cau-ai",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "index.tsx xong, tsc 0 loi; bao cao ket-qua-yeu-cau-ai.md"
+    },
+    {
+      "time": "2026-12-12T03:32:29.449Z",
+      "from": "kiem-thu",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Dot 2 xong: 20/20 ca nghiem-thu PASS, bench do-sau.md|json, toan bo run.mjs 0 loi"
+    },
+    {
+      "time": "2026-12-12T03:39:35.733Z",
+      "from": "giao-dien",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "studio-modal.tsx xong: tsc 0 loi, build ok. Bao cao ket-qua-giao-dien.md (can lead: them quickViewNodeId vao types)"
+    },
+    {
+      "time": "2026-12-12T03:40:07.774Z",
+      "from": "lead",
+      "to": [
+        "verifier",
+        "tai-lieu"
+      ],
+      "type": "brief",
+      "text": "Đợt 3: rà soát + tài liệu. Lead đã thêm quickViewNodeId vào types, selectedCameraId dùng uid; tsc/build/test sạch."
+    },
+    {
+      "time": "2026-12-12T03:40:45.332Z",
+      "from": "verifier",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "Bắt đầu kiểm định: đọc kế hoạch, diff backup-src vs ai-set/src"
+    },
+    {
+      "time": "2026-12-12T03:41:58.566Z",
+      "from": "tai-lieu",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Xong 4 file tai lieu ai-set, esbuild OK"
+    },
+    {
+      "time": "2026-12-12T03:45:05.274Z",
+      "from": "verifier",
+      "to": [
+        "lead"
+      ],
+      "type": "progress",
+      "text": "tsc 0 lỗi, test 3 file pass. Đã rà host + media + index; đang viết test tạm tái hiện race (index ghi đè cameras, kết quả muộn khi đổi dự án)"
+    },
+    {
+      "time": "2026-12-12T03:50:01.512Z",
+      "from": "verifier",
+      "to": [
+        "lead"
+      ],
+      "type": "done",
+      "text": "Xong: CAO 2, VỪA 4, THẤP 10. CAO: update_node tại chỗ giữ storageKey cũ (reload ra ảnh cũ nhưng khóa mới); index.tsx ghi đè cameras bằng liveCameras. Xem ket-qua-verifier.md"
+    }
+  ],
+  "updated": "2026-12-12T03:52:38.009Z",
+  "finished": "2026-12-12T03:52:38.008Z",
+  "summary": "P0/P1 xong: uid ổn định, trạng thái góc, dùng lại theo inputKey, gộp yêu cầu trùng, hiện sớm, chống kết quả muộn, hình học theo tỉ lệ, Follow chọn điểm đầu, thoại/im lặng, ảnh chuẩn khu vực, Xem nhanh. Verifier 2 CAO + 4 VỪA, lead sửa 2 CAO + 3 VỪA. tsc/build/23 test sạch; chưa chạy model thật."
+}
