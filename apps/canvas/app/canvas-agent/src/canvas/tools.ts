@@ -45,7 +45,7 @@ function loadVideoStitchModule(): VideoStitchModule {
         path.resolve(here, "../../../../desktop/video-stitch.js"),
         path.resolve(here, "../../../desktop/video-stitch.js"),
         path.resolve(here, "../../../app.asar/desktop/video-stitch.js"),
-        path.resolve(process.cwd(), "canvas/desktop/video-stitch.js"),
+        path.resolve(process.cwd(), "apps/canvas/desktop/video-stitch.js"),
         path.resolve(process.cwd(), "../../desktop/video-stitch.js"),
     ];
     const hit = candidates.find((candidate) => fs.existsSync(candidate));

@@ -1,0 +1,12 @@
+{
+  "out": "E:/XUAT-VIDEO/AI/projects/vo-chong-quen-ky-niem/vo-chong-quen-ky-niem_v2.mp4",
+  "fps": 24,
+  "size": "1280x720",
+  "delogo": true,
+  "segments": [
+    {"name": "D1",  "file": "E:/XUAT-VIDEO/AI/projects/Canvas-vo-han-9/Van-ban-1-Anh-1-Van-ban-1-O_id6iscc1.mp4", "start": 0, "end": 11.2},
+    {"name": "D2a", "file": "E:/XUAT-VIDEO/AI/projects/Canvas-vo-han-9/Van-ban-1-Anh-1-Van-ban-1-O_hu3i4abp.mp4", "start": 0.0417},
+    {"name": "D2b", "file": "E:/XUAT-VIDEO/AI/projects/Canvas-vo-han-9/Van-ban-1-Anh-1-Khung-dau-D2b_mjbaqqdn.mp4", "start": 0.0417},
+    {"name": "D3",  "file": "E:/XUAT-VIDEO/AI/projects/Canvas-vo-han-9/Van-ban-1-Anh-1-Anh-2-Van-ba_zl0bcdbt.mp4", "start": 0.0417}
+  ]
+}

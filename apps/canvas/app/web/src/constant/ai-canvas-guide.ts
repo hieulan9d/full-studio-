@@ -52,7 +52,7 @@ Bản đầy đủ (có ví dụ MCP/curl/Python/CLI): http://127.0.0.1:3100/huo
 
 ## 6. CLI batch & tăng tốc không gian tùy chọn
 - Script nằm trong \`<canvas>/desktop/\`: \`flow-cli.js\`, \`gemini-driver.js\`, \`ai-batch.js\`, \`video-stitch.js\` (ghép One-Take \`.mp4\` trong ~1s).
-- CLI đóng dấu nón camera & biên dịch prompt Phim trường AI (\`< 40ms\`, không cần trình duyệt): \`python canvas/scripts/ai-set-cone.py --map <map.png> --out-dir <dir> --preset <interior|military|exterior> --cameras-json <json_or_file>\`.
+- CLI đóng dấu nón camera & biên dịch prompt Phim trường AI (\`< 40ms\`, không cần trình duyệt): \`python apps/canvas/scripts/ai-set-cone.py --map <map.png> --out-dir <dir> --preset <interior|military|exterior> --cameras-json <json_or_file>\`.
 - File xuất mặc định lưu tại \`E:\\XUAT-VIDEO\\AI\`.
 
 ## 7. Quy tắc an toàn prompt & credit
@@ -68,9 +68,9 @@ Cả **8 plugin cục bộ** đều tự động bật sẵn; AI tạo trực ti
 - **Khi nào dùng \`ai-set:studio\` vs \`director-desk:studio\`**: Dùng **\`ai-set:studio\`** cho cảnh đi xuyên nhiều phòng / boong tàu / khu phố hoặc đổi nhiều góc máy cần khóa cứng kiến trúc–phương hướng 100% và bắn song song siêu tốc (\`0ms\` Canvas 2D, không WebGL). Dùng **\`director-desk:studio\`** khi cần uốn khớp xương pose 3D chi tiết hoặc xoay nền 360° trong 1 cảnh đơn lẻ (có nút chuyển 1 góc từ \`ai-set:studio\` sang \`director-desk:studio\`).
 - **Quy trình One-Take Tốc Độ Cao Song Song (4 Đợt ~2.5 phút)**:
   1. **Đợt 1 (Song song)**: Tạo ảnh **Bản đồ 3D Cutaway** (không trần, rõ cửa thông phòng, Bắc ở trên, 0 người) + ảnh **Nhân vật** cùng lúc.
-  2. **Đợt 2 (Song song)**: Đặt \`metadata.aiSetRequest\` trên \`ai-set:studio\` (hoặc chạy \`python canvas/scripts/ai-set-cone.py\` đóng dấu nón đỏ \`cone_C1..CN.png\` trong ~15–40ms) rồi bắn **song song tất cả ảnh khung chốt \`F1..FN\`** (\`references: [cleanMap, coneMap, char]\`).
+  2. **Đợt 2 (Song song)**: Đặt \`metadata.aiSetRequest\` trên \`ai-set:studio\` (hoặc chạy \`python apps/canvas/scripts/ai-set-cone.py\` đóng dấu nón đỏ \`cone_C1..CN.png\` trong ~15–40ms) rồi bắn **song song tất cả ảnh khung chốt \`F1..FN\`** (\`references: [cleanMap, coneMap, char]\`).
   3. **Đợt 3 (Song song)**: Bắn **song song tất cả các chặng Video Flow \`frames\`** (\`[F1, F2]\`, \`[F2, F3]\`...) cùng lúc.
-  4. **Đợt 4 (1 giây)**: Gọi MCP \`canvas_stitch_videos\` (hoặc \`POST http://127.0.0.1:17371/api/stitch-videos\` / \`node canvas/desktop/video-stitch.js\`) tự cắt frame trùng điểm nối và ghép thành **1 file \`.mp4\` One-Take liền mạch**!
+  4. **Đợt 4 (1 giây)**: Gọi MCP \`canvas_stitch_videos\` (hoặc \`POST http://127.0.0.1:17371/api/stitch-videos\` / \`node apps/canvas/desktop/video-stitch.js\`) tự cắt frame trùng điểm nối và ghép thành **1 file \`.mp4\` One-Take liền mạch**!
 - **\`markdown:doc\`** (Tài liệu Markdown / Bảng phân cảnh, \`480x420\`): \`metadata: { content }\`. Hỗ trợ bảng, checklist, heading và xuất \`resource\` văn bản để nối sang node sinh ảnh/video.
 - **\`svg:vector\`** (Sơ đồ Vector SVG, \`520x360\`): \`metadata: { content: "<svg ...>...</svg>" }\`. Có nút **📸 Xuất PNG** 2× tạo node Ảnh nối sẵn.
 - **\`html:render\`** (Thẻ HTML / Infographic tương tác, \`560x400\`): \`metadata: { content: "<!doctype html>..." }\`. Có nút **Tương tác ⇄ Di chuyển** & **📸 Xuất PNG** 2×.

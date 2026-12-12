@@ -17,6 +17,7 @@ Thêm skill mới: chạy quy trình `phan-tich-video-mau/`, rồi sao khuôn t�
 | [`ugc-thoi-trang`](ugc-thoi-trang/) | UGC AI một cú máy: người mẫu AI nói + khoe sản phẩm, không chữ | quang-cao, thoi-trang, ugc | dựng thử (1 lần) | Flow Omni + Voice Studio | (không) |
 | [`quan-su-jp`](quan-su-jp/) | YouTube quân sự tiếng Nhật 10–20 phút, giọng AI, tư liệu DVIDS | tai-lieu, motion-graphics | đã làm video 01 | ffmpeg + Muse + Voice Studio | `tao-video-quan-su-jp` |
 | [`phim-ai-flow-prompt`](phim-ai-flow-prompt/) | Quy chuẩn viết prompt Flow cho phim ngắn, drama, cổ trang | phim | đã dùng | Flow | `phim-ai-flow-prompt` |
+| [`phim-truong-one-take`](phim-truong-one-take/) | Cảnh phim AI một cú máy liền qua nhiều phòng: ảnh chuẩn khu vực, nối khung, QC cú cắt/thoại, ghép xóa sao | phim, one-take | dựng thử (1 cảnh) | Flow (canvas) + ffmpeg | `phim-truong-one-take` |
 | [`phan-tich-video-mau`](phan-tich-video-mau/) | Công cụ: phân tích video mẫu để tạo skill mới (`tools/refkit.py`) | tao-skill | đã chạy thật | — | (không, đọc theo CLAUDE.md gốc) |
 
 Trạng thái chính xác và công cụ cần: xem `skill.json` của từng skill. Đầu ra video: `projects/<khách>/<ngày>_<slug>/` (xem `projects/README.md`).

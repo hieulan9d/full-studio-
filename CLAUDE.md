@@ -35,6 +35,7 @@ Trước khi làm: đọc `PHONG-CACH.md` → `memory/` → `AGENTS.md` của sk
 | UGC AI một cú máy: người mẫu AI nói + khoe sản phẩm, không chữ | `skills/ugc-thoi-trang/` (bẫy Flow ở mục 6b `AGENTS.md`) |
 | Quân sự tiếng Nhật cho YouTube (giọng AI, tư liệu DVIDS, phụ đề Nhật) | `skills/quan-su-jp/` (đọc `knowledge/van-phong-ja.md` trước; dự án ở `E:\antigravyti\làm youtube\quân sự(JP)\`) |
 | Viết prompt Flow cho phim ngắn, drama gia đình, cổ trang | `skills/phim-ai-flow-prompt/` |
+| Cảnh phim AI liền một cú máy qua nhiều phòng (one-take), giữ đúng bố cục, đồ vật, mặt nhân vật | `skills/phim-truong-one-take/` (`knowledge/bai-hoc.md` bắt buộc; công cụ `tools/qc_clip.py`, `ghep.py`) |
 | Video giải thích nhiều cảnh + giọng đọc, nhiều tập (series Đạo lý, USP) | `apps/edit/` (lệnh `vf`, xem `apps/edit/CLAUDE.md`) |
 
 **Tạo thể loại MỚI từ video mẫu** (việc riêng, chỉ khi người dùng muốn thêm thể loại / hỏi "video này làm thế nào"): đọc `skills/phan-tich-video-mau/AGENTS.md` (mức giống 1–4, `refkit.py analyze`, 4 lượt xem, `knowledge/ref-notes.md`), rồi tạo `skills/<tên>/` từ `templates/skill/` và thêm dòng vào `skills/INDEX.md` và bảng trên. Làm video thường thì không chạy bước này.

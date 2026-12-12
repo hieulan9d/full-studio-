@@ -1,0 +1,13 @@
+{
+  "name": "phim-truong-one-take",
+  "ten": "Phim trường AI: cảnh liền mạch nhiều phòng",
+  "phien_ban": "0.1.0",
+  "mo_ta": "Làm cảnh phim AI một cú máy (one-take) đi qua nhiều phòng bằng Flow, giữ đúng bố cục nhà, đồ vật và mặt nhân vật; ghép nhiều clip 15 s thành một cảnh liền.",
+  "nhan": ["phim", "one-take", "continuity"],
+  "trang_thai": "dung-thu",
+  "cong_cu": ["flow", "canvas", "ffmpeg", "faster-whisper", "opencv"],
+  "assets_chung": [],
+  "loi_vao": ".claude/skills/phim-truong-one-take/SKILL.md",
+  "dau_ra": "E:/XUAT-VIDEO/AI/projects/<slug>/<slug>_vN.mp4 ; dự án khách: projects/<khách>/<ngày>_<slug>/",
+  "cap_nhat": "2026-12-12"
+}
