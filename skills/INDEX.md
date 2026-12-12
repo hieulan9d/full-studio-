@@ -1,7 +1,7 @@
 # Danh mục skill sản xuất video (`skills/`)
 
 Mỗi thư mục là một gói độc lập theo cùng khuôn: `skill.json` (thông tin máy đọc), `PHONG-CACH.md` (đọc đầu tiên), `memory/` (đọc trước, ghi sau mỗi video), `AGENTS.md` (quy trình), `knowledge/`, `tools/`, `templates/`, `CHANGELOG.md`.
-Lối vào để Claude Code tự kích hoạt nằm ở `.claude/skills/<tên-lối-vào>/SKILL.md` (chỉ trỏ về đây). Tài nguyên dùng chung: `_shared/` (sfx, ae-lib, standards).
+Lối vào để Claude Code tự kích hoạt nằm ở `.claude/skills/<tên-lối-vào>/SKILL.md` (chỉ trỏ về đây). Tài nguyên dùng chung: `../assets/` (sfx, ae-lib, standards).
 Thêm skill mới: chạy quy trình `phan-tich-video-mau/`, rồi sao khuôn từ một kit có sẵn; nhớ thêm một dòng vào bảng dưới.
 
 | Skill | Video gì | Nhãn | Trạng thái | Dựng bằng | Lối vào `.claude/skills/` |

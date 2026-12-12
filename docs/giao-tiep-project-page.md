@@ -130,7 +130,7 @@ Quy tắc viết prompt AI (rút từ lỗi thật, `docs/HUONG-DAN-AI.md` mục
 Chỉ làm khi người dùng đã nói **rõ ràng là duyệt**.
 
 1. Đặt file kịch bản đã duyệt vào: `projects\<khách>\<ngày>_<slug>\script\kich-ban-duyet.md` (trong thư mục gốc repo Full Studio).
-2. Tạo `projects\<khách>\<ngày>_<slug>\job.json` từ mẫu `mau\job.json` (điền `brief`, `the_loai`, `kit`, `scenes[]`). Đặt `trang_thai = "da-duyet-kich-ban"`. Với talking head, ghi thêm `kich_ban.hook_da_chon` (A/B/C) theo lựa chọn của người dùng.
+2. Tạo `projects\<khách>\<ngày>_<slug>\job.json` từ mẫu `templates\job.json` (điền `brief`, `the_loai`, `kit`, `scenes[]`). Đặt `trang_thai = "da-duyet-kich-ban"`. Với talking head, ghi thêm `kich_ban.hook_da_chon` (A/B/C) theo lựa chọn của người dùng.
    - `the_loai`/`kit` hợp lệ: `saas` → `skills/saas-animation`; `talking-head` → `skills/talking-head-ae`; `giai-thich-vf` → `edit`. `ugc-thoi-trang` → `skills/ugc-thoi-trang`; `viet-han` → `skills/viet-han-ban-hang`; loại khác: thư mục skill theo `skills/INDEX.md`.
    - Mỗi cảnh trong `scenes[]` dùng khoá: `id, bat_dau_giay, ket_thuc_giay, noi_dung, loi_doc, chu_tren_man_hinh, nguon_asset, prompt_ai, model, anh_tham_chieu, thoi_luong_clip_giay`.
    - Điền `credit.so_clip_ai_duoc_duyet` và `so_anh_ai_duoc_duyet` đúng bằng số người dùng đã duyệt. **Không được tạo vượt số này.**
@@ -254,7 +254,7 @@ Phát hiện lỗi sau khi giao: sửa **đúng cảnh lỗi**, không dựng l�
 ## 11. Danh sách file cần biết
 
 - `docs\HUONG-DAN-AI.md` — hướng dẫn gốc của Full Studio (đọc đầu tiên ở phía Full Studio)
-- `mau\job.json`, `mau\kich-ban-duyet.md` — mẫu bàn giao
+- `templates\job.json`, `templates\kich-ban-duyet.md` — mẫu bàn giao
 - `.claude\agents\content.md | tao-asset.md | edit.md` — 3 subagent
 - `skills\<kit>\PHONG-CACH.md`, `memory\` — phong cách + kinh nghiệm
 - `tool-edit\HUONG-DAN-SU-DUNG-AI.md` — dùng Tool Edit để dựng

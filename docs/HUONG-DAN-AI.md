@@ -33,7 +33,7 @@ Hiện có các loại video sau (mỗi loại một kit kiến thức hoặc sk
 
 Danh mục đầy đủ (nhãn, trạng thái, công cụ): **`skills/INDEX.md`**. Mỗi skill cùng khuôn: `skill.json`, `PHONG-CACH.md`, `memory/`, `AGENTS.md`, `knowledge/`, `tools/`, `templates/`. Đọc `PHONG-CACH.md` → `memory/` → `AGENTS.md`.
 
-Hai kit After Effects (`saas-animation` và `talking-head-ae`) **khác nhau, đừng nhầm**. Chúng dùng chung thư viện `skills/_shared/ae-lib/saas-lib.jsx` (qua shim tại `lib/saas-lib.jsx`) nhưng luật, hiệu ứng và quy trình khác nhau.
+Hai kit After Effects (`saas-animation` và `talking-head-ae`) **khác nhau, đừng nhầm**. Chúng dùng chung thư viện `assets/ae-lib/saas-lib.jsx` (qua shim tại `lib/saas-lib.jsx`) nhưng luật, hiệu ứng và quy trình khác nhau.
 
 Ngoài các kit trên còn có:
 - `edit/` (lệnh `vf`, ffmpeg): **video giải thích nhiều cảnh + giọng đọc, nhiều tập** (series "Đạo lý", video USP sản phẩm), không cần After Effects.
@@ -72,7 +72,7 @@ Bản kịch bản gửi duyệt phải có: hook, lời đọc, danh sách cả
 
 **Đã có (viết ngày 2026-11-15, chưa chạy thử trên video thật):**
 - Ba subagent: `.claude/agents/content.md`, `tao-asset.md`, `edit.md` (mỗi cái tự kiểm trạng thái trong `job.json` trước khi chạy).
-- Mẫu `mau/job.json` (file trạng thái mỗi video: brief, cảnh, asset, lỗi, nhật ký) và `mau/kich-ban-duyet.md` (bản người dùng duyệt).
+- Mẫu `templates/job.json` (file trạng thái mỗi video: brief, cảnh, asset, lỗi, nhật ký) và `templates/kich-ban-duyet.md` (bản người dùng duyệt).
 - Luồng điều phối ở `CLAUDE.md` thư mục gốc.
 
 Vòng đời `job.json.trang_thai`: `moi` → `cho-duyet-kich-ban` → `da-duyet-kich-ban` → `da-tao-asset` → `dang-dung` → `cho-nguoi-dung-xem` → `xong`; có lỗi thì `sua-loi` rồi quay lại dựng. **Phiên chính (quản lý) chỉ chuyển sang `da-duyet-kich-ban` sau khi người dùng nói rõ là duyệt.** Subagent chỉ chạy được khi đúng trạng thái.
@@ -98,7 +98,9 @@ full-studio/
   .claude/
     agents/                3 subagent: content.md, tao-asset.md, edit.md
     skills/                lối vào mỏng để tự kích hoạt (SKILL.md trỏ về skills/<tên>/) + skill chung (hyperframes, remotion, ps…)
-  mau/                     mẫu job.json và kich-ban-duyet.md
+  assets/                  tài nguyên dùng chung giữa các skill: sfx/ (27 SFX), ae-lib/saas-lib.jsx, standards/motion-physics-sfx.md, music/ (README)
+  templates/               khuôn: job.json, kich-ban-duyet.md, project/, skill/
+  archive/                 bản cũ, log cũ
   projects/                dự án video: <khách>/<ngày>_<slug>/ (xem projects/README.md)
   canvas/                  Infinity Studio: tạo ảnh/video AI + voice
     app/ desktop/ flow-canvas/   giao diện, vỏ Electron, script Flow/Gemini
@@ -112,7 +114,6 @@ full-studio/
     HUONG-DAN-SU-DUNG-AI.md  hướng dẫn AI dựng video bằng Tool Edit
     HUONG-DAN-AI.md          hướng dẫn phát triển/sửa phần mềm Tool Edit
   skills/                  các skill sản xuất video, mỗi skill một gói (danh mục: INDEX.md)
-    _shared/                 tài nguyên dùng chung: audio/sfx/, standards/motion-physics-sfx.md, ae-lib/saas-lib.jsx
     HUONG-DAN-KET-HOP.md     cách ghép full-studio với các kit
     saas-animation/  talking-head-ae/  kobe-motion/  tu-van-hiem-muon/  hang-thu-pharma/  dinh-duong-chi-hau/
     viet-han-ban-hang/  tvc-san-pham/  ugc-thoi-trang/  quan-su-jp/  phim-ai-flow-prompt/  phan-tich-video-mau/

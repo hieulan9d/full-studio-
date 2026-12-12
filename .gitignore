@@ -16,3 +16,12 @@ docs/team-*/backup-src/
 
 # Lưu trữ: log cũ
 archive/logs/
+
+# Nhạc dùng chung: không lưu git
+assets/music/*
+!assets/music/README.md
+archive/edit-apps/*/node_modules/
+archive/edit-apps/*/out/
+
+# Gói skill đóng bằng tools/dong-goi-skill.py
+dist/

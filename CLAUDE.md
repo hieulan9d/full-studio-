@@ -6,10 +6,10 @@
 Mỗi skill trong `skills/` có folder `memory/` (cạnh `PHONG-CACH.md`/`AGENTS.md`): `README.md`, `y-nguoi-dung.md`, `loi-da-gap.md`, `cach-lam-tot.md`, `nhat-ky-video.md`.
 **Đọc `memory/README.md` rồi các file trong đó TRƯỚC khi làm video thuộc phong cách đó; ghi lại bài học SAU khi làm xong** (một dòng nhật ký, bẫy mới, lời khen/chê của người dùng). Phong cách mới tạo từ video mẫu cũng phải có `memory/` (sao từ một phong cách có sẵn).
 
-## Tài nguyên dùng chung giữa các phong cách (`skills/_shared/`)
-- `skills/_shared/audio/sfx/`: kho 27 SFX tự tổng hợp dùng chung cho các skill (`saas-animation`, `talking-head-ae`, `hang-thu-pharma`, `tu-van-hiem-muon`, `viet-han-ban-hang`…).
-- `skills/_shared/standards/motion-physics-sfx.md`: chuẩn Vật lý chuyển động Lớp phủ & Nghệ thuật đi Micro-SFX (dùng chung cho các skill dựng video).
-- `skills/_shared/ae-lib/saas-lib.jsx`: thư viện ExtendScript AE dùng chung (`saas-animation/lib/saas-lib.jsx` và `talking-head-ae/lib/saas-lib.jsx` là shim chuyển tiếp tới bản này).
+## Tài nguyên dùng chung giữa các skill (`assets/`)
+- `assets/sfx/`: kho 27 SFX tự tổng hợp dùng chung cho các skill (`saas-animation`, `talking-head-ae`, `hang-thu-pharma`, `tu-van-hiem-muon`, `viet-han-ban-hang`…).
+- `assets/standards/motion-physics-sfx.md`: chuẩn Vật lý chuyển động Lớp phủ & Nghệ thuật đi Micro-SFX (dùng chung cho các skill dựng video).
+- `assets/ae-lib/saas-lib.jsx`: thư viện ExtendScript AE dùng chung (`saas-animation/lib/saas-lib.jsx` và `talking-head-ae/lib/saas-lib.jsx` là shim chuyển tiếp tới bản này).
 
 ## Nguồn tạo ảnh/video AI (người dùng chốt 2026-11-26)
 - **Flow:** AI agent tạo **trực tiếp trên Brave**, mỗi profile là 1 tài khoản, bằng `node canvas/desktop/flow-cli.js` (`docs/HUONG-DAN-AI.md` mục 6.1b).
@@ -19,7 +19,7 @@ Mỗi skill trong `skills/` có folder `memory/` (cạnh `PHONG-CACH.md`/`AGENTS
 ## Làm một video (luồng điều phối bằng subagent)
 Khi người dùng đưa chủ đề / brief và muốn ra video: theo **mục 2 của `docs/HUONG-DAN-AI.md`**. Gọi lần lượt subagent
 `content` (viết kịch bản, **dừng chờ người dùng duyệt**), `tao-asset` (giọng + clip AI, chỉ sau khi duyệt), `edit` (dựng bằng kit
-của thể loại, tự kiểm QC). Định nghĩa subagent: `.claude/agents/`; mẫu `job.json` và bản kịch bản duyệt: `mau/`.
+của thể loại, tự kiểm QC). Định nghĩa subagent: `.claude/agents/`; mẫu `job.json` và bản kịch bản duyệt: `templates/`.
 
 ## Chọn skill theo loại video (`skills/`, danh mục đủ: `skills/INDEX.md`)
 Mỗi skill là một gói trong `skills/<tên>/`. **Trước khi làm video thuộc skill nào: đọc `PHONG-CACH.md` → `memory/` → `AGENTS.md` của skill đó**

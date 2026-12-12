@@ -13,7 +13,7 @@ Hệ thống làm video bằng AI và lệnh chạy cục bộ, điều phối b
 | `skills/` | **Các skill sản xuất video**, mỗi skill một gói cùng khuôn (`skill.json`, `PHONG-CACH.md`, `memory/`, `AGENTS.md`…); danh mục `skills/INDEX.md` | Dựng bằng AE, ffmpeg hoặc Tool Edit |
 | `.claude/` | **Subagent & Skills**: `agents/` (`content`, `tao-asset`, `edit`) và `skills/` (lối vào mỏng trỏ về `skills/<tên>/`, cộng các skill chung như hyperframes, remotion) | Nạp tự động khi mở Claude Code tại thư mục gốc |
 | `projects/` | **Dự án video**: `projects/<khách>/<ngày>_<slug>/` (job.json, kịch bản, file dựng; nguyên liệu và thành phẩm không lưu git) | Xem `projects/README.md` |
-| `mau/` | **Mẫu bàn giao**: `job.json` và `kich-ban-duyet.md` cho luồng điều phối video | — |
+| `templates/` | **Mẫu bàn giao**: `job.json` và `kich-ban-duyet.md` cho luồng điều phối video | — |
 | `docs/` | **Tài liệu hệ thống**: hướng dẫn AI, cài đặt, kiến trúc tổng hợp, quy trình giao tiếp với project quản lý page | Xem danh sách bên dưới |
 | `launcher/` | **Trình khởi chạy Windows**: mã C# (`FullStudio.cs`) và `build.bat` để build `FullStudio.exe` mở canvas + Voice Studio | `FullStudio.exe` không theo dõi trong git |
 

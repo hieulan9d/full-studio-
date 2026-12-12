@@ -32,6 +32,6 @@ Mỗi loạt là một thư mục dự án `projects/<khách>/<ngày>_<slug>/` (
 **Không bao giờ gõ lại prompt theo trí nhớ.** Đã từng đưa nhầm lời cho người dùng và họ mất điểm tạo. Prompt chỉ lấy từ tệp sinh ở bước 4.
 
 ## Script làm sẵn khi dựng (`tools/`)
-Nghe lại bằng whisper `large-v3-turbo` (CPU, khoảng 1–2 phút/video), chữ lấy từ kịch bản; giữ đúng đoạn có lời kịch bản (bỏ lời Flow chế thêm); xen phóng 1.0/1.08; thẻ hook vàng 2,2–4 s tâm y=1345; phụ đề y=1400, từ đang đọc vàng `#ffde00`; thẻ và dải ngày ở y=56, hiện theo cụm từ và giữ đến hết clip; SFX từ kho dùng chung `skills/_shared/audio/sfx` (riêng `ting` ở `assets/sfx`); 1080×1920, 24 fps; video 32–39 s. Độ to chỉnh về −14,4 LUFS. Video không khai `DO_HOA` chỉ có hook và phụ đề.
+Nghe lại bằng whisper `large-v3-turbo` (CPU, khoảng 1–2 phút/video), chữ lấy từ kịch bản; giữ đúng đoạn có lời kịch bản (bỏ lời Flow chế thêm); xen phóng 1.0/1.08; thẻ hook vàng 2,2–4 s tâm y=1345; phụ đề y=1400, từ đang đọc vàng `#ffde00`; thẻ và dải ngày ở y=56, hiện theo cụm từ và giữ đến hết clip; SFX từ kho dùng chung `assets/sfx` (riêng `ting` ở `assets/sfx`); 1080×1920, 24 fps; video 32–39 s. Độ to chỉnh về −14,4 LUFS. Video không khai `DO_HOA` chỉ có hook và phụ đề.
 Cần: ffmpeg, node, Pillow, numpy, faster-whisper đã tải model, font Segoe UI Black Italic.
 Tệp: `hiem_muon.py` (lệnh chính), `do_hoa.py` (đồ hoạ, icon ở `assets/icon`), `hieu_ung.py` (hiệu ứng chữ), `flow-tai.js` (tải clip từ tab Flow), `flowgen.js`.

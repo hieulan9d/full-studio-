@@ -34,7 +34,7 @@ Video mẫu: `examples/mau-tham-chieu/orbiq_v3_final.mp4` (16:9) và `examples/m
 - **Chọn nhạc trước**, đặt mốc cảnh theo BPM của bài (mỗi cảnh = bội số 2 phách). Thư viện: `audio/music/INDEX.md`
   (8 bài Mixkit — dùng được cho mạng xã hội/quảng cáo online/YouTube, **không** cho TV). Nhạc của khách: `tools/beats.py`.
   Không hợp bài nào: tạo nhạc đúng BPM bằng `tools/music_gen.py`.
-- SFX tự đặt theo mốc chuyển động của từng cảnh (`H.cue` + `H.buildAudio`), bộ 27 SFX ở `skills/_shared/audio/sfx/`.
+- SFX tự đặt theo mốc chuyển động của từng cảnh (`H.cue` + `H.buildAudio`), bộ 27 SFX ở `assets/sfx/`.
 - Bước cuối: `tools/finalize.sh` (−14 LUFS) → `tools/qc_auto.py`.
 
 ## 8 loại cảnh có sẵn hàm dựng
@@ -83,8 +83,8 @@ Người dùng có thể bỏ tài sản vào `<thư-mục-dự-án>/assets/` (l
 skill.json, PHONG-CACH.md, AGENTS.md, CHANGELOG.md, memory/
 knowledge/   01 phong cách · 02 nhịp · 03 thư viện cảnh · 04 công thức AE · 05 UI · 06 project AE ·
              07 MCP + bẫy (bắt buộc) · 08 QC · 09 ví dụ NeuraFlow · 10 viết nội dung · 11 khung dọc · 12 âm thanh
-lib/         saas-lib.jsx (shim tới skills/_shared/ae-lib), ui-dashboard.jsx
-audio/       music/ (8 bài Mixkit + INDEX.md; không có trong repo công khai). SFX dùng chung: skills/_shared/audio/sfx (27 SFX)
+lib/         saas-lib.jsx (shim tới assets/ae-lib), ui-dashboard.jsx
+audio/       music/ (8 bài Mixkit + INDEX.md; không có trong repo công khai). SFX dùng chung: assets/sfx (27 SFX)
 tools/       sfx_gen.py, music_gen.py, music_index.py, finalize.sh, qc_auto.py, beats.py, analyze-ref.sh, compare.sh, sheet.sh, wait-files.sh, sync-studio.sh
 templates/   storyboard.md, report.md, brief-template.md
 examples/    orbiq/ (brief, storyboard, build.jsx đã chạy, log), _example-neuraflow/ (brief), mau-tham-chieu/ (video 16:9 và 9:16 đã dựng, contact sheet)

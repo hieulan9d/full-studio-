@@ -1,6 +1,6 @@
 # Kế hoạch hệ thống hóa thư mục Full Studio
 
-Chốt ngày 2026-12-12. Trạng thái: **GĐ0, GĐ1, GĐ2 xong (2026-12-12)** (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
+Chốt ngày 2026-12-12. Trạng thái: **GĐ0–GĐ3 xong (2026-12-12)** (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
 
 ## 1. Quyết định đã chốt
 
@@ -74,8 +74,8 @@ Git: theo dõi file nhỏ (job.json, script, project.json, build_*.py); bỏ qua
 |---|---|---|
 | 0 | Commit thay đổi đang dở | xong (854a3f1, 312cb17) |
 | 1 | `projects/` + đưa dữ liệu sản xuất về | xong |
-| 2 | `phong-cach/` → `skills/` + lối vào mỏng | xong (chưa commit lúc ghi) |
-| 3 | `assets/`, `templates/`, `archive/` | chưa |
+| 2 | `phong-cach/` → `skills/` + lối vào mỏng | xong (8ac615b) |
+| 3 | `assets/`, `templates/`, `archive/` | xong |
 | 4 | Gọn `docs/` và tài liệu gốc | chưa |
 | 5 | (Tùy chọn) phần mềm vào `apps/` | chưa |
 
@@ -127,6 +127,8 @@ Phạm vi: 40 file / 102 chỗ nhắc `phong-cach/`, 9 skill trong `.claude/skil
 - **Đạt khi**: rà `phong-cach` = 0; mỗi kit có đủ `skill.json`, `PHONG-CACH.md`, `AGENTS.md`, `memory/`.
 
 ### Giai đoạn 3: `assets/`, `templates/`, `archive/`
+
+**Đã làm (2026-12-12):** `skills/_shared/` → `assets/sfx`, `assets/ae-lib`, `assets/standards` (standards để ở `assets/` thay vì `docs/ai/` để đóng gói skill gọn: mọi thứ skill khai trong `assets_chung` đều nằm dưới `assets/`); sửa 2 shim AE (lùi 4 cấp tới gốc), `dung.py`, `hiem_muon.py`, `orbiq/build.jsx`; thêm `assets/README.md`, `assets/music/README.md` (nhạc không lưu git). `mau/` → `templates/` + `templates/project/`, `templates/skill/` (kèm `SKILL-loi-vao.md`). `edit/archive/` → `archive/edit-apps/`. `tools/dong-goi-skill.py` (thử với `hang-thu-pharma`: gói chạy được, `dung.py` thấy đủ 27 SFX). Chưa chạy thật AE để thử shim (đã kiểm đường dẫn tính ra đúng file).
 Phạm vi: 21 file / 29 chỗ nhắc `_shared/`, 17 file / 22 chỗ nhắc `mau/`.
 1. `skills/_shared/audio/sfx` → `assets/sfx/`; `ae-lib/saas-lib.jsx` → `assets/ae-lib/`; `standards/motion-physics-sfx.md` → `docs/ai/standards/`. Sửa 2 shim `lib/saas-lib.jsx` (đường dẫn tương đối mới).
 2. Ghi phụ thuộc vào `skill.json` từng kit (`"assets": ["sfx", "ae-lib"]`).

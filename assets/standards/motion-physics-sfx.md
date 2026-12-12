@@ -65,7 +65,7 @@ Phân tích phổ tần `spec_v1_30s.png` & `spec_v2_35s.png` cùng phép đo RM
 
 ### 5. Bảng Ánh Xạ Chính Xác Từng Chuyển Động Với Kho SFX Có Sẵn Trên Máy Bạn
 
-Khi dựng theo phong cách này trong `Full Studio`, sử dụng trực tiếp các file SFX đã chuẩn hóa sẵn (tại `BO_KIEN_THUC_TVC_AI_PORTABLE/03_TAI_NGUYEN_DUNG_CHUNG/audio_bgm_sfx/`, `skills/_shared/audio/sfx/` và `Z:\Máy tính khác\My Computer\Document HT Media\TLH\Edit\02_Hiệu Ứng Âm Thanh (SFX)\`):
+Khi dựng theo phong cách này trong `Full Studio`, sử dụng trực tiếp các file SFX đã chuẩn hóa sẵn (tại `BO_KIEN_THUC_TVC_AI_PORTABLE/03_TAI_NGUYEN_DUNG_CHUNG/audio_bgm_sfx/`, `assets/sfx/` và `Z:\Máy tính khác\My Computer\Document HT Media\TLH\Edit\02_Hiệu Ứng Âm Thanh (SFX)\`):
 
 | Chuyển động Lớp phủ trên màn hình | Mốc đặt so với hình | Mức dB dưới Voice | File SFX chuẩn trên máy bạn |
 | :--- | :---: | :---: | :--- |

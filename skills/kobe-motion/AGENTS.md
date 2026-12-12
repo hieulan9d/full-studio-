@@ -6,7 +6,7 @@ Hướng dẫn cho AI làm video theo kit này. Trả lời người dùng bằn
 1. `PHONG-CACH.md` (thông số đo 2 biến thể A/B).
 2. `memory/README.md` rồi các file trong `memory/` (ý người dùng, lỗi đã gặp, cách làm tốt, nhật ký): đọc trước khi làm, ghi sau khi làm.
 3. `knowledge/KIEN-THUC-TRUYEN-TAI-TU-2-VIDEO.md` (tư duy đạo diễn, công thức nội dung/prompt).
-4. **Bắt buộc**: `skills/_shared/standards/motion-physics-sfx.md` (vật lý chuyển động lớp phủ + Micro-SFX).
+4. **Bắt buộc**: `assets/standards/motion-physics-sfx.md` (vật lý chuyển động lớp phủ + Micro-SFX).
 5. Tham chiếu gốc (khung mẫu, transcript, ghi chú đo): `knowledge/tham-chieu/`.
 
 Công cụ: dựng trên HyperFrames (`.claude/skills/hyperframes/`), 1080×1920 @ 30fps. Đầu ra: `projects/<khách>/<ngày>_<slug>/` (chạy độc lập ngoài Full Studio thì `output/<slug>/` cạnh kit).
@@ -19,7 +19,7 @@ Skill này kích hoạt khi người dùng muốn làm video **chia sẻ kiến 
 
 Đọc chi tiết thông số đo đạc gốc tại:
 - Quy chuẩn hình ảnh & hiệu ứng: `skills/kobe-motion/PHONG-CACH.md`
-- **Vật lý chuyển động Lớp phủ & Nghệ thuật đi Micro-SFX (BẮT BUỘC ĐỌC TRƯỚC KHI DỰNG)**: `skills/_shared/standards/motion-physics-sfx.md` (gồm 6 kỹ thuật: `Iris Circle Wipe` trên PiP, `Drop-Bounce + Landing Ripple Ring`, `Bidirectional Optical Blur-Focus`, `State Escalation + Gravity Particles`, `Thread-Line Camera Follow`, `Rapid Riffle 1→10` & bảng đi `Tactile Micro-SFX` `-9..-14 dB` dưới giọng đọc)
+- **Vật lý chuyển động Lớp phủ & Nghệ thuật đi Micro-SFX (BẮT BUỘC ĐỌC TRƯỚC KHI DỰNG)**: `assets/standards/motion-physics-sfx.md` (gồm 6 kỹ thuật: `Iris Circle Wipe` trên PiP, `Drop-Bounce + Landing Ripple Ring`, `Bidirectional Optical Blur-Focus`, `State Escalation + Gravity Particles`, `Thread-Line Camera Follow`, `Rapid Riffle 1→10` & bảng đi `Tactile Micro-SFX` `-9..-14 dB` dưới giọng đọc)
 - Tư duy đạo diễn & công thức nội dung/prompt: `skills/kobe-motion/knowledge/KIEN-THUC-TRUYEN-TAI-TU-2-VIDEO.md`
 
 ---

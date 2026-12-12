@@ -1,0 +1,13 @@
+{
+  "name": "<ten-skill>",
+  "ten": "<Tên hiển thị>",
+  "phien_ban": "0.1.0",
+  "mo_ta": "<Một câu: video gì, cho ai.>",
+  "nhan": [],
+  "trang_thai": "chua-dung",
+  "cong_cu": [],
+  "assets_chung": [],
+  "loi_vao": null,
+  "dau_ra": "Full Studio: projects/<khách>/<ngày>_<slug>/ ; chạy độc lập: output/<slug>/ cạnh skill",
+  "cap_nhat": "<YYYY-MM-DD>"
+}

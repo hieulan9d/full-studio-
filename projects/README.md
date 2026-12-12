@@ -7,7 +7,7 @@ Mỗi video là một thư mục `projects/<khách-hoặc-kênh>/<YYYY-MM-DD>_<s
 ├── brand/                 (tùy chọn) thông tin thương hiệu, logo dùng chung cho khách
 ├── _kich-ban/             (tùy chọn) kịch bản soạn sẵn chưa sản xuất
 └── 2026-12-12_<slug>/
-    ├── job.json           trạng thái video (mẫu: mau/job.json)
+    ├── job.json           trạng thái video (mẫu: templates/job.json)
     ├── log.md             nhật ký
     ├── script/            brief, kịch bản, kich-ban-duyet.md, storyboard
     ├── source/            nguyên liệu: images/, videos/, voice/, music/   (không lưu git)
