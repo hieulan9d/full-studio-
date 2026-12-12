@@ -1,7 +1,7 @@
 # Cắt "âm thừa" ở đầu mỗi đoạn giọng (một tiếng ngắn ~0,15s, rồi lặng ~0,4s, rồi mới tới lời), ghép lại giọng, cập nhật mốc.
 import sys,os,json,wave
 import numpy as np
-sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','edit')))
+sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','apps','edit')))
 from vf import tts
 H=os.path.dirname(os.path.abspath(__file__)); TMP=H+'/voice/parts'; OUT=H+'/voice'; ff=tts.ff
 def rd(f):

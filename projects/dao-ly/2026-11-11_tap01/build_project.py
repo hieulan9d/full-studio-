@@ -1,6 +1,6 @@
 # Dựng project.json tập 1 từ exports của canvas: chép file, nhận dạng giọng, căn cảnh theo câu, tạo phụ đề theo câu.
 import json,os,re,shutil,subprocess,sys
-sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','edit')))
+sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','apps','edit')))
 from vf import tts,subs
 HERE=os.path.dirname(os.path.abspath(__file__))
 m=json.load(open(r'E:/antigravyti/infinite-canvas/exports/manifest.json',encoding='utf-8'))

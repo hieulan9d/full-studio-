@@ -1,6 +1,6 @@
 # Tạo giọng tập 2 bằng VoiceStudio: từng đoạn, nghe lại bằng whisper để bắt lỗi, cắt lặng đầu/cuối (tránh âm thừa), ghép + ghi mốc từng đoạn.
 import sys,os,re,json,difflib,subprocess
-sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','edit')))
+sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','apps','edit')))
 from vf import tts
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'voice'); TMP=os.path.join(OUT,'parts')
 PROFILE='70afd348'

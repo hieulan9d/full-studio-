@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, r"E:\antigravyti\full studio\edit\canvas-tools")
+sys.path.insert(0, r"E:\antigravyti\full studio\apps\edit\canvas-tools")
 from cv import call as _call  # noqa: E402
 from phan_canh import PROMPTS, SHOTS, STYLE  # noqa: E402
 
@@ -15,7 +15,7 @@ MODEL = "flow::flow-nano-banana-3"
 PROJECT = "/canvas/lP6NKB-EbWw2s84s-ovqe"
 OUT = HERE / "anh"
 OUT.mkdir(exist_ok=True)
-MANIFEST = Path(r"E:\antigravyti\full studio\canvas\exports\manifest.json")
+MANIFEST = Path(r"E:\antigravyti\full studio\apps\canvas\exports\manifest.json")
 
 
 def call(name, inp):

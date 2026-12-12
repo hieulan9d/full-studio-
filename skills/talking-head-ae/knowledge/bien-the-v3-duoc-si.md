@@ -55,12 +55,12 @@ Skill này đóng gói trọn vẹn quy trình dựng **Video Talking Head Dọc
        3. `flow::flow-nano-banana-pro` (Google Flow — dự phòng 3).
        4. `muse::muse-image` (Muse — dự phòng 4).
      - **Bước 3B — Sinh Video AI trên Google Flow (`flow::flow-omni-1.2-flash`) Ở Chế Độ "Thành Phần" (`videoMode: "reference"`) & Cân Chỉnh Đúng Giây Tiết Kiệm Điểm**:
-       Đặt tiêu đề node ảnh ngắn gọn (`<= 20` ký tự ASCII, ví dụ `ref_aa01`), nối trực tiếp node ảnh vào node video (`@[node:<ref_img_id>]`, **bắt buộc `videoMode: "reference"` = chế độ `Thành phần` / `Ingredients`, không dùng `frames` Bắt đầu/Kết thúc!**) và **tính toán `seconds` (`3s`, `4s`, `5s`...) sát đúng thời lượng hiển thị của từng footage (`calc_optimal_flow_seconds`) để không tốn thừa điểm Flow**. Chỉ dự phòng sang `muse::muse-video` kèm `referenceNodeIds` khi Flow ngừng phản hồi. Sử dụng helper chuẩn `d:\AI\full studio\edit\canvas-tools\ai_ref_video.py`.
+       Đặt tiêu đề node ảnh ngắn gọn (`<= 20` ký tự ASCII, ví dụ `ref_aa01`), nối trực tiếp node ảnh vào node video (`@[node:<ref_img_id>]`, **bắt buộc `videoMode: "reference"` = chế độ `Thành phần` / `Ingredients`, không dùng `frames` Bắt đầu/Kết thúc!**) và **tính toán `seconds` (`3s`, `4s`, `5s`...) sát đúng thời lượng hiển thị của từng footage (`calc_optimal_flow_seconds`) để không tốn thừa điểm Flow**. Chỉ dự phòng sang `muse::muse-video` kèm `referenceNodeIds` khi Flow ngừng phản hồi. Sử dụng helper chuẩn `d:\AI\full studio\apps\edit\canvas-tools\ai_ref_video.py`.
 2. **Quy tắc an toàn Y khoa & Kiểm duyệt nền tảng (`knowledge/10`)**:
    - Tuyệt đối không đưa máu, cơ thể thật, trẻ em hoặc từ nhạy cảm vào prompt ảnh/video.
    - Với **cảnh B-Roll có hộp sản phẩm tiếng Việt**, dựng clip Showcase chuyển động trực tiếp từ **bộ ảnh chụp sản phẩm thật chất lượng cao tách nền bằng `IS-Net 1024px` (`cutout_product_png.py`)** để chữ tiếng Việt trên bao bì sắc nét 100%, không bị AI làm biến dạng chữ và không bị lem góc hộp trắng.
 3. **Chống trùng tên file khi xuất từ Infinity Studio Canvas (`127.0.0.1:17371`)**:
-   - Trước khi kích hoạt node `export:folder` (`exportRequest` mới), **bắt buộc đổi `title` của từng node ảnh/video đầu ra thành mã duy nhất** (`OUT_<slug>_v01`...) và đưa viewport về gần node `export:folder`, sau đó tra cứu theo `nodeId` trong `d:\AI\full studio\canvas\exports\manifest.json`.
+   - Trước khi kích hoạt node `export:folder` (`exportRequest` mới), **bắt buộc đổi `title` của từng node ảnh/video đầu ra thành mã duy nhất** (`OUT_<slug>_v01`...) và đưa viewport về gần node `export:folder`, sau đó tra cứu theo `nodeId` trong `d:\AI\full studio\apps\canvas\exports\manifest.json`.
    - Cắt bỏ `0.20s – 0.25s` đầu của mọi clip Flow (tránh khung tĩnh đầu tiên), áp LUT `10_AI_Clip_Harmonizer_Natural.cube` và chuẩn hoá CFR `30fps`.
    - Xuất bảng kiểm `brolls_qc.jpg` để xem bằng mắt 100% tài nguyên trước khi ghép.
 4. **Quy tắc Typography (`Asap Condensed`) & SFX Sạch**:

@@ -53,7 +53,7 @@ Bạn (page project) đảm nhận bước 1–2 và là người **giao nhận*
 | Quảng cáo gói khám/tầm soát/thẩm mỹ phòng khám: MC + B-roll thật + khung thương hiệu | **viet-han** | `viet-han-ban-hang/` | **Chưa dựng thử.** Nội dung y tế: theo mục 7 |
 | Quảng cáo phần mềm/SaaS, giao diện kính, nền tối, motion graphics (16:9 + 9:16) | **saas** | `saas-animation/` | Dựng bằng After Effects |
 | Các loại khác (hiếm muộn, HTPM, chị Hậu, TVC, quân sự JP…) | xem `skills\INDEX.md` | `skills\<tên>\` | Danh mục đầy đủ, trạng thái từng skill |
-| Video giải thích nhiều cảnh + giọng đọc, nhiều tập (series) | **giải thích `vf`** | `edit/` (lệnh `vf`) | ffmpeg, không cần AE, rẻ và nhanh |
+| Video giải thích nhiều cảnh + giọng đọc, nhiều tập (series) | **giải thích `vf`** | `apps/edit/` (lệnh `vf`) | ffmpeg, không cần AE, rẻ và nhanh |
 
 Nếu loại video page cần **không có kit**: **dừng và báo người dùng**. Đừng tự bịa phong cách. (Tạo kit mới từ video mẫu là việc riêng, chỉ làm khi người dùng yêu cầu: `skills/phan-tich-video-mau/AGENTS.md`.)
 
@@ -148,14 +148,14 @@ Vòng đời `trang_thai`: `moi` → `cho-duyet-kich-ban` → `da-duyet-kich-ban
 
 | Dịch vụ | Cổng | Mở bằng |
 |---|---|---|
-| Infinity Studio (canvas, tạo ảnh/video AI) | `127.0.0.1:17371` (web `3100`) | `FullStudio.exe` hoặc `canvas\app.bat` |
+| Infinity Studio (canvas, tạo ảnh/video AI) | `127.0.0.1:17371` (web `3100`) | `FullStudio.exe` hoặc `apps\canvas\app.bat` |
 | Voice Studio (giọng đọc, whisper) | `localhost:3900` | mở cùng launcher |
 | muse2api (cầu nối Muse) | `127.0.0.1:18610` | `app.bat` tự bật |
 
 **Giọng đọc**: dùng node âm thanh trên canvas, model `omnivoice`, nhập lời **thẳng vào ô soạn** (không nối node văn bản vào, nếu không giọng đọc thừa "Văn bản 1"). Dùng đúng mã giọng người dùng chỉ định. Sau đó cắt lặng đầu/cuối, whisper nghe lại để lấy mốc từng chữ. Nhân bản giọng **chỉ khi chủ giọng đồng ý**.
 
 **Video/ảnh**:
-- Flow: **tạo trực tiếp trên Brave** bằng `node canvas/desktop/flow-cli.js` (không qua canvas), xem `docs/ai/HUONG-DAN-AI.md` mục 6.1b. Canvas chỉ dùng cho Muse và giọng.
+- Flow: **tạo trực tiếp trên Brave** bằng `node apps/canvas/desktop/flow-cli.js` (không qua canvas), xem `docs/ai/HUONG-DAN-AI.md` mục 6.1b. Canvas chỉ dùng cho Muse và giọng.
 - **Flow báo lỗi thì không dừng**: lệnh tự đóng Brave, mở lại, tạo lại (tối đa 2 lần). Chỉ dừng khi đăng nhập, captcha, "hoạt động bất thường", hết điểm; để người dùng xử lý.
 - Muse: `muse-image`, `muse-video`. **Tạo từng video một, tuần tự.**
 - Sinh theo **đợt nhỏ** (3 rồi 5–6 clip), mỗi clip ~1–2 phút. Không chạy hai tiến trình tạo cùng lúc. Đừng thu nhỏ/che cửa sổ Flow khi đang tạo.
@@ -163,7 +163,7 @@ Vòng đời `trang_thai`: `moi` → `cho-duyet-kich-ban` → `da-duyet-kich-ban
 - Lấy file ra đĩa bằng node **"Xuất file"** (xem `docs/ai/HUONG-DAN-AI.md` mục 6.2). Nhận diện file bằng `nodeId`/`order`, không bằng tên.
 - Mỗi clip tạo xong: ghi `scenes[i].asset` (file, độ dài, `kiem`) vào `job.json`; clip lỗi/lệch thì tạo lại **đúng cảnh đó** (tăng `so_lan_tao`, cập nhật `credit`).
 
-Chi tiết sâu: `docs\apps\HE-THONG-TONG-HOP.md` mục 4–5, `canvas\TICH-HOP-EDIT.md`.
+Chi tiết sâu: `docs\apps\HE-THONG-TONG-HOP.md` mục 4–5, `apps\canvas\TICH-HOP-EDIT.md`.
 
 ---
 
@@ -174,8 +174,8 @@ Chọn công cụ dựng theo loại video:
 | Loại | Công cụ dựng | Đọc trước |
 |---|---|---|
 | talking-head, saas (motion/UI/3D/glow) | **After Effects** qua MCP `after-effects` (panel Claude Bridge phải "đã kết nối") | `skills/<kit>/AGENTS.md`, `knowledge/07` (bẫy lỗi, **bắt buộc**) |
-| Dựng kiểu CapCut, chạy GPU, có phụ đề từng từ, chữ sau lưng người, chuyển cảnh, màu | **Tool Edit** (MCP `tool-edit`) | `tool-edit\HUONG-DAN-SU-DUNG-AI.md` (đọc trước, bắt buộc) |
-| Nhiều tập, nhanh, rẻ | **`vf`** (ffmpeg) | `edit\CLAUDE.md` |
+| Dựng kiểu CapCut, chạy GPU, có phụ đề từng từ, chữ sau lưng người, chuyển cảnh, màu | **Tool Edit** (MCP `tool-edit`) | `apps\tool-edit\HUONG-DAN-SU-DUNG-AI.md` (đọc trước, bắt buộc) |
+| Nhiều tập, nhanh, rẻ | **`vf`** (ffmpeg) | `apps\edit\CLAUDE.md` |
 
 Lưu ý: Tool Edit **chưa dựng lại được video SaaS** (vẫn dùng After Effects). Talking head dựng được bằng cả hai; hỏi người dùng muốn công cụ nào nếu họ không nói.
 
@@ -257,8 +257,8 @@ Phát hiện lỗi sau khi giao: sửa **đúng cảnh lỗi**, không dựng l�
 - `templates\job.json`, `templates\kich-ban-duyet.md` — mẫu bàn giao
 - `.claude\agents\content.md | tao-asset.md | edit.md` — 3 subagent
 - `skills\<kit>\PHONG-CACH.md`, `memory\` — phong cách + kinh nghiệm
-- `tool-edit\HUONG-DAN-SU-DUNG-AI.md` — dùng Tool Edit để dựng
-- `edit\CLAUDE.md` — dựng bằng `vf`
+- `apps\tool-edit\HUONG-DAN-SU-DUNG-AI.md` — dùng Tool Edit để dựng
+- `apps\edit\CLAUDE.md` — dựng bằng `vf`
 - `docs\getting-started\CAI-DAT.md`, `docs\apps\HE-THONG-TONG-HOP.md` — cài đặt, chi tiết hệ thống
 
 Cập nhật file này khi Full Studio đổi quy trình (đặc biệt các nhãn "chưa dựng thử/thể loại thử" khi chúng đã chạy thật).

@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const ROOT = "E:/antigravyti/full studio/canvas/desktop";
+const ROOT = "E:/antigravyti/full studio/apps/canvas/desktop";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 (async () => {

@@ -41,7 +41,7 @@ Mẫu: `templates/phan_canh.py`. `SHOTS` = (câu bắt đầu, hình, chữ nh�
 
 ### 5. Ảnh AI (Nano Banana 3)
 - Prompt kết bằng `STYLE`: điện ảnh chân thực, tông xanh navy + hổ phách, 16:9, **không chữ, số, logo, cờ, phù hiệu, máu**, chừa 1/5 đáy khung tối cho phụ đề. Người trong ảnh luôn ghi "adult".
-- Cách tạo hiện hành theo `CLAUDE.md` của Full Studio: AI tạo **trực tiếp trên Brave** bằng `node canvas/desktop/flow-cli.js --make-image --model "Nano Banana 3" --aspect 16:9 --prompt-file … --name <mã>` (mục 6.1b `HUONG-DAN-AI.md`), nhiều tài khoản chạy song song. `templates/anh.py` là cách cũ qua canvas (đợt 8-10 ảnh, ~4 ảnh/phút với 2 tài khoản); giữ để tham khảo.
+- Cách tạo hiện hành theo `CLAUDE.md` của Full Studio: AI tạo **trực tiếp trên Brave** bằng `node apps/canvas/desktop/flow-cli.js --make-image --model "Nano Banana 3" --aspect 16:9 --prompt-file … --name <mã>` (mục 6.1b `HUONG-DAN-AI.md`), nhiều tài khoản chạy song song. `templates/anh.py` là cách cũ qua canvas (đợt 8-10 ảnh, ~4 ảnh/phút với 2 tài khoản); giữ để tham khảo.
 - Ảnh gốc ở `anh/`, bản đã xoá logo ở `anh-sach/`.
 
 ### 6. Xoá logo ngôi sao Gemini/Flow

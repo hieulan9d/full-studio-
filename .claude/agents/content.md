@@ -15,7 +15,7 @@ Loại video không có kit: dừng và báo người dùng, đừng tự bịa 
 ## Việc của bạn
 1. Tạo thư mục video `projects/<khách>/<ngày>_<slug>/` (gọi tắt `<video>/`; `<khách>` là khách hoặc kênh, ví dụ `hang-thu-pharma`, `tu-van-hiem-muon`; `<ngày>` là hôm nay dạng `YYYY-MM-DD`; xem `projects/README.md`) và file `job.json` từ mẫu `templates/job.json` (điền brief, loại video, kit, nền tảng, thời lượng).
 2. Viết kịch bản theo **cấu trúc của kit** (hook, thân, CTA; thời lượng theo kit). Kịch bản tiếng Việt viết sẵn cho TTS khi có giọng đọc
-   (câu ngắn, số bằng chữ, thuật ngữ khó viết theo cách đọc: xem `edit/kien-thuc/dao-ly/feedback-viet-loi-thoai-cho-voice.md`).
+   (câu ngắn, số bằng chữ, thuật ngữ khó viết theo cách đọc: xem `apps/edit/kien-thuc/dao-ly/feedback-viet-loi-thoai-cho-voice.md`).
 3. Chia **danh sách cảnh**. Mỗi cảnh ghi: mốc thời gian, nội dung, lời đọc, chữ trên màn hình, và **nguồn asset**:
    `quay-that` | `flow` | `gemini` | `muse` | `do-hoa` (làm bằng After Effects/vf). Với `flow`/`gemini`/`muse` (`gemini` chỉ chọn được tỉ lệ, không chọn số giây, ít lượt mỗi ngày): viết sẵn prompt 9:16, thời lượng clip,
    ảnh tham chiếu cần dùng.

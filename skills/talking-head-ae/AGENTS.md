@@ -100,7 +100,7 @@ Video tư vấn sản phẩm kiểu Dược sĩ/Chuyên gia (BOJOMI v3, LT PLUS 
 
 AI không điều khiển được AE vẫn dùng được: chuẩn bị clip (`tools/`), phân tích mẫu, lập plan (knowledge/02 bước 1–4), tham khảo công thức để dựng bằng công cụ khác; biến thể v3 không cần AE.
 
-Cấu trúc thêm (README cũ): `knowledge/nguon/` ghi chép gốc khi học 3 video hướng dẫn; `lib/` có `saas-lib.jsx` là shim trỏ `../../../assets/ae-lib/` (không di chuyển `lib/`); dung lượng khoảng 220 MB, phần lớn là `examples/foodtage/` (clip gốc 4K, kết quả, video mẫu, SFX). `tool-edit/scripts/*` trỏ `examples/foodtage/`: không đổi chỗ.
+Cấu trúc thêm (README cũ): `knowledge/nguon/` ghi chép gốc khi học 3 video hướng dẫn; `lib/` có `saas-lib.jsx` là shim trỏ `../../../assets/ae-lib/` (không di chuyển `lib/`); dung lượng khoảng 220 MB, phần lớn là `examples/foodtage/` (clip gốc 4K, kết quả, video mẫu, SFX). `apps/tool-edit/scripts/*` trỏ `examples/foodtage/`: không đổi chỗ.
 
 ## Bắt đầu một video mới (README cũ)
 1. Tạo thư mục dự án (`projects/<khách>/<ngày>_<slug>/`) có `assets/`, bỏ `raw.mp4` vào (thêm `ref.mp4` nếu có video mẫu phong cách).

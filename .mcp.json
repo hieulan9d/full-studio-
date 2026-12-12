@@ -2,7 +2,7 @@
   "mcpServers": {
     "infinite-canvas": {
       "command": "node",
-      "args": ["./canvas/app/canvas-agent/dist/index.js", "mcp"]
+      "args": ["./apps/canvas/app/canvas-agent/dist/index.js", "mcp"]
     }
   }
 }

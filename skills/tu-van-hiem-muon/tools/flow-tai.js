@@ -1,6 +1,6 @@
 // node flow-tai.js <thu_muc> <so_video> [projectId]: tai cac o video moi nhat bang nut Tai xuong cua Flow (khong tao gi)
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
-const ROOT = "E:/antigravyti/full studio/canvas/desktop";
+const ROOT = "E:/antigravyti/full studio/apps/canvas/desktop";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   const [out, count, project] = process.argv.slice(2);

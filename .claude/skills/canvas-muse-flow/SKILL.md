@@ -20,7 +20,7 @@ description: >-
 | `16:9` | `1536x864` |
 | `1:1` | `1024x1024` |
 
-- **Endpoint**: Routed through Canvas `muse::*` channel (remote endpoint `<muse-remote-endpoint>/v1`, configured in `canvas/muse-remote.local.json`; local port `18610` being closed is normal when using the remote endpoint).
+- **Endpoint**: Routed through Canvas `muse::*` channel (remote endpoint `<muse-remote-endpoint>/v1`, configured in `apps/canvas/muse-remote.local.json`; local port `18610` being closed is normal when using the remote endpoint).
 - **Watermark**: Output has **no** Gemini star watermark. When running `xoa_sao.py`, copy Muse images directly into `anh-sach/` without skipping them for non-Flow resolutions.
 
 ## 2. Flow Image (`flow::flow-nano-banana-3`, `flow::flow-nano-banana-pro`)

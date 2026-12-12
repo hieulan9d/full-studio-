@@ -1,6 +1,6 @@
 # Dựng project.json tập 10: chép video từ exports, căn cảnh theo mốc giọng đã tạo, phụ đề theo thời gian chữ (whisper) và số viết bằng chữ số.
 import json,os,re,shutil,sys,subprocess
-sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','edit')))
+sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','apps','edit')))
 from vf import tts,subs
 HERE=os.path.dirname(os.path.abspath(__file__))
 m=json.load(open(r'E:/antigravyti/infinite-canvas/exports/manifest.json',encoding='utf-8')); by={i['nodeId']:i for i in m['items']}

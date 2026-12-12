@@ -1,9 +1,9 @@
 # Dựng project.json tập 9: chép video từ exports, căn cảnh theo mốc giọng đã tạo, phụ đề theo thời gian chữ (whisper) và số viết bằng chữ số.
 import json,os,re,shutil,sys,subprocess
-sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','edit')))
+sys.path.insert(0,os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','apps','edit')))
 from vf import tts,subs
 HERE=os.path.dirname(os.path.abspath(__file__))
-m=json.load(open(os.environ.get('CANVAS_MANIFEST',r'E:/antigravyti/full studio/canvas/exports/manifest.json'),encoding='utf-8')); by={i['nodeId']:i for i in m['items']}
+m=json.load(open(os.environ.get('CANVAS_MANIFEST',r'E:/antigravyti/full studio/apps/canvas/exports/manifest.json'),encoding='utf-8')); by={i['nodeId']:i for i in m['items']}
 vn=json.load(open(os.path.join(HERE,'video_nodes.json'))); sc=json.load(open(os.path.join(HERE,'scenes.json'),encoding='utf-8'))['scenes']
 V=json.load(open(os.path.join(HERE,'voice_marks.json'),encoding='utf-8')); T=V['total']; marks=V['marks']
 wav=os.path.join(HERE,'voice','voice_all.wav')

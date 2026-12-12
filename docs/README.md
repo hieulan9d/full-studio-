@@ -9,4 +9,4 @@
 | `reports/` | `KE-HOACH-HE-THONG-HOA.md`, … | Kế hoạch, báo cáo công việc (không phải hướng dẫn) |
 | `team-<việc>/` | `ke-hoach.md`, `bang-tin.json`, `ket-qua-*.md` | Sổ của từng đợt team (skill `team`); Team UI chỉ đọc đúng `docs/team-*` nên để ở đây |
 
-Tài liệu riêng của từng phần mềm nằm trong thư mục của nó: `canvas/CLAUDE.md`, `edit/CLAUDE.md`, `tool-edit/HUONG-DAN-SU-DUNG-AI.md`. Kiến thức từng loại video nằm trong `skills/<tên>/` (danh mục `skills/INDEX.md`).
+Tài liệu riêng của từng phần mềm nằm trong thư mục của nó: `apps/canvas/CLAUDE.md`, `apps/edit/CLAUDE.md`, `apps/tool-edit/HUONG-DAN-SU-DUNG-AI.md`. Kiến thức từng loại video nằm trong `skills/<tên>/` (danh mục `skills/INDEX.md`).

@@ -3,7 +3,7 @@ Chạy: python -I -u video_ai.py   (có thể chạy lại: bỏ qua clip đã c
 import base64, io, json, shutil, sys, time, uuid
 from pathlib import Path
 
-sys.path.insert(0, r"E:\antigravyti\full studio\edit\canvas-tools")
+sys.path.insert(0, r"E:\antigravyti\full studio\apps\edit\canvas-tools")
 sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding="utf-8")
 from cv import call  # noqa: E402
@@ -11,7 +11,7 @@ from PIL import Image  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "video-ai"
-MANIFEST = Path(r"E:\antigravyti\full studio\canvas\exports\manifest.json")
+MANIFEST = Path(r"E:\antigravyti\full studio\apps\canvas\exports\manifest.json")
 MODEL, WINDOW, SECONDS = "flow::flow-omni-flash", 3, "6"
 TAIL = " Photorealistic, cinematic, natural subtle motion, no text, no subtitles, no logos."
 

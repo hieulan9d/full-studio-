@@ -2,7 +2,7 @@ import json, os, pathlib, shutil, subprocess, sys, time
 from PIL import Image, ImageDraw
 
 sys.stdout.reconfigure(encoding="utf-8")
-sys.path.insert(0, r"d:\AI\full studio\edit\canvas-tools")
+sys.path.insert(0, r"d:\AI\full studio\apps\edit\canvas-tools")
 import cv
 
 MEDIA = pathlib.Path(r"d:\AI\full studio\output\lt-plus-talking-head\media")
@@ -55,7 +55,7 @@ cv.call("canvas_apply_ops", {
 })
 time.sleep(8)
 
-mf = json.loads(pathlib.Path(r"d:\AI\full studio\canvas\exports\manifest.json").read_text(encoding="utf-8"))
+mf = json.loads(pathlib.Path(r"d:\AI\full studio\apps\canvas\exports\manifest.json").read_text(encoding="utf-8"))
 print("Manifest exportedAt:", mf.get("exportedAt"), "items:", len(mf.get("items", [])))
 mf_by_node = {it["nodeId"]: it for it in mf.get("items", [])}
 

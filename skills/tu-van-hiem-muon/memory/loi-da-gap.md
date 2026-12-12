@@ -26,5 +26,5 @@
 - 2026-11-28: nghe whisper hàng chục tệp trong một tiến trình có thể chết vì hết bộ nhớ (mkl_malloc) ở tệp ~30; ghi kết quả từng tệp để chạy tiếp được.
 - 2026-11-29: prompt nền có chữ `follicle` đứng riêng ("a close up 3D follicle with a golden core") bị Flow vẽ **nang tóc**. Viết rõ `ovarian follicle inside an ovary, no hair, no skin` và xem nền từng clip trước khi giao.
 - 2026-11-29: Segoe UI không có ✓ ✕, thẻ hiện ô vuông; `do_hoa.py` dùng `seguisym.ttf` cho hai ký hiệu này. Ký hiệu mới thì kiểm bằng ảnh.
-- 2026-11-29: thiếu tệp clip trong `E:\XUAT-VIDEO\AI` không có nghĩa là chưa tạo: nhờ người dùng xuất canvas ra `canvas/exports` (tệp đặt tên theo node).
+- 2026-11-29: thiếu tệp clip trong `E:\XUAT-VIDEO\AI` không có nghĩa là chưa tạo: nhờ người dùng xuất canvas ra `apps/canvas/exports` (tệp đặt tên theo node).
 - 2026-11-30: icon theo lời phải đúng nghĩa; từng gán nhiệt kế cho "mệt mỏi", bụng bầu cho "đầy bụng", lọ viên bổ cho "uống nước". Không có icon đúng thì bỏ trống, đừng lấy icon gần giống.

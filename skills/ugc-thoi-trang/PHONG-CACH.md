@@ -12,7 +12,7 @@ Video dọc 9:16, 10–15 s. **Một người mẫu AI đứng trước camera c
 2. **Lợi ích sản phẩm 3–8 s**: 2–3 ý ngắn (chất liệu, cảm giác mặc).
 3. **Neo giá / đối chiếu 8–11 s**: "nhìn sang lắm, tưởng bộ này 400–500k" — *chỉ ghi giá thật của sản phẩm, đừng bịa*.
 4. **CTA 11–14 s**: đối tượng + "chốt em này liền nha".
-Viết cho TTS: câu ngắn, số bằng chữ ("bốn trăm đến năm trăm nghìn"), theo `edit/kien-thuc/dao-ly/feedback-viet-loi-thoai-cho-voice.md`.
+Viết cho TTS: câu ngắn, số bằng chữ ("bốn trăm đến năm trăm nghìn"), theo `apps/edit/kien-thuc/dao-ly/feedback-viet-loi-thoai-cho-voice.md`.
 
 ## 3. Prompt clip (Omni, một cú máy)
 - Khung: full-body, camera **cố định** (không zoom, không pan), 9:16, ánh sáng tự nhiên mềm, phòng khách ấm.

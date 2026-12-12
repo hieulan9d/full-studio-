@@ -21,9 +21,9 @@ Quy ước: **[đã chạy thật]** = đã kiểm tra trong thực tế; **[ch�
 
 | Mắt xích | Thư mục (repo gộp) | Nguồn / giấy phép |
 |---|---|---|
-| Infinity Studio (canvas) | `canvas/` | Giao diện: basketikun/infinite-canvas (MIT) + phần mới (desktop, flow-canvas). `flowkit/` cũ đã bỏ khỏi repo gộp. |
+| Infinity Studio (canvas) | `apps/canvas/` | Giao diện: basketikun/infinite-canvas (MIT) + phần mới (desktop, flow-canvas). `flowkit/` cũ đã bỏ khỏi repo gộp. |
 | Voice Studio | *(ứng dụng cài ngoài `VoiceStudio.exe`, không vendor trong `voice-studio/`)* | **debpalash/VoiceStudio, AGPL-3.0** (chạy độc lập tại `http://127.0.0.1:3900`). Chỉ nhân bản giọng khi có sự đồng ý. |
-| Hệ thống edit | `edit/` | Của người dùng: bộ lệnh `vf`, app web, script series, kiến thức. |
+| Hệ thống edit | `apps/edit/` | Của người dùng: bộ lệnh `vf`, app web, script series, kiến thức. |
 
 Đường dẫn mặc định trên máy chính (nhiều script đọc cứng):
 - Dự án edit: `E:\antigravyti\edit video toàn diện`
@@ -34,13 +34,13 @@ Quy ước: **[đã chạy thật]** = đã kiểm tra trong thực tế; **[ch�
 
 ---------------------------------------------------------------------------
 
-## 2. Cài đặt máy mới (tóm tắt, chi tiết ở `edit/SETUP.md`)
+## 2. Cài đặt máy mới (tóm tắt, chi tiết ở `apps/edit/SETUP.md`)
 1. Python 3.11, ffmpeg + ffprobe trong PATH, Git, Node.js 18+, Chrome/Brave, Claude Code.
 2. `pip install -r requirements.txt` (numpy, opencv-python, requests, fastapi, uvicorn).
 3. Voice Studio: cài đặt và chạy ứng dụng ngoài `VoiceStudio.exe` (upstream `debpalash/VoiceStudio`, AGPL-3.0; không vendor trong `voice-studio/`), lắng nghe tại `http://127.0.0.1:3900`.
 4. Canvas: `npm --prefix app/web install --legacy-peer-deps`, `npm --prefix desktop install`, chạy `app.bat` (hoặc `agent.bat`). Đăng nhập Google Flow **bằng tài khoản của bạn** trong cửa sổ trình duyệt mà app mở ra.
 5. Agent canvas ở `127.0.0.1:17371`; token tự tạo ở `%USERPROFILE%\.infinite-canvas\canvas-agent.json` (không nằm trong repo).
-6. Mở Claude Code trong `edit/`: nó đọc `CLAUDE.md`, rồi `kien-thuc/`.
+6. Mở Claude Code trong `apps/edit/`: nó đọc `CLAUDE.md`, rồi `kien-thuc/`.
 
 ---------------------------------------------------------------------------
 
@@ -59,7 +59,7 @@ Mọi lệnh đọc/ghi file này. Các trường:
 - `music` / `music_tracks` (nhạc nền), `subs:{mode:'sentence'|'word'}`.
 - `rules`: `shake_max`, `alternate_sizes`, `shake_exempt:['media/']` (clip AI/CGI không đo rung).
 
-### 3.2 Bộ lệnh (chạy từ thư mục gốc `edit/`: `python -X utf8 -m vf <lệnh>`)
+### 3.2 Bộ lệnh (chạy từ thư mục gốc `apps/edit/`: `python -X utf8 -m vf <lệnh>`)
 | Việc | Lệnh |
 |---|---|
 | Xem cảnh | `ls <project.json>` |
@@ -213,6 +213,6 @@ Dự án mẫu: `projects/hang-thu-pharma/2026-11-11_da-day-usp/` (Dạ Dày H�
 ---------------------------------------------------------------------------
 
 ## 10. Đưa lên GitHub
-- Repo gộp: `github.com/hieulan9d/full-studio-` (public): `canvas/`, `edit/` (VoiceStudio chạy như ứng dụng cài ngoài `VoiceStudio.exe` trên `http://127.0.0.1:3900`, không vendor trong `voice-studio/`).
+- Repo gộp: `github.com/hieulan9d/full-studio-` (public): `apps/canvas/`, `apps/edit/` (VoiceStudio chạy như ứng dụng cài ngoài `VoiceStudio.exe` trên `http://127.0.0.1:3900`, không vendor trong `voice-studio/`).
 - Chỉ đưa file git đang theo dõi; video, ảnh, giọng (`*.mp4 *.wav *.mp3 *.png *.jpg`), `media/`, `node_modules`, `/voice-studio/` bị `.gitignore` loại. Không chứa khóa/token (đã quét). `canvas/flowkit/` (có khóa Google API công khai của client Flow) **đã loại**.
 - Giữ nguyên LICENSE từng phần; VoiceStudio (upstream `debpalash/VoiceStudio`) theo AGPL-3.0 được cài và chạy độc lập bên ngoài repo.

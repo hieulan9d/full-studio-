@@ -36,8 +36,8 @@ Danh mục đầy đủ (nhãn, trạng thái, công cụ): **`skills/INDEX.md`*
 Hai kit After Effects (`saas-animation` và `talking-head-ae`) **khác nhau, đừng nhầm**. Chúng dùng chung thư viện `assets/ae-lib/saas-lib.jsx` (qua shim tại `lib/saas-lib.jsx`) nhưng luật, hiệu ứng và quy trình khác nhau.
 
 Ngoài các kit trên còn có:
-- `edit/` (lệnh `vf`, ffmpeg): **video giải thích nhiều cảnh + giọng đọc, nhiều tập** (series "Đạo lý", video USP sản phẩm), không cần After Effects.
-- `tool-edit/`: **phần mềm dựng video kiểu CapCut chạy GPU**, có MCP `tool-edit` cho AI (xem `tool-edit/HUONG-DAN-SU-DUNG-AI.md`; bản chạy `tool-edit/release/ToolEdit/ToolEdit.exe` cần build nếu chưa có).
+- `apps/edit/` (lệnh `vf`, ffmpeg): **video giải thích nhiều cảnh + giọng đọc, nhiều tập** (series "Đạo lý", video USP sản phẩm), không cần After Effects.
+- `apps/tool-edit/`: **phần mềm dựng video kiểu CapCut chạy GPU**, có MCP `tool-edit` cho AI (xem `apps/tool-edit/HUONG-DAN-SU-DUNG-AI.md`; bản chạy `tool-edit/release/ToolEdit/ToolEdit.exe` cần build nếu chưa có).
 
 ---
 
@@ -89,7 +89,7 @@ Thư mục gốc của repo này (git: `github.com/hieulan9d/full-studio-`, **pu
 full-studio/
   CLAUDE.md                luật điều phối chung và danh mục kit
   README.md                tổng quan các module
-  FullStudio.exe           launcher mở canvas (Electron), không theo dõi trong git; mã ở launcher/
+  FullStudio.exe           launcher mở canvas (Electron), không theo dõi trong git; mã ở apps/launcher/
   docs/
     HUONG-DAN-AI.md        file này (đọc đầu tiên)
     CAI-DAT.md             cài từ máy sạch, cấu hình, smoke test, bảng lỗi (mục 4.6 là Muse)
@@ -102,22 +102,22 @@ full-studio/
   templates/               khuôn: job.json, kich-ban-duyet.md, project/, skill/
   archive/                 bản cũ, log cũ
   projects/                dự án video: <khách>/<ngày>_<slug>/ (xem projects/README.md)
-  canvas/                  Infinity Studio: tạo ảnh/video AI + voice
+  apps/canvas/                  Infinity Studio: tạo ảnh/video AI + voice
     app/ desktop/ flow-canvas/   giao diện, vỏ Electron, script Flow/Gemini
     muse2api/                    cầu nối Muse (cổng 18610)
     muse2api-extension/
-  edit/                    hệ thống dựng bằng ffmpeg: `vf`, app web, series, kiến thức
+  apps/edit/                    hệ thống dựng bằng ffmpeg: `vf`, app web, series, kiến thức
     CLAUDE.md                luật dựng + bảng lệnh `vf`
     kien-thuc/               kinh nghiệm đã học (Đạo lý, Muse, CapCut)
     canvas-tools/            script điều khiển canvas bằng HTTP
-  tool-edit/               phần mềm dựng video GPU kiểu CapCut + MCP `tool-edit`
+  apps/tool-edit/               phần mềm dựng video GPU kiểu CapCut + MCP `tool-edit`
     HUONG-DAN-SU-DUNG-AI.md  hướng dẫn AI dựng video bằng Tool Edit
     HUONG-DAN-AI.md          hướng dẫn phát triển/sửa phần mềm Tool Edit
   skills/                  các skill sản xuất video, mỗi skill một gói (danh mục: INDEX.md)
     HUONG-DAN-KET-HOP.md     cách ghép full-studio với các kit
     saas-animation/  talking-head-ae/  kobe-motion/  tu-van-hiem-muon/  hang-thu-pharma/  dinh-duong-chi-hau/
     viet-han-ban-hang/  tvc-san-pham/  ugc-thoi-trang/  quan-su-jp/  phim-ai-flow-prompt/  phan-tich-video-mau/
-  launcher/                mã nguồn build ra FullStudio.exe
+  apps/launcher/                mã nguồn build ra FullStudio.exe
 ```
 
 **Lưu ý đường dẫn.** VoiceStudio là ứng dụng cài ngoài chạy tại cổng `:3900` (không nằm trong repo này). Một số tài liệu và script cũ còn ghi đường dẫn cứng theo máy gốc (`E:\antigravyti\infinite-canvas`, v.v.). Khi một đường dẫn trong tài liệu không tồn tại trên máy hiện tại, **đừng đoán**: kiểm tra thực tế hoặc hỏi người dùng. `docs/getting-started/CAI-DAT.md` mục 6 nói cách đổi cấu hình theo máy. Tài nguyên dung lượng lớn hoặc có bản quyền riêng (như nhạc `audio/music` của SaaS hay `assets` của Foodtage) không nằm trong repo git công khai.
@@ -130,12 +130,12 @@ full-studio/
 |---|---|
 | Video **SaaS** (quảng cáo phần mềm, kính, nền tối, After Effects) | Đọc `skills/saas-animation/` theo thứ tự: `PHONG-CACH.md` → `AGENTS.md` (quy trình 11 bước) → `knowledge/01, 02, 03, 07, 10` (**07 bắt buộc**: bẫy đã gặp). Khi cần: `knowledge/11` (9:16), `knowledge/12` + `audio/music/INDEX.md` (âm thanh). Dùng `lib/`, `tools/`, mẫu `examples/orbiq/build.jsx` |
 | **Talking head dọc** (người nói, phụ đề từng từ, B-roll) | Đọc `skills/talking-head-ae/`: `AGENTS.md` → `CON-THIEU.md` → `knowledge/01, 02, 07` (**07 bắt buộc**). Khi cần: `03` (hiệu ứng), `04` (chuẩn bị clip), `05` (âm thanh), `10` (font Việt, nội dung y tế). Dùng `lib/` (`saas-lib.jsx` + `th-lib.jsx`), `tools/`, mẫu `examples/foodtage/build.jsx` |
-| Video **giải thích nhiều cảnh + giọng đọc, nhiều tập** | `edit/CLAUDE.md`, `edit/kien-thuc/`, lệnh `vf` |
+| Video **giải thích nhiều cảnh + giọng đọc, nhiều tập** | `apps/edit/CLAUDE.md`, `apps/edit/kien-thuc/`, lệnh `vf` |
 | Giải thích + vài cảnh đồ hoạ đắt tiền | `vf` cho bản chính, kit SaaS cho đoạn đồ hoạ (ghép: `skills/HUONG-DAN-KET-HOP.md` mục 3.2, **chưa kiểm**) |
 | Video **Hằng Thu Pharma (HTPM) / An Vượng** | Đọc `skills/hang-thu-pharma/` (`memory/`, `PHONG-CACH.md`, `AGENTS.md`) |
 | Video **quân sự tiếng Nhật (YouTube JP)** | Đọc `skills/quan-su-jp/` (`knowledge/van-phong-ja.md` trước khi viết kịch bản) |
 | Các loại khác (hiếm muộn, chị Hậu, Việt Hàn, TVC, UGC, Kobe, prompt phim) | Tra `skills/INDEX.md`, đọc `PHONG-CACH.md` → `memory/` → `AGENTS.md` của skill |
-| Dựng bằng **Tool Edit** (GPU, kiểu CapCut) | Đọc `tool-edit/HUONG-DAN-SU-DUNG-AI.md` trước khi gọi MCP `tool-edit` |
+| Dựng bằng **Tool Edit** (GPU, kiểu CapCut) | Đọc `apps/tool-edit/HUONG-DAN-SU-DUNG-AI.md` trước khi gọi MCP `tool-edit` |
 
 ### 4.1 Tạo thể loại video mới từ video mẫu (việc riêng, không nằm trong luồng làm video)
 Phân tích video mẫu là **một việc riêng để tạo ra một thể loại video mới**: kết quả là một kit kiến thức mới (như `saas-animation`, `talking-head-ae`) để hệ thống về sau edit theo thể loại đó. Nó **không** chạy trong mỗi lần làm video thường. Khi đã có kit, các lần làm video sau chỉ đọc kit, không phân tích lại.
@@ -148,7 +148,7 @@ Bản quyền: học **kỹ thuật** của mẫu, **không** dùng lại logo, 
 ### 4.2 Memory của từng phong cách
 Mỗi kit có `memory/` (`README.md`, `y-nguoi-dung.md`, `loi-da-gap.md`, `cach-lam-tot.md`, `nhat-ky-video.md`): kinh nghiệm sống thêm dần theo từng video, khác với `knowledge/` (luật đã chốt). **Đọc trước khi làm, ghi sau khi làm** (quy ước nhãn [chạy thật]/[người dùng nói]/[chưa kiểm] ở `memory/README.md`). `y-nguoi-dung.md` thắng mặc định của kit. Mọi skill trong `skills/` đều có (danh sách: `skills/INDEX.md`). Khi tạo thể loại mới (mục 4.1), tạo luôn `memory/` bằng cách chép từ kit có sẵn và đổi tên phong cách.
 
-Quy tắc ngắn: cần motion/UI/3D/glow → kit After Effects. Cần dựng kiểu CapCut chạy GPU → `tool-edit/`. Cần nhiều tập, nhanh, rẻ → `vf` (`edit/`). Nguyên liệu AI (giọng, ảnh, video) lấy từ Flow/Gemini trên Brave, canvas (Muse) và Voice Studio.
+Quy tắc ngắn: cần motion/UI/3D/glow → kit After Effects. Cần dựng kiểu CapCut chạy GPU → `apps/tool-edit/`. Cần nhiều tập, nhanh, rẻ → `vf` (`apps/edit/`). Nguyên liệu AI (giọng, ảnh, video) lấy từ Flow/Gemini trên Brave, canvas (Muse) và Voice Studio.
 
 Khi người dùng thêm kit mới, thêm một dòng vào bảng này và vào `CLAUDE.md` gốc.
 
@@ -158,18 +158,18 @@ Khi người dùng thêm kit mới, thêm một dòng vào bảng này và vào 
 
 | Thành phần | Cổng | Làm gì | Mở bằng |
 |---|---|---|---|
-| **Infinity Studio** (canvas), agent HTTP | `127.0.0.1:17371` | Tạo ảnh/video/âm thanh AI; agent nhận lệnh từ script | `FullStudio.exe` hoặc `canvas/app.bat` |
+| **Infinity Studio** (canvas), agent HTTP | `127.0.0.1:17371` | Tạo ảnh/video/âm thanh AI; agent nhận lệnh từ script | `FullStudio.exe` hoặc `apps/canvas/app.bat` |
 | Canvas web | `3100` | Giao diện canvas | cùng trên |
 | Proxy cục bộ | `127.0.0.1:23210` | Cho canvas gọi Voice Studio (tránh CORS), phục vụ file xuất | `app.bat` tự bật |
 | **Voice Studio** | `localhost:3900` | Giọng đọc, nhân bản giọng, whisper nhận dạng chữ (API kiểu OpenAI `/v1/audio/speech`, model `omnivoice`) | cài riêng; launcher mở nếu `VOICESTUDIO_EXE` đúng |
 | **muse2api** | `127.0.0.1:18610` | Cầu nối Muse (ảnh `muse-image`, video `muse-video`) | `app.bat` tự bật nếu có `pyproject.toml`, hoặc `python -m muse2api` |
-| App web `vf` | `localhost:5180` | Timeline, xem trước, khung chat | `edit/chay-app.bat` |
+| App web `vf` | `localhost:5180` | Timeline, xem trước, khung chat | `apps/edit/chay-app.bat` |
 | After Effects + MCP `after-effects` | (qua MCP) | Dựng cho hai kit phong cách | cần panel Claude Bridge "đã kết nối" |
 | **Tool Edit** + MCP `tool-edit` | (qua MCP) | Phần mềm dựng kiểu CapCut chạy GPU | `tool-edit/release/ToolEdit/ToolEdit.exe` (cần build nếu chưa có) |
 
 Trước khi gọi bất cứ dịch vụ nào, **kiểm tra nó đang chạy** (ví dụ `canvas_get_state`, `curl http://127.0.0.1:3900/v1/models`). `ConnectionRefused` nghĩa là chưa mở app: nhờ người dùng mở, đợi ~15 giây, thử lại.
 
-`FullStudio.exe` là launcher (build bằng `launcher/build.bat`): nó mở Electron của canvas và đặt biến `VOICESTUDIO_EXE`. Nó báo lỗi nếu thiếu Electron (`npm --prefix canvas/desktop install`) hoặc chưa build web (`npm --prefix canvas/app/web run build`).
+`FullStudio.exe` là launcher (build bằng `apps/launcher/build.bat`): nó mở Electron của canvas và đặt biến `VOICESTUDIO_EXE`. Nó báo lỗi nếu thiếu Electron (`npm --prefix apps/canvas/desktop install`) hoặc chưa build web (`npm --prefix apps/canvas/app/web run build`).
 
 ---
 
@@ -183,21 +183,21 @@ Trước khi gọi bất cứ dịch vụ nào, **kiểm tra nó đang chạy** 
 | **Muse** (qua muse2api) | `muse-image`, `muse-video` | Video 1–10 giây, tỉ lệ đặt bằng `aspect_ratio`. **Tạo từng video một, tuần tự.** Bẫy: có tài khoản bị chặn video "không khả dụng ở khu vực này" (đổi tài khoản là được); chạy ngầm liên tục từ lúc mở canvas |
 | **ChatGPT image** | | **[thiết kế]** chưa có, sẽ thêm sau |
 
-**Một thư mục xuất duy nhất** (người dùng chốt 2026-11-27): mọi ảnh/video tạo ra (canvas: Muse, Flow, Gemini; `flow-cli.js`, `gemini-driver.js`) lưu vào `E:\XUAT-VIDEO\AI` (đổi bằng biến `OUTPUT_DIR` hoặc `outputDir` trong `%APPDATA%\infinite-canvas-flow-config.json`; mã: `canvas/desktop/output-dir.js`). `--out` bị bỏ qua. Đặt `--name <slug>_...` để biết tệp thuộc video nào; bước dựng chép tệp cần dùng từ đó vào dự án. Phần lưu từ canvas chưa thử trên app thật.
+**Một thư mục xuất duy nhất** (người dùng chốt 2026-11-27): mọi ảnh/video tạo ra (canvas: Muse, Flow, Gemini; `flow-cli.js`, `gemini-driver.js`) lưu vào `E:\XUAT-VIDEO\AI` (đổi bằng biến `OUTPUT_DIR` hoặc `outputDir` trong `%APPDATA%\infinite-canvas-flow-config.json`; mã: `apps/canvas/desktop/output-dir.js`). `--out` bị bỏ qua. Đặt `--name <slug>_...` để biết tệp thuộc video nào; bước dựng chép tệp cần dùng từ đó vào dự án. Phần lưu từ canvas chưa thử trên app thật.
 
 ### 6.1b Quy trình Flow: AI agent tạo ngay trên web [chạy thật một phần, 2026-11-26]
 Mỗi **profile Brave là một tài khoản Flow** (đăng nhập riêng, project riêng; danh sách ở `D:\infiniti canvas\flow-driver.json`). Agent chạy từ thư mục gốc dự án:
 
 ```
-node canvas/desktop/flow-cli.js --status
-node canvas/desktop/flow-cli.js --prompt-file canh.txt --image nhan-vat.png --aspect 9:16 --seconds 6 --name <slug>_c01
-node canvas/desktop/flow-cli.js --make-image --prompt "..." --aspect 9:16 --name <slug>_hook_01
-node canvas/desktop/flow-cli.js --fetch 1 --name <slug>_c01
+node apps/canvas/desktop/flow-cli.js --status
+node apps/canvas/desktop/flow-cli.js --prompt-file canh.txt --image nhan-vat.png --aspect 9:16 --seconds 6 --name <slug>_c01
+node apps/canvas/desktop/flow-cli.js --make-image --prompt "..." --aspect 9:16 --name <slug>_hook_01
+node apps/canvas/desktop/flow-cli.js --fetch 1 --name <slug>_c01
 ```
 
 - Lệnh tự mở Brave đúng profile, tải ảnh tham chiếu, điền prompt, bấm tạo, chờ và tải file về. Tài khoản đang dùng thiếu điểm (mặc định dưới 50) thì tự đổi profile. Chọn tay: `--account "ten|email|id"`.
 - Thêm tài khoản: `--add-account "ten"`, **người dùng tự đăng nhập Google** và mở một project, rồi chạy `--status`.
-- Tạo tuần tự từng clip. Không chạy hai lệnh cùng lúc, không dùng Flow trong canvas song song (người dùng tự bấm trong canvas thì canvas tự chạy nhiều tài khoản cùng lúc, xem `canvas/FLOW-KIEN-THUC.md`; mới chạy thật với 2 ảnh). Không đóng, thu nhỏ hay tải lại cửa sổ Brave khi đang tạo.
+- Tạo tuần tự từng clip. Không chạy hai lệnh cùng lúc, không dùng Flow trong canvas song song (người dùng tự bấm trong canvas thì canvas tự chạy nhiều tài khoản cùng lúc, xem `apps/canvas/FLOW-KIEN-THUC.md`; mới chạy thật với 2 ảnh). Không đóng, thu nhỏ hay tải lại cửa sổ Brave khi đang tạo.
 - Nhắc đúng **tên tệp ảnh (cả đuôi)** trong prompt để chèn `@`. Cảnh không lời thì ghi rõ trong prompt.
 - **Flow báo lỗi thì không dừng** (người dùng chốt 2026-11-26): `flow-cli.js` tự đóng Brave, mở lại và tạo lại, tối đa 2 lần tạo lại (đổi bằng `--retries N`). Đừng tắt hay chạy lại tay khi lệnh đang tự thử. Hết lượt mà vẫn lỗi: ghi vào `job.json`, làm tiếp cảnh khác, cuối cùng báo người dùng cảnh còn thiếu.
 - Chỉ dừng khi: đăng nhập, captcha, "hoạt động bất thường" (không né), hết điểm, chưa chọn project, không có trình duyệt. Bị chính sách chặn: sửa prompt (ghi lại thay đổi) rồi chạy lại, không gửi nguyên prompt cũ.
@@ -208,9 +208,9 @@ node canvas/desktop/flow-cli.js --fetch 1 --name <slug>_c01
 Mỗi tài khoản là một profile Brave riêng (`gemini-browser-profile-*` trong `D:\infiniti canvas`, danh sách ở `gemini-driver.json`, mỗi tài khoản một cổng debug từ 9400, tách khỏi Flow). **Người dùng tự thêm và đăng nhập**: canvas → Cài đặt → "Tài khoản Gemini" → Thêm tài khoản → đăng nhập Google → Kiểm tra. Mỗi tài khoản một cửa sổ, mở được nhiều tài khoản cùng lúc.
 
 ```
-node canvas/desktop/gemini-driver.js --check
-node canvas/desktop/gemini-driver.js --make-video --prompt-file canh.txt --image nhan-vat.png --aspect 9:16 --name <slug>_c01
-node canvas/desktop/gemini-driver.js --fetch https://gemini.google.com/app/<id> --name <slug>_c01
+node apps/canvas/desktop/gemini-driver.js --check
+node apps/canvas/desktop/gemini-driver.js --make-video --prompt-file canh.txt --image nhan-vat.png --aspect 9:16 --name <slug>_c01
+node apps/canvas/desktop/gemini-driver.js --fetch https://gemini.google.com/app/<id> --name <slug>_c01
 ```
 
 - **Chỉ tạo sau khi người dùng duyệt kịch bản**: mỗi lần gửi tốn một lượt. Chỉ chọn được 16:9 hoặc 9:16, không chọn được số giây và độ phân giải. Video thử ra 720×1280, 10 giây, có tiếng, có dấu ngôi sao ở góc dưới phải.
@@ -218,7 +218,7 @@ node canvas/desktop/gemini-driver.js --fetch https://gemini.google.com/app/<id> 
 - Gặp captcha, xác minh, điều khoản mới: dừng, để người dùng xử lý. Tự động hoá trang web có rủi ro điều khoản.
 - Sắp hết hạn mức, Gemini **làm mờ mục "Tạo video"** (thấy 2026-11-28 khi khung hiện tại đã dùng 78%): driver coi là tạm hết lượt, chưa gửi gì, chuyển tài khoản khác; lần sau vẫn thử lại tài khoản đó.
 - **AI agent không tạo Gemini qua canvas** (như Flow, người dùng chốt 2026-11-27). Model dưới đây chỉ để người dùng tự bấm tay.
-- Canvas: model **Gemini web (tự động)** → `gemini-web-video` (script `canvas/flow-canvas/gemini-video-script.js`).
+- Canvas: model **Gemini web (tự động)** → `gemini-web-video` (script `apps/canvas/flow-canvas/gemini-video-script.js`).
 - **Canvas tạo song song** (2026-11-28, mới thử bằng gửi giả): người dùng bấm nhiều node Gemini thì app chia cho nhiều tài khoản, mỗi tài khoản một cửa sổ Brave và một video; chỉnh số chạy cùng lúc ở Cài đặt → Tài khoản Gemini (mặc định 3). Tài khoản hết lượt thì chuyển việc; captcha hoặc đòi đăng nhập thì dừng tài khoản đó, không gửi lại.
 - **Đã chạy thật:** `--make-video` trọn một lệnh (prompt không ảnh, 9:16), tải video bằng `--fetch`. **Chưa thử:** ảnh tham chiếu, 16:9, nhận báo hết hạn mức, đổi tài khoản, tạo từ canvas. Tài khoản thử là gói Pro; hạn mức tài khoản miễn phí (người dùng cho biết 3–4/ngày) chưa kiểm chứng.
 
@@ -226,7 +226,7 @@ node canvas/desktop/gemini-driver.js --fetch https://gemini.google.com/app/<id> 
 Người dùng đăng nhập tài khoản trong canvas; agent dùng lại profile. Mỗi tài khoản một cửa sổ, một cổng, một việc tại một thời điểm.
 
 ```
-node canvas/desktop/ai-batch.js jobs.json --source gemini --parallel 3
+node apps/canvas/desktop/ai-batch.js jobs.json --source gemini --parallel 3
 ```
 
 Đã chạy thật (2026-11-27): một video Flow và một video Gemini tạo cùng lúc bằng hai lệnh đơn; tắt rồi mở lại hai cửa sổ, mỗi bên còn 1 tab (`clean-tabs.js`). **Chưa chạy thật:** `ai-batch.js`, hai tài khoản cùng một nguồn song song.
@@ -245,7 +245,7 @@ Kết quả mỗi việc và cách agent xử lý:
 ### 6.1c Muse: qua canvas (API)
 Ảnh và video Muse tạo trên canvas, gọi API muse2api. **Canvas chỉ dùng để tạo ảnh/video cho Muse** (không dùng canvas cho Flow).
 
-Gọi canvas bằng `edit/canvas-tools/cv.py` (`call(tên_tool, input)` tới `127.0.0.1:17371`). Token ở `%USERPROFILE%\.infinite-canvas\canvas-agent.json`, **không bao giờ đọc ra, in ra hay commit**. Tool chính: `canvas_get_state`, `canvas_apply_ops`, `canvas_generate_image|video|audio`, `canvas_create_node`, `canvas_run_generation`, `canvas_delete_nodes` (khoá `ids`). Danh sách đầy đủ: `canvas/app/canvas-agent/src/canvas/schemas.ts`. Kiểm tra nhanh Muse: `edit/canvas-tools/muse.py models|test "prompt"` (cần `MUSE2API_KEY` trong terminal).
+Gọi canvas bằng `apps/edit/canvas-tools/cv.py` (`call(tên_tool, input)` tới `127.0.0.1:17371`). Token ở `%USERPROFILE%\.infinite-canvas\canvas-agent.json`, **không bao giờ đọc ra, in ra hay commit**. Tool chính: `canvas_get_state`, `canvas_apply_ops`, `canvas_generate_image|video|audio`, `canvas_create_node`, `canvas_run_generation`, `canvas_delete_nodes` (khoá `ids`). Danh sách đầy đủ: `apps/canvas/app/canvas-agent/src/canvas/schemas.ts`. Kiểm tra nhanh Muse: `apps/edit/canvas-tools/muse.py models|test "prompt"` (cần `MUSE2API_KEY` trong terminal).
 
 Quy tắc tạo clip (đã rút ra khi làm thật, chi tiết ở `docs/apps/HE-THONG-TONG-HOP.md` mục 4.4):
 - Clip không lời: thêm "no speech, mouth closed, no talking, no text overlays, no captions, no children".
@@ -256,13 +256,13 @@ Quy tắc tạo clip (đã rút ra khi làm thật, chi tiết ở `docs/apps/HE
 - Đừng thu nhỏ hoặc che cửa sổ Flow khi đang tạo.
 
 ### 6.2 Lấy file ra đĩa
-Node canvas chỉ giữ link `blob:`. Muốn có file thật: node **"Xuất file"** (`export:folder`, người dùng thêm tay một lần), rồi `canvas_apply_ops` đặt `metadata.exportAll=true` và `metadata.exportRequest` bằng **giá trị mới mỗi lần**. Kết quả ở `exports/` kèm `manifest.json`. Nhận diện file bằng `nodeId`/`order`, **không** bằng tên file. Chi tiết: `canvas/TICH-HOP-EDIT.md`.
+Node canvas chỉ giữ link `blob:`. Muốn có file thật: node **"Xuất file"** (`export:folder`, người dùng thêm tay một lần), rồi `canvas_apply_ops` đặt `metadata.exportAll=true` và `metadata.exportRequest` bằng **giá trị mới mỗi lần**. Kết quả ở `exports/` kèm `manifest.json`. Nhận diện file bằng `nodeId`/`order`, **không** bằng tên file. Chi tiết: `apps/canvas/TICH-HOP-EDIT.md`.
 
 ### 6.3 Giọng đọc
 - Tạo bằng **node âm thanh** trên canvas (model `omnivoice`), nhập lời **thẳng vào ô soạn**. **Không nối node văn bản vào node tạo giọng**: giọng sẽ đọc thừa "Văn bản 1".
 - Mã giọng khác nhau theo từng máy (`d00dc307`, `70afd348` là của máy gốc). Dùng giọng người dùng chỉ định; **không đổi giọng khi chưa hỏi**.
 - Sau khi có giọng: cắt lặng đầu/cuối, whisper nghe lại để lấy mốc từng chữ, chuẩn âm lượng. VoiceStudio hay chèn âm thừa 0,1–0,2 s ở đầu đoạn.
-- Viết lời cho TTS: câu ngắn, số bằng chữ, thuật ngữ khó viết theo cách đọc. Xem `edit/kien-thuc/dao-ly/feedback-viet-loi-thoai-cho-voice.md`.
+- Viết lời cho TTS: câu ngắn, số bằng chữ, thuật ngữ khó viết theo cách đọc. Xem `apps/edit/kien-thuc/dao-ly/feedback-viet-loi-thoai-cho-voice.md`.
 - **Nhân bản giọng chỉ khi chủ giọng đồng ý.**
 - Bạn **không nghe được âm thanh**: chỉ kiểm được nội dung và mốc từ bằng whisper, không kiểm được cảm xúc hay độ khớp.
 
@@ -282,10 +282,10 @@ Công cụ mã nguồn mở `github.com/dieplai/cleanplate` (MIT, Rust CLI cần
 - Danh sách đầy đủ: `saas-animation/knowledge/07-mcp-va-bay-loi.md`, `talking-head-ae/knowledge/07-bay-loi.md`.
 
 ### 7.2 Hệ thống `vf` (ffmpeg, không cần AE)
-Chạy từ `edit/`: `python -X utf8 -m vf <lệnh>` (luôn có `-X utf8`). Sửa `projects/<tên>/project.json` rồi `vf check` **sau mỗi lần sửa**, `vf render`. Bảng lệnh và luật dựng đầy đủ ở `edit/CLAUDE.md`. Bẫy: clip nguồn đã dọc và canvas 1080×1920 thì **không** dùng `--vertical`.
+Chạy từ `apps/edit/`: `python -X utf8 -m vf <lệnh>` (luôn có `-X utf8`). Sửa `projects/<tên>/project.json` rồi `vf check` **sau mỗi lần sửa**, `vf render`. Bảng lệnh và luật dựng đầy đủ ở `apps/edit/CLAUDE.md`. Bẫy: clip nguồn đã dọc và canvas 1080×1920 thì **không** dùng `--vertical`.
 
 ### 7.3 CapCut
-`vf capcut <project> <tên> --audio none` tạo bản nháp từ một **bản nháp mẫu thật** (`TEMPLATE` trong `edit/vf/capcut.py`, mặc định là bản riêng của chủ repo, **không có trong repo**; xem `docs/getting-started/CAI-DAT.md` mục 6). Không ghi đè bản nháp có sẵn, không sửa khi CapCut đang mở (chỉ sửa bản sao). Zoom chưa mang sang CapCut, track giọng còn thử nghiệm.
+`vf capcut <project> <tên> --audio none` tạo bản nháp từ một **bản nháp mẫu thật** (`TEMPLATE` trong `apps/edit/vf/capcut.py`, mặc định là bản riêng của chủ repo, **không có trong repo**; xem `docs/getting-started/CAI-DAT.md` mục 6). Không ghi đè bản nháp có sẵn, không sửa khi CapCut đang mở (chỉ sửa bản sao). Zoom chưa mang sang CapCut, track giọng còn thử nghiệm.
 
 ### 7.4 B-roll cho talking head [chưa kiểm]
 Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`, giai đoạn `broll`, mục "B-roll / thay nền" trong `plan.md`. Việc dùng clip AI từ canvas làm B-roll được `skills/HUONG-DAN-KET-HOP.md` mục 3.3 nêu là điểm ghép giá trị, nhưng **chưa chạy thử trọn vẹn**. Quy tắc: người nói **giới thiệu** ý thì cho thấy mặt; người nói **mô tả hoặc kể ví dụ** thì cho xem hình.
@@ -320,7 +320,7 @@ Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`
 - Chưa có quy trình được duyệt cho nhạc nền talking head và cho SFX tiếng Việt.
 - Việc nối giọng Voice Studio vào kit After Effects, và chèn đoạn đồ hoạ SaaS vào video `vf`, **chưa chạy thử trọn vẹn**.
 - Talking head mới kiểm chứng với tiếng Anh. Chưa có video tiếng Việt, bộ font Việt, phong cách y tế chuẩn.
-- Có chỗ **tài liệu mâu thuẫn**: `edit/kien-thuc/muse-canvas.md` nói thư mục `muse2api` không có `src` và chạy từ `E:\antigravyti\infinite-canvas\muse2api\src`; `canvas/muse2api/INFINITY-STUDIO.md` và `docs/getting-started/CAI-DAT.md` mục 4.6 (cập nhật 2026-11-15, mới hơn) nói `src/` đã nằm trong repo. Tin hai file mới hơn, nhưng kiểm tra thực tế trước khi dựa vào.
+- Có chỗ **tài liệu mâu thuẫn**: `apps/edit/kien-thuc/muse-canvas.md` nói thư mục `muse2api` không có `src` và chạy từ `E:\antigravyti\infinite-canvas\muse2api\src`; `apps/canvas/muse2api/INFINITY-STUDIO.md` và `docs/getting-started/CAI-DAT.md` mục 4.6 (cập nhật 2026-11-15, mới hơn) nói `src/` đã nằm trong repo. Tin hai file mới hơn, nhưng kiểm tra thực tế trước khi dựa vào.
 
 ---
 
@@ -328,11 +328,11 @@ Kit đã có chỗ nhận B-roll: thư mục `assets/broll/`, hàm `T.brollCard`
 
 1. File này.
 2. Xác định **loại video** (mục 4) rồi đọc đúng kit theo bảng ở đó. Chỉ khi người dùng muốn **tạo thể loại mới từ video mẫu** thì đọc `skills/phan-tich-video-mau/` (mục 4.1); làm video thường thì không cần.
-3. Cần nguyên liệu AI: mục 6 ở trên, rồi `docs/apps/HE-THONG-TONG-HOP.md` mục 4–5, `canvas/TICH-HOP-EDIT.md`, `edit/kien-thuc/muse-canvas.md`.
+3. Cần nguyên liệu AI: mục 6 ở trên, rồi `docs/apps/HE-THONG-TONG-HOP.md` mục 4–5, `apps/canvas/TICH-HOP-EDIT.md`, `apps/edit/kien-thuc/muse-canvas.md`.
 4. Cần cài hoặc sửa lỗi môi trường: `docs/getting-started/CAI-DAT.md` (mục 9 là bảng lỗi).
 5. Cần ghép các hệ thống với nhau: `skills/HUONG-DAN-KET-HOP.md`.
-6. Dòng `vf`/series: `edit/CLAUDE.md`, `edit/kien-thuc/`. Dựng GPU bằng Tool Edit: `tool-edit/HUONG-DAN-SU-DUNG-AI.md`.
+6. Dòng `vf`/series: `apps/edit/CLAUDE.md`, `apps/edit/kien-thuc/`. Dựng GPU bằng Tool Edit: `apps/tool-edit/HUONG-DAN-SU-DUNG-AI.md`.
 
 ## 12. Cách giữ file này đúng
 
-Khi làm xong việc thật hoặc phát hiện bẫy mới: ghi vào **`memory/` của đúng phong cách** (nhật ký, bẫy, ý người dùng), và nếu đã chắc chắn thì vào file kiến thức của kit (`CHANGELOG.md` của SaaS, `CON-THIEU.md` của talking head, `edit/kien-thuc/`), và **cập nhật nhãn [thiết kế]/[chưa kiểm] ở đây khi chúng đã thành thật**. Không ghi điều chưa kiểm chứng như thể đã chạy được. Không ghi token, key, cookie, mật khẩu vào bất kỳ file nào.
+Khi làm xong việc thật hoặc phát hiện bẫy mới: ghi vào **`memory/` của đúng phong cách** (nhật ký, bẫy, ý người dùng), và nếu đã chắc chắn thì vào file kiến thức của kit (`CHANGELOG.md` của SaaS, `CON-THIEU.md` của talking head, `apps/edit/kien-thuc/`), và **cập nhật nhãn [thiết kế]/[chưa kiểm] ở đây khi chúng đã thành thật**. Không ghi điều chưa kiểm chứng như thể đã chạy được. Không ghi token, key, cookie, mật khẩu vào bất kỳ file nào.

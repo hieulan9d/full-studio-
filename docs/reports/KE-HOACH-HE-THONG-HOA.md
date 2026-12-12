@@ -1,6 +1,6 @@
 # Kế hoạch hệ thống hóa thư mục Full Studio
 
-Chốt ngày 2026-12-12. Trạng thái: **GĐ0–GĐ4 xong (2026-12-12)**, còn GĐ5 tùy chọn (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
+Chốt ngày 2026-12-12. Trạng thái: **GĐ0–GĐ5 xong (2026-12-12)** (cập nhật cột "Trạng thái" ở mục 4 sau mỗi giai đoạn).
 
 ## 1. Quyết định đã chốt
 
@@ -76,8 +76,8 @@ Git: theo dõi file nhỏ (job.json, script, project.json, build_*.py); bỏ qua
 | 1 | `projects/` + đưa dữ liệu sản xuất về | xong |
 | 2 | `phong-cach/` → `skills/` + lối vào mỏng | xong (8ac615b) |
 | 3 | `assets/`, `templates/`, `archive/` | xong (ddd6e38) |
-| 4 | Gọn `docs/` và tài liệu gốc | xong |
-| 5 | (Tùy chọn) phần mềm vào `apps/` | chưa |
+| 4 | Gọn `docs/` và tài liệu gốc | xong (723f41a) |
+| 5 | (Tùy chọn) phần mềm vào `apps/` | xong |
 
 ### Giai đoạn 0: Dọn trạng thái git
 - 32 mục đang thay đổi (chủ yếu `canvas/`, các plugin `ai-set`, `director-desk`, `video-stitch.js`): người dùng xem và commit (hoặc bỏ) trước.
@@ -150,6 +150,8 @@ Phạm vi: 21 file / 29 chỗ nhắc `_shared/`, 17 file / 22 chỗ nhắc `mau/
 - **Đạt khi**: rà toàn repo các đường dẫn cũ = 0; `CLAUDE.md` dưới khoảng 4 KB.
 
 ### Giai đoạn 5 (tùy chọn): Phần mềm vào `apps/`
+
+**Đã làm (2026-12-12, người dùng bảo làm ngay, không chờ vài tuần):** chuyển `canvas`, `edit`, `tool-edit`, `launcher` vào `apps/` bằng `mv` (kèm node_modules, không cài lại); tạo lại 8 junction `plugin-sdk` của plugin canvas (trỏ tuyệt đối). Sửa: `server.py`, `canvas-tools/paths.py` (gốc Full Studio = lên 2 cấp), script `tool-edit/scripts/*` và `main.ts` (thêm một cấp `..`), 28 script tập Đạo lý (`'apps','edit'`), `.mcp.json`, `apps/canvas/muse2api/.env`, `FullStudio.cs` + `build.bat` (build lại `FullStudio.exe`), đường dẫn tuyệt đối trong skill và trong `E:\antigravyti\làm youtube\quân sự(JP)\video-*`, tài liệu, memory. Đã thử: FullStudio.exe mở canvas, cổng 3100/17371 trả 200; app vf thấy 12 dự án; flow-cli chạy; script tập nạp được `vf`. Chưa thử: build Tool Edit (máy chưa có node_modules của tool-edit); `~/.claude.json`: đã sửa MCP `infinite-canvas` (local) và `after-effects` sang đường dẫn mới (người dùng cho phép); `E:\antigravyti\edit video toàn diện\` (bản cũ ngoài repo) chưa sửa.
 Chỉ làm khi 0–4 ổn định ít nhất vài tuần.
 - `git mv canvas apps/canvas` (tương tự `edit`, `tool-edit`, `launcher`), **không đổi tên**.
 - Sửa: `launcher/FullStudio.cs` (đường dẫn `canvas\desktop`, `canvas\app\web\dist`) rồi build lại `FullStudio.exe`; các `.bat`/`.ps1` của canvas; `.mcp.json`; `canvas/desktop/main.js` nếu dùng đường dẫn tuyệt đối; tài liệu nhắc `canvas/desktop/flow-cli.js`, `gemini-driver.js` (CLAUDE.md, subagent `tao-asset`, memory).

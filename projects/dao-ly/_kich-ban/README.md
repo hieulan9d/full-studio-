@@ -3,7 +3,7 @@
 Soạn ngày 2026-11-05 từ 5 chương sách mới (C02–C06). Mỗi file `tapNN.md` là một kịch bản hoàn chỉnh (lời đọc + ảnh + chuyển động từng cảnh), **chưa làm gì trên canvas**. Khi người dùng báo "làm tập N" thì chạy:
 
 ```
-python -X utf8 canvas-tools/new_ep.py N     # tạo projects/dao-ly/<hôm nay>_tapNN/ từ projects/dao-ly/_kich-ban/tapNN.md (chạy ở edit/)
+python -X utf8 canvas-tools/new_ep.py N     # tạo projects/dao-ly/<hôm nay>_tapNN/ từ projects/dao-ly/_kich-ban/tapNN.md (chạy ở apps/edit/)
 ```
 
 rồi làm theo quy trình trong `canvas-tools/README.md` và `kien-thuc/dao-ly/PHONG-CACH-DAO-LY.md` (giọng → ảnh → video → xuất → dựng → chép vào `D:\đạo lý`). Kiểm nhanh mọi kịch bản: `python -X utf8 canvas-tools/new_ep.py check` (từ nhạy cảm, từ Flow chặn, độ dài ước tính).
