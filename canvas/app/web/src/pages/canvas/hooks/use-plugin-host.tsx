@@ -104,8 +104,15 @@ export function usePluginHost(params: PluginHostParams) {
                     .filter((conn) => conn.fromNodeId === nodeId)
                     .map((conn) => nodesRef.current.find((node) => node.id === conn.toNodeId))
                     .filter((node): node is CanvasNodeData => Boolean(node)),
-            updateNode: (nodeId, patch) => setNodes((prev) => prev.map((node) => (node.id === nodeId ? { ...node, ...patch } : node))),
-            updateMetadata: (nodeId, patch) => setNodes((prev) => prev.map((node) => (node.id === nodeId ? { ...node, metadata: { ...node.metadata, ...patch } } : node))),
+            // Cập nhật nodesRef ngay lập tức để applyOps liền sau (đọc nodesRef rồi setNodes giá trị tuyệt đối) không làm mất patch.
+            updateNode: (nodeId, patch) => {
+                nodesRef.current = nodesRef.current.map((node) => (node.id === nodeId ? { ...node, ...patch } : node));
+                setNodes((prev) => prev.map((node) => (node.id === nodeId ? { ...node, ...patch } : node)));
+            },
+            updateMetadata: (nodeId, patch) => {
+                nodesRef.current = nodesRef.current.map((node) => (node.id === nodeId ? { ...node, metadata: { ...node.metadata, ...patch } } : node));
+                setNodes((prev) => prev.map((node) => (node.id === nodeId ? { ...node, metadata: { ...node.metadata, ...patch } } : node)));
+            },
             applyOps: (ops) => applyAgentOps(ops),
             ai: pluginAi,
             openPanel: (nodeId) => setDialogNodeId(nodeId),

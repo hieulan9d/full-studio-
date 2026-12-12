@@ -61,7 +61,7 @@ Trước khi gọi bất kỳ dịch vụ nào, kiểm tra dịch vụ đang ch�
 - **Model IDs & thời lượng:**
   - `flow::flow-omni-1.2-flash`: **3–15 giây** *(khuyên dùng)*
   - `flow::flow-omni-1.1-flash`: **3–10 giây**
-- **Tham chiếu:** tối đa 7 ảnh tham chiếu (≤ 2 ảnh mặc định chế độ Khung hình đầu/cuối; nhiều hơn là Thành phần). Không dùng video/âm thanh làm tham chiếu.
+- **Tham chiếu:** tối đa 10 ảnh tham chiếu (≤ 2 ảnh mặc định chế độ Khung hình đầu/cuối; nhiều hơn là Thành phần). Không dùng video/âm thanh làm tham chiếu.
 - **Quản lý điểm tín dụng (`minCredits.video`, mặc định `50`):**
   - Tài khoản có `credits <= minCredits.video` sẽ tự bị bỏ qua cho **video** (không mở Brave), nhưng vẫn được dùng để tạo **ảnh**.
   - Sau khi tạo xong 1 video mà số điểm còn lại `<= minCredits.video`, driver tự đóng cửa sổ Brave của tài khoản đó.
@@ -156,6 +156,9 @@ node desktop/gemini-driver.js --fetch https://gemini.google.com/app/<id> --name 
 # 3. Chạy hàng loạt song song nhiều tài khoản
 node desktop/ai-batch.js jobs.json --source flow --parallel 3
 node desktop/ai-batch.js jobs.json --source gemini --parallel 3
+# 4. Đóng dấu Nón Camera Phim trường AI (< 40ms) & Ghép Video One-Take (~1s)
+python scripts/ai-set-cone.py --map map-3d.png --out-dir ./cones --preset interior --cameras-json cameras.json
+node desktop/video-stitch.js --out onetake_final.mp4 seg1.mp4 seg2.mp4 seg3.mp4
 ```
 
 - Với `ai-batch.js --source flow`, nếu mọi tài khoản Flow đều `<= minCredits.video`, batch tự chuyển sang các tài khoản Gemini web khả dụng.
@@ -175,28 +178,70 @@ node desktop/ai-batch.js jobs.json --source gemini --parallel 3
 
 ---
 
-## 8. Hướng dẫn chi tiết 7 Plugin Canvas (`canvas_apply_ops` → `add_node`)
+## 8. Hướng dẫn chi tiết 8 Plugin Canvas (`canvas_apply_ops` → `add_node`)
 
-Cả **7 plugin cục bộ** đều tự động bật sẵn trên Canvas (đồng bộ với `http://127.0.0.1:3100/huong-dan-ai.md`). AI tạo trực tiếp bằng `canvas_apply_ops` (`type: "add_node"`) hoặc `create_diagram_node` trong Trợ lý Kênh AI:
+Cả **8 plugin cục bộ** đều tự động bật sẵn trên Canvas (đồng bộ với `http://127.0.0.1:3100/huong-dan-ai.md`). AI tạo trực tiếp bằng `canvas_apply_ops` (`type: "add_node"`) hoặc `create_diagram_node` trong Trợ lý Kênh AI:
 
 | `nodeType` | Kích thước mặc định | `metadata` chính | Công dụng & lưu ý |
 |---|---|---|---|
+| `ai-set:studio` | `360x310` | `{ "aiSetRequest": { ... } }` | **🏠 Phim trường AI**: khóa cứng trục không gian từ Bản đồ 3D Cutaway (`interior` \| `military` \| `exterior`), đóng dấu nón camera 2D `0ms`, bắn **song song** tất cả góc máy `C1..CN`, tạo Storyboard phác thảo, chuỗi Video One-Take Flow `frames` song song và ghép `.mp4` liền mạch. Camera có `uid` ổn định, mỗi góc có trạng thái ok/cũ/thiếu/lỗi, góc đã đúng khóa thì dùng lại (không gọi model), có nút **👁️ Xem nhanh** (không tốn model) và ảnh chuẩn khu vực (xem 8.4). |
+| `director-desk:studio` | `350x290` | `{ "directorRequest": { ... } }` | **Bàn Đạo Diễn 3D**: nối ảnh hoặc `panorama:viewer` vào làm nền 360°; uốn khớp xương pose 3D, đạo cụ khối 3D, chụp góc máy / quay 3D tự tách `Khung đầu (3D)` + `Khung cuối (3D)`, có 2 nút **`🎬 Video Flow`** (`frames`) và **`🎬 Video Muse`**. **Lưu ý:** chỉ truyền ID **ảnh góc máy** vào `referenceNodeIds`, **KHÔNG** truyền video `.webm`. |
 | `markdown:doc` | `480x420` | `{ "content": "# ..." }` | Tài liệu Markdown / Bảng phân cảnh; xuất `resource` văn bản để nối sang node sinh ảnh/video. |
 | `svg:vector` | `520x360` | `{ "content": "<svg ...>...</svg>" }` | Sơ đồ Vector SVG; có nút **📸 Xuất PNG** 2× tạo node Ảnh nối sẵn. |
 | `html:render` | `560x400` | `{ "content": "<!doctype html>..." }` | Thẻ HTML / Infographic tương tác; có nút **Tương tác ⇄ Di chuyển** & **📸 Xuất PNG** 2×. |
-| `director-desk:studio` | `350x290` | `{}` | Bàn Đạo Diễn 3D: nối ảnh hoặc `panorama:viewer` vào làm nền 360°; chụp góc máy / quay 3D tự tách `Khung đầu (3D)` + `Khung cuối (3D)`, có 2 nút 1-click **`🎬 Video Flow`** (`frames`) và **`🎬 Video Muse`**. **Lưu ý:** chỉ truyền ID **ảnh góc máy** vào `referenceNodeIds` của Flow/Muse, **KHÔNG** truyền video `.webm`. |
 | `panorama:viewer` | `480x300` | `{}` | Ảnh toàn cảnh 360°: nhận ảnh equirectangular 2:1 từ node Ảnh nối vào, có thể nối tiếp sang `director-desk:studio`. |
 | `sticky-note:note` | `240x200` | `{ "content": "...", "pluginColor": "#fde68a" }` | Ghi chú dán màu. 6 mã màu gợi ý: `#fde68a` (vàng), `#fca5a5` (đỏ nhạt), `#fdba74` (cam), `#a7f3d0` (xanh lá), `#bfdbfe` (xanh dương), `#ddd6fe` (tím). |
 | `export:folder` | `320x240` | `{ "exportRequest": "...", "exportAll": false }` | Xuất file chủ động theo nhóm node đang chọn qua `:23210/__export` (phân biệt với Tự lưu tự động `metadata.diskPath`). |
 
-- **Chuỗi dựng cảnh 3D chuẩn:** `Ảnh 360° (equirectangular 2:1)` → `panorama:viewer` → `director-desk:studio` → chụp `Ảnh góc máy` / `Khung đầu (3D)` + `Khung cuối (3D)` → gọi `canvas_generate_video` (`flow::*` chế độ `frames` hoặc `muse::muse-video`) với `referenceNodeIds` là ID các node ảnh vừa chụp (không truyền `.webm`).
+### 8.1 Khi nào dùng `ai-set:studio` (`🏠 Phim trường AI`) vs `director-desk:studio` (`Bàn Đạo Diễn 3D`)?
+- **Dùng `ai-set:studio` (`🏠 Phim trường AI`)**: khi cảnh quay **đi xuyên qua nhiều phòng / hành lang / boong tàu / khu phố** hoặc **đổi nhiều góc máy liên tiếp** cần **khóa cứng không gian – kiến trúc – phương hướng 100%** và chạy **song song siêu tốc** (`0ms` Canvas 2D, không cần WebGL/Three.js). Quy ước la bàn `yaw`: `0°` = Bắc (`-Y`, nhìn lên), `90°` = Đông (`+X`, nhìn phải), `180°` = Nam (`+Y`, nhìn xuống), `270°` = Tây (`-X`, nhìn trái).
+- **Dùng `director-desk:studio` (`Bàn Đạo Diễn 3D`)**: khi cần **uốn khớp xương pose 3D chi tiết** cho nhân vật, đặt khối đạo cụ 3D hoặc xoay camera trong 1 không gian 360° (`panorama:viewer`) đơn lẻ. *(Từ `ai-set:studio` cũng có nút **🕺 Đưa góc này sang Bàn 3D** để tinh chỉnh sâu 1 góc máy khi cần.)*
+
+- **Kênh Flow hay Muse (`aiSetRequest.provider` / `metadata.provider`, mặc định `"flow"`):** `"muse"` thì ảnh góc máy và Storyboard tạo bằng `muse::muse-image` (tự dùng `size: "1536x864"`, tối đa 4 ảnh tham chiếu, không dấu sao), các chặng video tạo bằng `muse::muse-video` **chỉ với khung đầu** Fi (≤ 10 s; prompt tự mô tả điểm đến Fi+1). Muse không khoá được khung cuối nên giữ bối cảnh kém hơn Flow; Video Đa Thành Phần (tối đa 10 ảnh) chỉ chạy Flow.
+
+### 8.2 Quy trình One-Take Tốc Độ Cao Song Song với `ai-set:studio` (4 Đợt ~2.5 phút)
+1. **Đợt 1 — Tạo Bản đồ & Nhân vật (Song song)**: gọi đồng thời `canvas_generate_image` (`flow::flow-nano-banana-3`, `"16:9"`) để tạo **Bản đồ 3D Cutaway** (mặt bằng 3D không trần ~70–80°, rõ cửa thông phòng/hành lang, Bắc ở trên, 0 người) **và** ảnh **Nhân vật tham chiếu**.
+2. **Đợt 2 — Đóng dấu Nón Camera (~15–40ms) & Bắn song song Khung chốt `F1..FN`**:
+   - **Cách A (trên Canvas)**: nối Bản đồ + Nhân vật vào node `ai-set:studio` và cập nhật `metadata.aiSetRequest` (`{ id, preset: "interior"|"military"|"exterior", useUpstreamMap: true, useUpstreamCharacter: true, withCharacter: true, cameras: [{ uid?, id?, name, x, y, yaw, fov, pitch, action, dialogue?, sceneState? }, ...], generateViews: true }`) → plugin tự vẽ nón đỏ 2D và bắn song song tạo các góc `F1..FN` còn thiếu/cũ/lỗi (ghi `viewNodeIds`, `cameraResults`, `metrics` vào `metadata.aiSetResult`; chi tiết ở 8.4).
+   - **Cách B (CLI siêu tốc cho AI Agent)**: chạy `python canvas/scripts/ai-set-cone.py --map <map.png> --out-dir <dir> --preset interior --cameras-json <json>` để xuất `cone_C1..CN.png` (không vẽ chữ lên ảnh nón) + `route_overview.png` + `viewPrompt` chuẩn trong 1 lệnh; đưa `cone_C1..CN.png` lên Canvas qua `canvas_create_attachment_nodes` rồi bắn **song song tất cả `canvas_generate_image`** cho `F1..FN` với `referenceNodeIds: [cleanMapId, coneId, charId]`.
+3. **Đợt 3 — Video. KHUYÊN DÙNG: `createFollowVideo: true` (+ `followSeconds`, mặc định `"12"`)** trên `ai-set:studio`, hoặc nút **🎥 One-Take đi theo**: 1 video chỉ từ khung đầu C1, máy đi theo sau lưng qua mọi điểm, không nhảy bố cục (xem 8.3). **Cách cũ** — bắn song song các chặng Video Flow `frames` (`F1→F2`, `F2→F3`...), dễ lệch cảnh: gọi song song `canvas_generate_video` (`model: "flow::flow-omni-1.2-flash"`, `seconds: "6"`, `size: "16:9"`, `referenceNodeIds: [Fi, Fi+1]`) với `relayVideoPrompts` khóa trục không gian (hoặc đặt `createRelayVideos: true` trên `ai-set:studio`).
+4. **Đợt 4 — Ghép One-Take liền mạch (~1 giây)**: gọi MCP tool **`canvas_stitch_videos`** (`{ videoNodeIds: [seg1Id, seg2Id, ...] }`), hoặc `POST http://127.0.0.1:17371/api/stitch-videos`, hoặc CLI `node canvas/desktop/video-stitch.js --out <out.mp4> <seg1.mp4> <seg2.mp4> ...` để tự cắt frame trùng ở điểm nối và xuất **1 file `.mp4` One-Take dài liền mạch**!
+
+### 8.3 Bài học chạy thật One-Take nhiều phòng (bếp → khách → ngủ, 2026-12-11, người dùng đã duyệt)
+1. **Khung chốt F1..FN vẽ riêng sẽ KHÔNG khớp nhau** ở chỗ nhìn xuyên cửa/lối thông (phòng khách thấy qua cửa ở F1 khác phòng khách trong F2). Ép Flow `frames` F1→F2 thì giữa chặng sẽ **nhảy bố cục hoặc hòa tan** (thấy 2 bóng người). Với lộ trình đi liền: **chỉ đưa khung đầu F1**, 1 video 10–15 s, máy **đi theo sau lưng** nhân vật, cùng một hướng; prompt ghi "no cuts, no dissolves, furniture keeps its position".
+2. **Không ép góc quay ngược bằng khung chốt vẽ trước.** Muốn có góc khác (vd. trong phòng ngủ nhìn ra), vẽ góc đó **sau** khi có video, lấy khung từ chính video làm tham chiếu, rồi cắt sang (cú cắt theo động tác).
+3. **Góc quay ngược phải suy bố cục từ video**: cửa nằm tường nào, đối diện cửa là gì (ở đây là lối sang bếp, tivi lệch phải, tay sofa sát mép), cánh cửa mở bên nào, mấy cánh, màu gỗ. Ghi **từng điểm** trong prompt + đưa khung video của bức tường đối diện làm ảnh tham chiếu; sai một điểm là người xem nhận ra ngay.
+4. **Flow tự đổi chi tiết giữa video** (cửa 1 cánh thành 2 cánh khi máy qua khung cửa): soi từng khung, cắt video trước chỗ đổi.
+5. **Sửa ảnh rẻ, sửa video đắt:** tạo ảnh Flow không tốn credit → sửa ảnh góc máy tới khi đúng hết (dùng lệnh "Edit <ảnh>… change ONLY …") rồi mới tạo video.
+6. **Tên ảnh tham chiếu phải riêng mỗi lần** (đã sửa trong `flow-*-script.js`; khi dùng `flow-cli.js` tự đặt tên tệp có mã ngẫu nhiên): Flow chọn ảnh trong thư viện project theo tên, trùng tên là gắn nhầm ảnh cũ.
+7. **QC bằng số trước khi giao:** độ chênh từng cặp khung (`mean |f[i]-f[i-1]|` ở 160×90 xám) để bắt cú cắt; so khung cuối chặng trước với khung đầu chặng sau; xem lưới khung 1–5 fps quanh mọi điểm nối. Đọc ảnh lưới phải trừ toạ độ từng ô, đừng kết luận "giật" vội.
+8. Flow `frames` có thể trả 10 s dù xin 5 s; video ghép từ `canvas_generate_video` có khi không được tự lưu vào `projects/` (lấy bản gốc trong `E:\XUAT-VIDEO\AI\*_video.mp4`).
+
+### 8.4 Nhất quán & tốc độ (P0/P1) cho `ai-set:studio`
+Đã cài vào mã, chưa kiểm chứng với model thật (chỉ kiểm kiểu, build, test sẵn có). Không hứa giữ pixel: ảnh chuẩn chỉ làm giảm trôi chi tiết, không bảo đảm tuyệt đối.
+1. **`uid` ổn định, nhãn chỉ để hiển thị.** Mỗi camera có `uid` (cấp 1 lần, không đổi khi kéo/sắp xếp), nhãn `C1..Cn` đánh lại theo thứ tự. Gửi lại `aiSetRequest` thì **giữ `uid` (hoặc `id` nhãn trùng camera cũ)** để không mất ảnh cũ; ghép theo vị trí/tên không còn.
+2. **Trạng thái từng góc:** `ok` (đạt) / `stale` (ảnh cũ: đổi x/y/yaw/đầu vào làm khóa đổi) / `missing` (chưa có ảnh) / `error` (lỗi, có nút Thử lại). `aiSetResult.cameraResults[]` trả `{uid,label,status:"ok"|"reused"|"error"|"missing"|"stale",nodeId?,error?,droppedRefs?}`; thành công một phần vẫn `status:"done"`, `ok:true` kèm `failedCameraIds` (nhãn) và `errors`.
+3. **Dùng lại theo khóa đầu vào:** góc đúng khóa mà ảnh còn thì `reused`, **không gọi model**; chỉ sinh góc thiếu/cũ/lỗi. Muốn ảnh khác thì `newVariant: true` (hoặc nút **🎲 Tạo biến thể mới**). Kéo camera giữa lúc đang sinh: kết quả về thành "bản cũ" (`previousViewNodeIds`), không thay ảnh hiện hành.
+4. **Follow chọn điểm đầu:** `followStartCameraId` (nhãn hoặc `uid`), mặc định camera đầu. Thiếu ảnh điểm đầu thì báo lỗi "Thiếu ảnh C#", không lấy camera khác; Relay không nhảy qua điểm thiếu. Follow chỉ cần ảnh điểm đầu (kể cả chỉ có 1 ảnh).
+5. **Thoại vs im lặng:** `cameras[].dialogue` (nên ghi "Tên: lời") không làm ảnh thành "cũ". `followSilent` chưa đặt thì: có thoại -> không im lặng, không thoại -> im lặng; `true` ép video không lời.
+6. **Ảnh chuẩn khu vực + cấu trúc cố định tách khỏi trạng thái cảnh.** `canonicalRefNodeIds` (node ảnh có sẵn, zone lấy từ tiêu đề node) hoặc nút **[Ảnh chuẩn]** trong modal; ảnh chuẩn tự dùng khi **tên camera chứa zone** (hoặc chọn tay). `fixedStructure` = thứ không đổi (vị trí cửa, vòm, cửa sổ, tay nắm trái/phải, số cánh, màu gỗ); `cameras[].sceneState` = thứ đổi theo cảnh (cửa mở/đóng, đạo cụ, ai đang ở đâu). Đổi ảnh chuẩn (`version+1`) thì các góc dùng nó thành "cũ". Hai ảnh chuẩn đã chốt cùng khu vực lệch hướng <= 30° thì modal cảnh báo.
+7. **Xem nhanh không tốn model:** `quickView: true` (hoặc nút 👁️) ghép lưới ảnh góc hiện có, trả `aiSetResult.quickViewNodeId`. `generateStoryboard` vẫn là storyboard AI (tốn model ảnh).
+8. **Số đo:** `aiSetResult.metrics` = `{prepMs, providerWaitMs, firstResultMs?, totalMs, requests, reused, deduped, retries}`. Hình học dùng tỉ lệ bản đồ thật (`mapContentId`), yaw tính đúng cho 16:9, 9:16, 1:1.
+9. **Bài học ca "vợ chồng cãi nhau" (bếp -> khách -> ngủ):**
+   - **Tranh trên tường sofa** có ở clip s5b nhưng không có ở s6/s7: do **không có ảnh chuẩn chung** cho phòng khách nên s5b (máy đi vào vùng chưa thấy ở khung đầu) tự thêm tranh. Cách chữa: đưa ảnh chuẩn phòng khách hướng Đông vào, và chốt trong `fixedStructure` "tường Đông không tranh" (hoặc có tranh thì cả 3 đoạn dùng chung). Chưa chắc ép được video không tự thêm vật.
+   - **Cửa vắng ở cảnh nhìn Bắc không phải lỗi:** cửa phòng ngủ nằm ngoài khung; đừng đưa vào nghiệm thu như lỗi. Chỉ so cùng vùng, cùng hướng.
+   - **Tay nắm cửa trái/phải phải chốt** (ca này: bản lề phía Nam, nhìn về Đông thì tay nắm bên TRÁI) kèm màu và số ô cửa vào `fixedStructure`; nếu không, các khung sinh độc lập sẽ vẽ cửa khác nhau.
+   - Đạo cụ bàn bếp (túi, bình, điện thoại) đổi kiểu/mất giữa các khung: ghi vào `sceneState` từng cảnh, kiểu cố định vào `fixedStructure`.
+   - Hướng ghi trong prompt (vd "looking EAST") phải khớp yaw camera trên bản đồ; yaw lấy từ camera, không viết tay.
+
+- **Chuỗi dựng cảnh 3D đơn lẻ chuẩn:** `Ảnh 360° (equirectangular 2:1)` → `panorama:viewer` → `director-desk:studio` → chụp `Ảnh góc máy` / `Khung đầu (3D)` + `Khung cuối (3D)` → gọi `canvas_generate_video` (`flow::*` chế độ `frames` hoặc `muse::muse-video`) với `referenceNodeIds` là ID các node ảnh vừa chụp (không truyền `.webm`).
 
 ---
 
 ## 9. Tính năng mới của Workbench & MCP
 
 - **Tự lưu media dự án ra đĩa:** mọi node Ảnh/Video/Âm thanh hoàn tất (`status === "success"`) tự lưu về `<outputDir>/projects/<slug>/` + `manifest.json` và cập nhật `metadata.diskPath`, `metadata.projectExportDir`.
-- **MCP cục bộ tối ưu token & khóa `projectId`:** `canvas_get_state` hỗ trợ lọc/phân trang (`types`, `status`, `keyword`, `selectedOnly`, `offset`, `limit`), `canvas_get_nodes` đọc chi tiết theo ID, và thao tác ghi trả biên nhận delta rút gọn (đã lược `data:` URL) kèm kiểm tra `projectId`.
-- **Đủ 7 plugin cục bộ tự bật:** `export:folder`, `svg:vector`, `html:render`, `markdown:doc`, `director-desk:studio`, `panorama:viewer`, `sticky-note:note`.
+- **MCP cục bộ tối ưu token, khóa `projectId` & ghép One-Take:** `canvas_get_state` hỗ trợ lọc/phân trang (`types`, `status`, `keyword`, `selectedOnly`, `offset`, `limit`), `canvas_get_nodes` đọc chi tiết theo ID, `canvas_stitch_videos` ghép chuỗi video thành 1 file `.mp4` liền mạch trong ~1 giây, và thao tác ghi trả biên nhận delta rút gọn kèm kiểm tra `projectId`.
+- **Đủ 8 plugin cục bộ tự bật:** `export:folder`, `svg:vector`, `html:render`, `markdown:doc`, `ai-set:studio`, `director-desk:studio`, `panorama:viewer`, `sticky-note:note`.
 - **Thống kê API & Sức khỏe tài khoản:** nút **Thống kê** trên thanh trên cùng hiển thị số lượt gọi, tỉ lệ thành công, thời gian trung bình theo kênh và tình trạng tài khoản Google Flow / Gemini Web.
 - **Trợ lý Kênh AI (panel phải):** tab **Trợ lý Kênh AI** dùng trực tiếp model văn bản đã cấu hình với tool-calling trên Canvas, chạy song song mà không làm ngắt kết nối MCP `:17371` ở tab **Codex CLI**.

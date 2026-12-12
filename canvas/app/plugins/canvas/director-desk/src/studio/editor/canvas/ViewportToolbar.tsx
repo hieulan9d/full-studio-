@@ -326,7 +326,8 @@ export function ViewportToolbar({
     try {
       const result = await readPanoramaFile(file);
       addImportedAsset({ kind: "panorama", ...result });
-    } catch {
+    } catch (err) {
+      console.error("[director-desk] handlePanoramaChange failed:", err);
       notify("Nhập thất bại, vui lòng kiểm tra định dạng tệp và thử lại.");
     } finally {
       input.value = "";
@@ -844,7 +845,7 @@ export function ViewportToolbar({
         aria-hidden="true"
         className="hidden-file-input"
         tabIndex={-1}
-        accept=".jpg,.jpeg,.png,.webp"
+        accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/bmp,image/*"
         type="file"
         onChange={(event) => void handlePanoramaChange(event)}
       />

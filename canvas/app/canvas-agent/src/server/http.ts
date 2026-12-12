@@ -12,6 +12,7 @@ import { AGENT_PROTOCOL_VERSION, CanvasSession } from "../canvas/session.js";
 import { DEFAULT_PORT, ensureSiteWorkspace, loadConfig, saveConfig, updateSiteWorkspace, type CanvasAgentConfig } from "../config.js";
 import { logger } from "../utils/logger.js";
 import { checkVersions } from "../version-check.js";
+import { verifyLocalVideoSig } from "../canvas/local-video-sig.js";
 import { SkillStore, SkillStoreError } from "../skills/store.js";
 
 /** 启动仅监听本机的 Canvas Agent HTTP 服务。 */
@@ -122,6 +123,20 @@ export function startHttpServer() {
     });
     app.get("/health", (_req, res) => res.json(session.health()));
     app.get("/config", (_req, res) => res.json({ ok: true, protocolVersion: AGENT_PROTOCOL_VERSION, url: config.url, hasToken: true }));
+    // Phát video cục bộ: chấp nhận token hoặc chữ ký `sig` gắn với đúng đường dẫn file
+    // (URL lưu trong node chỉ chứa `sig`, không chứa token).
+    app.get("/agent/local-video", route(async (req, res) => {
+        const filePath = String(req.query.path || "");
+        if (!validToken(req, requestUrl(req, config), config.token) && !verifyLocalVideoSig(config.token, filePath, req.query.sig)) {
+            return res.status(401).json({ ok: false, error: "invalid token" });
+        }
+        if (!path.isAbsolute(filePath) || !/\.(?:mp4|webm)$/i.test(filePath)) return res.status(400).json({ ok: false, error: "Đường dẫn video không hợp lệ" });
+        const file = await stat(filePath);
+        if (!file.isFile()) return res.status(400).json({ ok: false, error: "Tệp video không hợp lệ" });
+        res.setHeader("Cache-Control", "no-store");
+        res.type(/\.webm$/i.test(filePath) ? "video/webm" : "video/mp4");
+        res.sendFile(filePath);
+    }));
     app.use((req, res, next) => {
         if (validToken(req, requestUrl(req, config), config.token)) return next();
         res.status(401).json({ ok: false, error: "invalid token" });
@@ -168,6 +183,19 @@ export function startHttpServer() {
         if (!file.isFile()) return res.status(400).json({ ok: false, error: "Tệp ảnh không hợp lệ" });
         res.setHeader("Cache-Control", "no-store");
         res.type(path.extname(filePath)).send(await readFile(filePath));
+    }));
+    app.post("/agent/local-video", route(async (req, res) => {
+        const filePath = String(req.body?.path || "");
+        if (!path.isAbsolute(filePath) || !/\.(?:mp4|webm)$/i.test(filePath)) return res.status(400).json({ ok: false, error: "Đường dẫn video không hợp lệ" });
+        const file = await stat(filePath);
+        if (!file.isFile()) return res.status(400).json({ ok: false, error: "Tệp video không hợp lệ" });
+        res.setHeader("Cache-Control", "no-store");
+        res.type(/\.webm$/i.test(filePath) ? "video/webm" : "video/mp4").send(await readFile(filePath));
+    }));
+    app.post("/api/stitch-videos", route(async (req, res) => {
+        const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body as Record<string, unknown> : {};
+        const result = await session.stitchVideosFromHttp(body);
+        res.json({ ...result, ok: true });
     }));
     app.post("/api/tools", route(async (req, res) => res.json({ ok: true, result: await session.callTool(req.body?.name, req.body?.input || {}) })));
     app.get("/agent/codex/workspace", (_req, res) => {

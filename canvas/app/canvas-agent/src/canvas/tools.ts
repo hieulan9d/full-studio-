@@ -1,5 +1,66 @@
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { toolInputSchemas, toolNames, type ToolName } from "./schemas.js";
 import type { CanvasNode, CanvasSnapshot } from "./types.js";
+
+export type StitchVideosPayload = {
+    inputPaths: string[];
+    trimBoundarySec?: number;
+    width?: number;
+    height?: number;
+    fps?: number;
+    projectId?: string;
+    projectTitle?: string;
+    nodeId?: string;
+    nodeTitle?: string;
+    outputPath?: string;
+};
+
+export type StitchVideosResult = {
+    ok: true;
+    diskPath: string;
+    projectExportDir: string;
+    bytes: number;
+    durationMs: number;
+    width?: number;
+    height?: number;
+    fps?: number;
+    segmentCount: number;
+    elapsedMs: number;
+};
+
+type VideoStitchModule = {
+    stitchOneTakeVideos: (payload: StitchVideosPayload) => Promise<StitchVideosResult>;
+};
+
+let cachedVideoStitchModule: VideoStitchModule | null = null;
+
+function loadVideoStitchModule(): VideoStitchModule {
+    if (cachedVideoStitchModule) return cachedVideoStitchModule;
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    const candidates = [
+        path.resolve(here, "../../../../desktop/video-stitch.js"),
+        path.resolve(here, "../../../desktop/video-stitch.js"),
+        path.resolve(here, "../../../app.asar/desktop/video-stitch.js"),
+        path.resolve(process.cwd(), "canvas/desktop/video-stitch.js"),
+        path.resolve(process.cwd(), "../../desktop/video-stitch.js"),
+    ];
+    const hit = candidates.find((candidate) => fs.existsSync(candidate));
+    if (!hit) {
+        throw new Error(`Không tìm thấy module desktop/video-stitch.js (đã tìm tại ${candidates[0]})`);
+    }
+    const req = createRequire(import.meta.url);
+    cachedVideoStitchModule = req(hit) as VideoStitchModule;
+    return cachedVideoStitchModule;
+}
+
+/** Gọi bộ ghép Video One-Take FFmpeg từ desktop/video-stitch.js. */
+export async function stitchOneTakeVideos(payload: StitchVideosPayload): Promise<StitchVideosResult> {
+    return await loadVideoStitchModule().stitchOneTakeVideos(payload);
+}
 
 /** 判断传入名称是否为已注册的画布工具。 */
 export function isToolName(name: unknown): name is ToolName {

@@ -24,7 +24,8 @@
       "output-dir.js",
       "account-lock.js",
       "clean-tabs.js",
-      "flow-page-driver.js"
+      "flow-page-driver.js",
+      "video-stitch.js"
     ],
     "extraResources": [
       {

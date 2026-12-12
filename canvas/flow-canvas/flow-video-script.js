@@ -28,14 +28,17 @@ async function flowVideo({ prompt, images, videos, audios, params, model, signal
   for (const nm of String(prompt).matchAll(/Ảnh (\d+) \(([^)\n]{1,24})\)/g)) if (!refNames[nm[1] - 1]) refNames[nm[1] - 1] = nm[2].trim();
   // ưu tiên tên do canvas gửi kèm (params.imageNames = tiêu đề node + .png); nhãn trong prompt chỉ là dự phòng
   const given = Array.isArray(p.imageNames) ? p.imageNames : [];
-  const fileNameOf = (i) => { const n = String(given[i] || "").trim() || refNames[i] || `Ảnh ${i + 1}`; return /\.(png|jpe?g|webp)$/i.test(n) ? n : n + ".png"; };
+  // Thêm mã riêng cho mỗi lần tạo: driver chọn ảnh trong thư viện Flow theo TÊN, nên tên trùng với ảnh cũ
+  // (vd "Ảnh 1.png" của lần trước) sẽ bị gắn nhầm ảnh cũ.
+  const runTag = Math.random().toString(36).slice(2, 7);
+  const fileNameOf = (i) => { const n = String(given[i] || "").trim() || refNames[i] || `Ảnh ${i + 1}`; const ext = (n.match(/\.(png|jpe?g|webp)$/i) || [".png"])[0]; return `${n.replace(/\.(png|jpe?g|webp)$/i, "")}-${runTag}${ext}`; };
   const text = String(prompt)
     .replace(/^Nhãn ảnh tham chiếu:[^\n]*\n+/, "")
     .replace(/【[^】\n]*】\s*/g, "") // nhãn node văn bản do canvas thêm
     .replace(/Ảnh (\d+) \(([^)\n]{1,24})\)/g, (_, n) => fileNameOf(n - 1))
     .replace(/Ảnh (\d+)(?!\d)/g, (_, n) => fileNameOf(n - 1));
 
-  const imgs = (images || []).slice(0, 7).map((d, i) => {
+  const imgs = (images || []).slice(0, 10).map((d, i) => {
     const m = String(d).match(/^data:([^;]+);base64,(.*)$/);
     if (!m) throw new Error("Ảnh tham chiếu không phải data URL");
     return { mime: m[1], base64: m[2], name: fileNameOf(i) };

@@ -1,4 +1,5 @@
 import { keepFile } from "../io/session";
+import { generateUuid } from "../utils/uuid";
 const LOCAL_MODEL_EXTENSION_RE = /\.(fbx|obj)$/i;
 
 export async function readLocalModelFile(file: File) {
@@ -7,7 +8,7 @@ export async function readLocalModelFile(file: File) {
   }
 
   return {
-    id: crypto.randomUUID(),
+    id: generateUuid(),
     fileName: file.name,
     name: file.name.replace(LOCAL_MODEL_EXTENSION_RE, ""),
     url: await keepFile(file),

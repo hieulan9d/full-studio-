@@ -29,7 +29,10 @@ async function flowImage({ prompt, images, params, model }) {
   // tên ảnh trên Flow = tên node: canvas gắn nhãn "Ảnh N (tên node)" vào prompt (tên <= 24 ký tự)
   const refNames = [];
   for (const nm of String(prompt).matchAll(/Ảnh (\d+) \(([^)\n]{1,24})\)/g)) if (!refNames[nm[1] - 1]) refNames[nm[1] - 1] = nm[2].trim();
-  const fileNameOf = (i) => { const n = refNames[i] || `Ảnh ${i + 1}`; return /\.(png|jpe?g|webp)$/i.test(n) ? n : n + ".png"; };
+  // Thêm mã riêng cho mỗi lần tạo: driver chọn ảnh trong thư viện Flow theo TÊN, nên tên trùng với ảnh cũ
+  // (vd "Ảnh 1.png" của lần trước) sẽ bị gắn nhầm ảnh cũ.
+  const runTag = Math.random().toString(36).slice(2, 7);
+  const fileNameOf = (i) => { const n = refNames[i] || `Ảnh ${i + 1}`; const ext = (n.match(/\.(png|jpe?g|webp)$/i) || [".png"])[0]; return `${n.replace(/\.(png|jpe?g|webp)$/i, "")}-${runTag}${ext}`; };
   const text = String(prompt)
     .replace(/^Nhãn ảnh tham chiếu:[^\n]*\n+/, "")
     .replace(/【[^】\n]*】\s*/g, "") // nhãn node văn bản do canvas thêm

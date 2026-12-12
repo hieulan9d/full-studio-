@@ -1,5 +1,6 @@
 import { keepFile } from "../io/session";
-const PANORAMA_IMAGE_EXTENSION_RE = /\.(jpe?g|png|webp)$/i;
+import { generateUuid } from "../utils/uuid";
+const PANORAMA_IMAGE_EXTENSION_RE = /\.(jpe?g|png|webp|avif|gif|bmp)$/i;
 const PANORAMA_RATIO = 2;
 const PANORAMA_RATIO_TOLERANCE = 0.02;
 const PANORAMA_MIN_WIDTH = 2048;
@@ -268,8 +269,12 @@ function drawImageContain(
 
 async function readImageSource(file: File): Promise<PanoramaImageSource & CanvasImageSource> {
   if (typeof createImageBitmap === "function") {
-    const bitmap = await createImageBitmap(file);
-    return bitmap;
+    try {
+      const bitmap = await createImageBitmap(file);
+      return bitmap;
+    } catch {
+      // Fall back to HTMLImageElement decoding when createImageBitmap rejects the file
+    }
   }
 
   return await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -283,7 +288,23 @@ async function readImageSource(file: File): Promise<PanoramaImageSource & Canvas
 
     image.onerror = () => {
       URL.revokeObjectURL(probeUrl);
-      reject(new Error("Không thể đọc kích thước ảnh toàn cảnh, vui lòng chọn lại ảnh"));
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = typeof reader.result === "string" ? reader.result : "";
+        if (!dataUrl) {
+          reject(new Error("Không thể đọc kích thước ảnh toàn cảnh, vui lòng chọn lại ảnh"));
+          return;
+        }
+        const fallbackImage = new Image();
+        fallbackImage.onload = () => resolve(fallbackImage);
+        fallbackImage.onerror = () =>
+          reject(new Error("Không thể đọc kích thước ảnh toàn cảnh, vui lòng chọn lại ảnh"));
+        fallbackImage.src = dataUrl;
+      };
+      reader.onerror = () => {
+        reject(new Error("Không thể đọc kích thước ảnh toàn cảnh, vui lòng chọn lại ảnh"));
+      };
+      reader.readAsDataURL(file);
     };
 
     image.src = probeUrl;
@@ -317,11 +338,17 @@ async function buildAdaptedPanoramaAsset(file: File) {
 
     drawImageContain(context, source, placement);
 
-    optimizeAdaptedPanoramaProjection(context, width, height);
+    try {
+      optimizeAdaptedPanoramaProjection(context, width, height);
+    } catch (e) {
+      console.warn("[director-desk] seam blend skipped:", e);
+    }
+
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
 
     return {
       projectionMode: "backdrop" as const,
-      url: await keepFile(canvas.toDataURL("image/jpeg", 0.92)),
+      url: await keepFile(blob ?? canvas.toDataURL("image/jpeg", 0.92)),
     };
   } finally {
     source.close?.();
@@ -329,13 +356,13 @@ async function buildAdaptedPanoramaAsset(file: File) {
 }
 
 export async function readPanoramaFile(file: File) {
-  if (!PANORAMA_IMAGE_EXTENSION_RE.test(file.name)) {
+  if (!PANORAMA_IMAGE_EXTENSION_RE.test(file.name) && !file.type.startsWith("image/")) {
     throw new Error("Ảnh toàn cảnh hiện chỉ hỗ trợ JPG / PNG / WEBP");
   }
   const result = await buildAdaptedPanoramaAsset(file);
 
   return {
-    id: crypto.randomUUID(),
+    id: generateUuid(),
     fileName: file.name,
     name: file.name,
     projectionMode: result.projectionMode,

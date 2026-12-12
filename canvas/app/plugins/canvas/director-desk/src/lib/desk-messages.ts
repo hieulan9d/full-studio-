@@ -11,5 +11,5 @@ export type DeskAction =
     | { action: "save"; scene: Scene; added: Attachment[] }
     | { action: "background" }
     | { action: "captures"; items: { file: Blob; name: string }[] }
-    | { action: "recording"; file: Blob; name: string }
+    | { action: "recording"; file: Blob; name: string; skipExtractFrames?: boolean }
     | { action: "close" };

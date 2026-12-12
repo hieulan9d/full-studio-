@@ -2,11 +2,13 @@ import crypto from "node:crypto";
 import type { ServerResponse } from "node:http";
 
 import type { AgentAttachment } from "../agent/types.js";
+import { loadConfig } from "../config.js";
+import { signLocalVideoPath } from "./local-video-sig.js";
 import { logger } from "../utils/logger.js";
 import { buildCanvasToolRequest, fitAttachmentNodeSize } from "./operations.js";
 import type { ToolName } from "./schemas.js";
-import { compactCanvasState, compactNode, fullNodeForRead, isToolName, nextCanvasX, parseToolInput, type CanvasStateFilters } from "./tools.js";
-import type { CanvasSnapshot } from "./types.js";
+import { compactCanvasState, compactNode, fullNodeForRead, isToolName, nextCanvasX, parseToolInput, stitchOneTakeVideos, type CanvasStateFilters, type StitchVideosResult } from "./tools.js";
+import type { CanvasNode, CanvasSnapshot } from "./types.js";
 
 type PendingRequest = { clientId: string; resolve: (value: unknown) => void; reject: (error: Error) => void };
 type TurnAttachment = { clientId: string; id: string; name: string; type: string; size: number; width: number; height: number; dataUrl: string };
@@ -472,9 +474,132 @@ export class CanvasSession {
             return { nodes: (this.canvasState?.nodes || []).filter((node) => ids.has(node.id)).map(compactNode) };
         }
         if (name === "canvas_create_attachment_nodes") return await this.createAttachmentNodes(input as { attachmentIds: string[]; x?: number; y?: number; gap?: number; direction?: "row" | "column" });
+        if (name === "canvas_stitch_videos") return await this.stitchCanvasVideos(input);
         if (!this.clients.size) throw new Error("Hiện chưa có trang Canvas nào kết nối");
         const request = buildCanvasToolRequest(name, input, this.canvasState);
         return await this.requestCanvasTool(request.name, request.input);
+    }
+
+    /** Ghép video One-Take từ HTTP POST /api/stitch-videos (hỗ trợ cả inputPaths và videoNodeIds). */
+    async stitchVideosFromHttp(rawPayload: Record<string, unknown>): Promise<StitchVideosResult> {
+        const directPaths = Array.isArray(rawPayload.inputPaths)
+            ? rawPayload.inputPaths.map((p) => String(p || "").trim()).filter(Boolean)
+            : [];
+        const videoNodeIds = Array.isArray(rawPayload.videoNodeIds)
+            ? rawPayload.videoNodeIds.map((id) => String(id || "").trim()).filter(Boolean)
+            : [];
+        const inputPaths = directPaths.length > 0 ? directPaths : this.resolveDiskPathsFromNodeIds(videoNodeIds).paths;
+        return await stitchOneTakeVideos({
+            inputPaths,
+            trimBoundarySec: typeof rawPayload.trimBoundarySec === "number" ? rawPayload.trimBoundarySec : undefined,
+            width: typeof rawPayload.width === "number" ? rawPayload.width : undefined,
+            height: typeof rawPayload.height === "number" ? rawPayload.height : undefined,
+            fps: typeof rawPayload.fps === "number" ? rawPayload.fps : undefined,
+            outputPath: typeof rawPayload.outputPath === "string" && rawPayload.outputPath.trim() ? rawPayload.outputPath.trim() : undefined,
+            projectId: (typeof rawPayload.projectId === "string" && rawPayload.projectId.trim()) || this.canvasState?.projectId,
+            projectTitle: (typeof rawPayload.projectTitle === "string" && rawPayload.projectTitle.trim()) || this.canvasState?.title,
+            nodeId: typeof rawPayload.nodeId === "string" && rawPayload.nodeId.trim() ? rawPayload.nodeId.trim() : undefined,
+            nodeTitle:
+                (typeof rawPayload.nodeTitle === "string" && rawPayload.nodeTitle.trim()) ||
+                (typeof rawPayload.title === "string" && rawPayload.title.trim()) ||
+                undefined,
+        });
+    }
+
+    private resolveDiskPathsFromNodeIds(videoNodeIds: string[]): { nodes: CanvasNode[]; paths: string[] } {
+        if (!videoNodeIds.length) return { nodes: [], paths: [] };
+        if (!this.canvasState) throw new Error("Hiện chưa có trang Canvas nào kết nối để đọc videoNodeIds");
+        const nodeMap = new Map((this.canvasState.nodes || []).map((n) => [n.id, n]));
+        const nodes: CanvasNode[] = [];
+        const paths: string[] = [];
+        for (const id of videoNodeIds) {
+            const node = nodeMap.get(id);
+            if (!node) throw new Error(`Không tìm thấy node video trên Canvas: ${id}`);
+            const diskPath = typeof node.metadata?.diskPath === "string" ? node.metadata.diskPath.trim() : "";
+            if (!diskPath) throw new Error(`Node video ${id} chưa có metadata.diskPath trên đĩa`);
+            nodes.push(node);
+            paths.push(diskPath);
+        }
+        return { nodes, paths };
+    }
+
+    /** Ghép video One-Take từ MCP tool canvas_stitch_videos và tùy chọn tạo node video lên Canvas. */
+    private async stitchCanvasVideos(input: Record<string, unknown>) {
+        const directPaths = Array.isArray(input.inputPaths)
+            ? input.inputPaths.map((p) => String(p || "").trim()).filter(Boolean)
+            : [];
+        const videoNodeIds = Array.isArray(input.videoNodeIds)
+            ? input.videoNodeIds.map((id) => String(id || "").trim()).filter(Boolean)
+            : [];
+
+        let sourceNodes: CanvasNode[] = [];
+        let inputPaths = directPaths;
+        if (inputPaths.length === 0 && videoNodeIds.length > 0) {
+            const resolved = this.resolveDiskPathsFromNodeIds(videoNodeIds);
+            sourceNodes = resolved.nodes;
+            inputPaths = resolved.paths;
+        } else if (videoNodeIds.length > 0 && this.canvasState) {
+            const nodeMap = new Map((this.canvasState.nodes || []).map((n) => [n.id, n]));
+            sourceNodes = videoNodeIds.map((id) => nodeMap.get(id)).filter((n): n is CanvasNode => Boolean(n));
+        }
+
+        if (inputPaths.length < 2) {
+            throw new Error("Cần ít nhất 2 video đầu vào (qua videoNodeIds hoặc inputPaths) để ghép One-Take");
+        }
+
+        const nodeId = `video-onetake-${crypto.randomUUID().slice(0, 8)}`;
+        const nodeTitle = typeof input.title === "string" && input.title.trim() ? input.title.trim() : "🎬 Video One-Take Hoàn Chỉnh";
+        const projectId = (typeof input.projectId === "string" && input.projectId.trim()) || this.canvasState?.projectId;
+
+        const result = await stitchOneTakeVideos({
+            inputPaths,
+            trimBoundarySec: typeof input.trimBoundarySec === "number" ? input.trimBoundarySec : undefined,
+            width: typeof input.width === "number" ? input.width : undefined,
+            height: typeof input.height === "number" ? input.height : undefined,
+            fps: typeof input.fps === "number" ? input.fps : undefined,
+            outputPath: typeof input.outputPath === "string" && input.outputPath.trim() ? input.outputPath.trim() : undefined,
+            projectId,
+            projectTitle: this.canvasState?.title,
+            nodeId,
+            nodeTitle,
+        });
+
+        if (input.createNode !== false && this.clients.has(this.targetClientId) && this.canvasState) {
+            const defaultX = sourceNodes.length > 0 ? Math.max(...sourceNodes.map((n) => n.position.x + n.width)) + 80 : nextCanvasX(this.canvasState);
+            const defaultY = sourceNodes.length > 0 ? sourceNodes[0].position.y : 0;
+            const x = typeof input.x === "number" ? input.x : defaultX;
+            const y = typeof input.y === "number" ? input.y : defaultY;
+            const cfg = loadConfig(false);
+            const videoUrl = `${cfg.url}/agent/local-video?path=${encodeURIComponent(result.diskPath)}&sig=${signLocalVideoPath(cfg.token, result.diskPath)}`;
+            const ops: Array<Record<string, unknown>> = [
+                {
+                    type: "add_node",
+                    id: nodeId,
+                    nodeType: "video",
+                    title: nodeTitle,
+                    position: { x, y },
+                    width: 420,
+                    height: 236,
+                    metadata: {
+                        content: videoUrl,
+                        status: "success",
+                        mimeType: "video/mp4",
+                        bytes: result.bytes,
+                        durationMs: result.durationMs,
+                        diskPath: result.diskPath,
+                        projectExportDir: result.projectExportDir,
+                        ...(result.width ? { naturalWidth: result.width } : {}),
+                        ...(result.height ? { naturalHeight: result.height } : {}),
+                    },
+                },
+                ...sourceNodes.map((n) => ({ type: "connect_nodes", fromNodeId: n.id, toNodeId: nodeId })),
+                { type: "select_nodes", ids: [nodeId] },
+            ];
+            await this.requestCanvasTool("canvas_apply_ops", { ops, ...(projectId ? { projectId } : {}) });
+            return { ...result, nodeId };
+        }
+
+        return result;
     }
 
     /** 将当前 turn 的附件转换为画布图片节点。 */
