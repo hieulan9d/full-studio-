@@ -51,12 +51,16 @@ Google chặn đăng nhập trong cửa sổ Electron, nên phần mềm điều
 | `flow-omni-1.2-flash` | Video | **Omni 1.2 Flash**: 3–15 giây, 360p/720p, hỗ trợ ảnh khung đầu/cuối hoặc nhiều ảnh tham chiếu |
 | `flow-omni-1.1-flash` | Video | **Omni 1.1 Flash**: 3–10 giây, 360p/720p |
 
+**Cập nhật điểm** đọc cả số điểm và giờ Flow đặt lại điểm (hiện dưới số điểm). Qua giờ đó, số điểm cũ không còn được dùng để bỏ qua tài khoản; bấm **Cập nhật điểm** để đọc số mới.
+
 ### 3.2 Tài khoản Gemini web & cơ chế tự chuyển dự phòng
 1. Mở **Cài đặt** → **Tài khoản Gemini**.
 2. Bấm **Thêm tài khoản**, đăng nhập Google tại `https://gemini.google.com` trên cửa sổ Brave riêng, rồi bấm **Kiểm tra**.
 3. Model trên canvas: **Gemini web (tự động)** → `gemini-web-video` (tỉ lệ `16:9` hoặc `9:16`, ~10 giây, 720p).
 4. **Tự chuyển dự phòng Flow → Gemini web:** khi tạo video Flow gặp `"hoạt động bất thường"` (cửa sổ Flow tự đóng) hoặc toàn bộ tài khoản Flow đều hết/dưới ngưỡng điểm, hệ thống tự động chuyển việc sang tài khoản Gemini web khả dụng.
-5. **Thử lại an toàn:** lỗi UI/mạng tạm thời tự đóng/mở Brave và thử lại tối đa 2 lần (Flow tự tạo project mới). Gặp CAPTCHA, yêu cầu đăng nhập hoặc từ chối chính sách thì dừng ngay để người dùng xử lý.
+5. **Hết lượt ngày:** khi Gemini khoá mục "Tạo video" hoặc báo hết hạn mức, phần mềm tự chuyển sang tài khoản kế tiếp và cho tài khoản đó nghỉ tới giờ đặt lại đọc được ở trang hạn mức (nhãn **Nghỉ tới …**); không đọc được giờ thì nghỉ hết ngày (nhãn **Hết lượt hôm nay**). Muốn thử lại sớm thì bấm **Dùng** hoặc **Mở** ở tài khoản đó. Nếu lỗi báo không còn tài khoản nào dùng được thì thêm tài khoản hoặc đợi sang ngày. Sau khi cập nhật phần mềm, tắt app rồi mở lại.
+6. **Quét hạn mức:** nút **Quét hạn mức** ở Cài đặt → Tài khoản Gemini mở trang `gemini.google.com/usage` của từng tài khoản (không tốn lượt) và hiện % đã dùng của khung hiện tại, của tuần và giờ đặt lại. Tài khoản đầy 100% tự nghỉ tới giờ đặt lại. Dòng lệnh: `node desktop/gemini-driver.js --usage`.
+7. **Thử lại an toàn:** lỗi UI/mạng tạm thời tự đóng/mở Brave và thử lại tối đa 2 lần (Flow tự tạo project mới). Gặp CAPTCHA, yêu cầu đăng nhập hoặc từ chối chính sách thì dừng ngay để người dùng xử lý.
 
 ### Giới hạn cần nhớ
 - **Tham chiếu Flow chỉ là ảnh** (tối đa 7 ảnh). Video và âm thanh không dùng làm tham chiếu cho Flow.

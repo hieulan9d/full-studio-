@@ -9,6 +9,7 @@ const path = require("node:path");
 const { cleanTabs } = require("./clean-tabs");
 const { createFlowPool } = require("./flow-pool");
 const { lockAccount } = require("./account-lock");
+const { parseReset, resetPassed } = require("./flow-reset");
 
 const DEBUG_PORT = 9333; // tài khoản đầu; tài khoản thêm sau có cổng riêng (9340 trở đi) để mở nhiều cửa sổ cùng lúc
 let pin = process.env.FLOW_ACCOUNT || ""; // chỉ dùng đúng một tài khoản (chạy song song)
@@ -491,7 +492,7 @@ function setup(app, { parallel = false, videoFallback: onVideoFallback = null } 
     loadConfig();
     const alive = !!(await debugAlive());
     const page = alive ? await flowPage(false).catch(() => null) : null;
-    return { account: acct().name, accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", credits: a.credits ?? null, creditsAt: a.creditsAt || null, active: a.id === store.active, hasProject: !!a.projectId })), projectId: config.projectId || "", browserOpen: alive, onFlow: !!page, loggedIn: page ? !/accounts\.google\.com/.test(page.url()) : null };
+    return { account: acct().name, accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", credits: a.credits ?? null, creditsAt: a.creditsAt || null, resetAt: a.resetAt || null, resetText: a.resetText || "", active: a.id === store.active, hasProject: !!a.projectId })), projectId: config.projectId || "", browserOpen: alive, onFlow: !!page, loggedIn: page ? !/accounts\.google\.com/.test(page.url()) : null };
   });
   ipcMain.handle("flow:accounts", () => status());
   ipcMain.handle("flow:switch-account", (_e, id) => switchAccount(id).then(status));
@@ -574,15 +575,15 @@ async function readCreditsOnPage(page) {
     return b.getAttribute("aria-label");
   }).catch(() => null);
   if (!label) return null;
-  let m = null;
+  let m = null, body = "";
   for (let i = 0; i < 12 && !m; i++) {
     await sleep(400);
-    const t = await page.evaluate(() => document.body.innerText).catch(() => "");
+    const t = (body = await page.evaluate(() => document.body.innerText).catch(() => ""));
     m = t.match(/(\d[\d.,]*)\s*(?:tín dụng|credits?)/i);
   }
   await closeAccountMenu(page);
   if (!m) return null;
-  return { credits: parseInt(m[1].replace(/[.,]/g, ""), 10), email: (label.match(/\(([^)\s]+@[^)\s]+)\)/) || [])[1] || "" };
+  return { credits: parseInt(m[1].replace(/[.,]/g, ""), 10), reset: parseReset(body), email: (label.match(/\(([^)\s]+@[^)\s]+)\)/) || [])[1] || "" };
 }
 
 // đọc điểm của tài khoản đang dùng và lưu lại (hiện trên menu); không có nút tài khoản ở trang hiện tại thì ghé trang chủ Flow rồi quay lại
@@ -600,6 +601,7 @@ async function refreshCredits(page) {
     loadConfig();
     const a = acct();
     a.credits = r.credits; a.creditsAt = Date.now();
+    a.resetAt = r.reset?.at ?? null; a.resetText = r.reset?.text || "";
     if (r.email) { a.email = r.email; if (/^Tài khoản \d+$/.test(a.name)) a.name = r.email; } // đặt tên theo email để dễ nhận ra
     saveConfig(); onChange();
     console.log(`[flow] điểm ${a.name}: ${r.credits}`);
@@ -612,7 +614,7 @@ const minCredits = (kind) => (kind === "image" ? 0 : (store.minCredits?.video ??
 
 function hasEnoughCachedCredits(a, kind) {
   const need = minCredits(kind);
-  return need <= 0 || a.credits == null || a.credits > need;
+  return need <= 0 || a.credits == null || a.credits > need || resetPassed(a);
 }
 
 // chọn tài khoản còn đủ điểm: thử tài khoản đang dùng trước, thiếu điểm thì lần lượt đổi sang tài khoản khác đã có project
@@ -739,7 +741,7 @@ function status() {
   return {
     maxParallel: maxParallel(),
     minCredits: { image: minCredits("image"), video: minCredits("video") },
-    accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", credits: a.credits ?? null, creditsAt: a.creditsAt || null, active: a.id === store.active, hasProject: !!a.projectId, ...(pool ? pool.state(a.id) : {}) })),
+    accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", credits: a.credits ?? null, creditsAt: a.creditsAt || null, resetAt: a.resetAt || null, resetText: a.resetText || "", active: a.id === store.active, hasProject: !!a.projectId, ...(pool ? pool.state(a.id) : {}) })),
   };
 }
 

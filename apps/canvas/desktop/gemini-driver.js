@@ -1,7 +1,7 @@
 // Tài khoản Gemini web (gemini.google.com) trên Brave/Chrome/Edge thật: mỗi tài khoản một profile riêng,
 // người dùng TỰ đăng nhập một lần, profile được giữ lại để dùng sau. Tạo video bằng công cụ "Tạo video" của Gemini.
 // Dùng chung cho app (main.js) và dòng lệnh:
-//   node gemini-driver.js --status | --add "ten" | --open "ten|email|id" | --check
+//   node gemini-driver.js --status | --add "ten" | --open "ten|email|id" | --check | --usage
 //   node gemini-driver.js --make-video --prompt-file canh.txt [--image a.png] --aspect 9:16 --name c01
 //   node gemini-driver.js --fetch <địa chỉ cuộc trò chuyện> --name c01   (không tốn lượt)
 const { spawn } = require("node:child_process");
@@ -11,9 +11,11 @@ const { saveOutput, outputDir } = require("./output-dir");
 const { lockAccount } = require("./account-lock");
 const { cleanTabs } = require("./clean-tabs");
 const { createFlowPool } = require("./flow-pool");
+const { parseUsage, fullUntil, lockedUntil } = require("./gemini-usage");
 
 const BASE_PORT = 9400; // mỗi tài khoản một cổng riêng (khác dải của Flow)
 const HOME = "https://gemini.google.com/app?hl=vi";
+const USAGE = "https://gemini.google.com/usage?hl=vi";
 const BROWSERS = [
   process.env.FLOW_BROWSER,
   path.join(process.env.LOCALAPPDATA || "", "BraveSoftware/Brave-Browser/Application/brave.exe"),
@@ -115,6 +117,29 @@ async function openWindow(id) {
   await cleanTabs(port, "https://gemini.google.com/");
 }
 
+// đang nghỉ: tới giờ đặt lại (đọc được từ trang hạn mức) hoặc hết ngày (không đọc được)
+const resting = (a) => Date.now() < (a.restUntil || 0) || a.limitedDay === new Date().toDateString();
+const when = (at) => { const d = new Date(at), p = (n) => String(n).padStart(2, "0"); return `${p(d.getHours())}:${p(d.getMinutes())} ngày ${p(d.getDate())}/${p(d.getMonth() + 1)}`; };
+
+// Mở trang hạn mức trên một tab (không gửi gì, không tốn lượt). Không đọc được thì trả null.
+async function readUsage(page) {
+  await page.goto(USAGE, { waitUntil: "domcontentloaded" });
+  for (let i = 0; i < 40; i++) {
+    if (/google\.com\/sorry\//.test(page.url())) throw new Error("Google đòi xác minh (captcha) trong cửa sổ Gemini.");
+    if (/accounts\.google\.com/.test(page.url())) throw new Error("Cần đăng nhập Google trong cửa sổ Gemini.");
+    const usage = parseUsage(await page.evaluate(() => document.body.innerText).catch(() => ""));
+    if (usage) return usage;
+    await sleep(500);
+  }
+  return null;
+}
+
+// cho tài khoản vừa bị khoá / báo hết hạn mức nghỉ
+function rest(id, e) {
+  const until = lockedUntil(e.usage);
+  patch(id, { ...(e.usage ? { usage: e.usage } : {}), ...(until ? { restUntil: until, limitedDay: null } : { limitedDay: new Date().toDateString() }) });
+}
+
 // ───────── Tạo video ─────────
 const visibleClick = (page, selector, text) => page.evaluate((selector, text) => {
   const el = [...document.querySelectorAll(selector)].find((e) => e.getBoundingClientRect().width && (!text || e.innerText.trim() === text));
@@ -145,13 +170,15 @@ async function submit(job, id) {
     if (/google\.com\/sorry\//.test(page.url())) throw new Error("Google đòi xác minh (captcha) trong cửa sổ Gemini. Chưa gửi.");
     if (/accounts\.google\.com/.test(page.url()) || (await visibleClickable(page, "Đăng nhập"))) throw new Error("Cần đăng nhập Google trong cửa sổ Gemini.");
     await waitClick(page, TOOLS, "", "nút công cụ");
-    // sắp hết hạn mức: Gemini làm mờ mục "Tạo video", bấm vào không có gì xảy ra
+    // hết lượt trong ngày: Gemini làm mờ mục "Tạo video", bấm vào không có gì xảy ra
     const locked = () => page.evaluate(() => [...document.querySelectorAll(".cdk-overlay-container [role^=menuitem]")].some((e) => e.innerText.trim() === "Tạo video" && e.getAttribute("aria-disabled") === "true"));
     for (let i = 0; i < 10 && (await locked()); i++) await sleep(500);
     if (await locked()) {
+      const usage = await readUsage(page).catch(() => null); // để biết nghỉ tới mấy giờ
       await page.close().catch(() => {});
-      const e = new Error('Gemini đang khoá mục "Tạo video" trên tài khoản này, coi như tạm hết lượt (chưa gửi). Xem gemini.google.com/usage.');
-      e.limit = e.temporary = true;
+      const e = new Error('Gemini đang khoá mục "Tạo video" trên tài khoản này, coi như hết lượt (chưa gửi). Xem gemini.google.com/usage.');
+      e.limit = true;
+      e.usage = usage;
       throw e;
     }
     await waitClick(page, MENU, "Tạo video", 'mục "Tạo video"');
@@ -294,11 +321,10 @@ async function runAccountWithRetry(id, job, maxRetries = 2) {
 // Gửi rồi tải. Hết hạn mức: dừng tài khoản đó trong ngày, chuyển tài khoản khác. Lỗi tạm thời: đóng/mở lại tối đa 2 lần; captcha/đăng nhập/chính sách dừng ngay.
 // GEMINI_ACCOUNT=id|tên|email: chỉ dùng đúng tài khoản đó (để chạy nhiều tài khoản song song).
 async function generate(job) {
-  const today = new Date().toDateString();
   const pin = process.env.GEMINI_ACCOUNT;
   const all = pin ? [find(pin)] : [find(store.active), ...store.accounts.filter((x) => x.id !== store.active)];
   let last = "";
-  for (const a of all.filter((x) => x && x.limitedDay !== today && x.loggedIn !== false)) {
+  for (const a of all.filter((x) => x && !resting(x) && x.loggedIn !== false)) {
     let release;
     try { release = lockAccount(dir, a.id); } catch (e) { last = e.message; continue; }
     try {
@@ -306,27 +332,33 @@ async function generate(job) {
     } catch (e) {
       if (!e.limit) throw e;
       last = e.message;
-      if (!e.temporary) patch(a.id, { limitedDay: today }); // khoá tạm thì lần sau vẫn thử lại tài khoản này
+      rest(a.id, e);
     } finally {
       release();
     }
   }
-  throw new Error("Không còn tài khoản Gemini nào dùng được hôm nay (hết hạn mức, đang bận hoặc chưa đăng nhập). " + last);
+  throw new Error(noneLeft(last));
 }
 
 const maxParallel = () => store.maxParallel || 3;
 
+// không còn tài khoản nào: nói rõ từng tài khoản vì sao, để không tưởng phần mềm chỉ thử một tài khoản
+function noneLeft(last) {
+  load();
+  const why = store.accounts.map((a) => `${a.name}: ${Date.now() < (a.restUntil || 0) ? "nghỉ tới " + when(a.restUntil) : resting(a) ? "hết lượt hôm nay" : a.loggedIn === false ? "chưa đăng nhập" : "không dùng được lúc này"}`);
+  return "Không còn tài khoản Gemini nào dùng được. " + (why.join("; ") || "Chưa thêm tài khoản.") + (last ? " | Lỗi cuối: " + last : "");
+}
+
 const status = () => ({
   maxParallel: maxParallel(),
-  accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", loggedIn: a.loggedIn ?? null, active: a.id === store.active, limitedToday: a.limitedDay === new Date().toDateString(), ...(pool ? pool.state(a.id) : {}) })),
+  accounts: store.accounts.map((a) => ({ id: a.id, name: a.name, email: a.email || "", loggedIn: a.loggedIn ?? null, active: a.id === store.active, limitedToday: resting(a), restUntil: a.restUntil > Date.now() ? a.restUntil : null, usage: a.usage || null, ...(pool ? pool.state(a.id) : {}) })),
 });
 
 // ───────── Song song (canvas) ─────────
 // tài khoản còn dùng được hôm nay, tài khoản đang chọn đứng đầu
 function readyAccounts() {
   load();
-  const today = new Date().toDateString();
-  return store.accounts.filter((a) => a.limitedDay !== today && a.loggedIn !== false).sort((a, b) => (b.id === store.active) - (a.id === store.active)).map((a) => a.id);
+  return store.accounts.filter((a) => !resting(a) && a.loggedIn !== false).sort((a, b) => (b.id === store.active) - (a.id === store.active)).map((a) => a.id);
 }
 
 async function runOnAccount(id, job) {
@@ -334,7 +366,7 @@ async function runOnAccount(id, job) {
   try {
     return await runAccountWithRetry(id, job);
   } catch (e) {
-    if (e.limit && !e.temporary) patch(id, { limitedDay: new Date().toDateString() });
+    if (e.limit) rest(id, e);
     throw e;
   } finally {
     release();
@@ -354,6 +386,41 @@ async function verify() {
     await sleep(1000);
   }
   throw new Error("Không đọc được trang Gemini. Xem cửa sổ trình duyệt rồi bấm Kiểm tra lại.");
+}
+
+// Nút "Quét hạn mức": mở trang hạn mức từng tài khoản; cửa sổ trước đó đóng thì đọc xong đóng lại.
+async function scanUsage() {
+  const problems = [];
+  for (const { id, name, loggedIn } of [...store.accounts]) {
+    if (loggedIn === false) { problems.push(`${name}: chưa đăng nhập`); continue; }
+    const read = async () => {
+      const release = lockAccount(dir, id);
+      let wasOpen = true;
+      try {
+        wasOpen = !!(await debugInfo(portOf(id)));
+        await openWindow(id);
+        const b = await connect(id);
+        try {
+          const page = await b.newPage();
+          const usage = await readUsage(page);
+          await page.close().catch(() => {});
+          if (!usage) throw new Error("không đọc được trang hạn mức");
+          const until = fullUntil(usage);
+          patch(id, { usage, ...(until ? { restUntil: until } : {}) });
+        } finally {
+          b.disconnect();
+        }
+      } finally {
+        if (!wasOpen) await closeBrowser(id).catch(() => {});
+        release();
+      }
+    };
+    try {
+      if (pool?.state(id).busy) throw new Error("đang tạo video, quét lại sau");
+      await (pool ? pool.exclusive(id, read) : read());
+    } catch (e) { problems.push(`${name}: ${e.message || e}`); }
+  }
+  if (problems.length) throw new Error("Chưa quét được: " + problems.join("; "));
 }
 
 // job từ canvas: ảnh là {mime, base64}, ghi tạm ra đĩa rồi xoá
@@ -388,11 +455,12 @@ const api = {
     dir = userData;
     load();
     // hết lượt / đang bận: chuyển việc sang tài khoản khác. Captcha, đòi đăng nhập: pool dừng tài khoản đó, không gửi lại.
-    if (parallel && !process.env.GEMINI_ACCOUNT) pool = createFlowPool({ accounts: readyAccounts, limit: maxParallel, run: runOnAccount, name: "Gemini", moveOn: (e) => !!e.limit || /đang bận tạo/.test(String(e.message || e)) });
+    if (parallel && !process.env.GEMINI_ACCOUNT) pool = createFlowPool({ accounts: readyAccounts, limit: maxParallel, run: runOnAccount, name: "Gemini", none: noneLeft, moveOn: (e) => !!e.limit || /đang bận tạo/.test(String(e.message || e)) });
   },
   setMaxParallel: (n) => { load(); store.maxParallel = Math.min(10, Math.max(1, Math.floor(Number(n) || 1))); save(); pool?.kick(); return status(); },
   accounts: () => inQueue(async () => { for (const a of [...store.accounts]) await check(a.id).catch(() => {}); return status(); }),
   check: () => inQueue(async () => { await verify(); return status(); }),
+  usage: () => inQueue(async () => { await scanUsage(); return status(); }),
   add: (name) => inQueue(async () => {
     const id = "g" + Date.now().toString(36);
     store.accounts.push({ id, name: String(name || "").trim() || "Gemini " + (store.accounts.length + 1), email: "", profile: "gemini-browser-profile-" + id });
@@ -400,8 +468,9 @@ const api = {
     await openWindow(id);
     return status();
   }),
-  open: (id) => inQueue(async () => { await openWindow(id); pool?.unblock(id); return status(); }),
-  use: (id) => inQueue(() => { const a = find(id); if (a) { store.active = a.id; save(); pool?.unblock(a.id); } return status(); }),
+  // người dùng bấm Mở / Dùng: bỏ đánh dấu hết lượt để thử lại tài khoản đó
+  open: (id) => inQueue(async () => { patch(id, { limitedDay: null, restUntil: 0 }); await openWindow(id); pool?.unblock(id); return status(); }),
+  use: (id) => inQueue(() => { const a = find(id); if (a) { store.active = a.id; a.limitedDay = null; a.restUntil = 0; save(); pool?.unblock(a.id); } return status(); }),
   rename: (id, name) => inQueue(() => { const a = find(id); if (a && String(name || "").trim()) { a.name = String(name).trim(); save(); } return status(); }),
   // chỉ bỏ khỏi danh sách, không xoá thư mục profile (còn phiên đăng nhập)
   remove: (id) => inQueue(() => {
@@ -446,6 +515,6 @@ if (require.main === module) {
   const job = () => ({ prompt: prompt(), aspect: one("--aspect", "9:16"), images: all("--image"), timeoutMin: Number(one("--timeout", "10")) });
   const run = argv.includes("--make-video") ? (prompt() ? api.generate(job()).then(saveVideo) : Promise.reject(new Error("Thiếu --prompt hoặc --prompt-file")))
     : argv.includes("--fetch") ? api.fetchVideo(one("--fetch")).then(saveVideo)
-    : flag === "--add" ? api.add(value) : flag === "--open" ? api.open(value) : flag === "--check" ? api.check() : api.accounts();
+    : flag === "--add" ? api.add(value) : flag === "--open" ? api.open(value) : flag === "--check" ? api.check() : flag === "--usage" ? api.usage() : api.accounts();
   run.then((r) => console.log(typeof r === "string" ? r : JSON.stringify(r, null, 1))).catch((e) => { console.error("LỖI:", e.message || e); process.exitCode = 1; });
 }

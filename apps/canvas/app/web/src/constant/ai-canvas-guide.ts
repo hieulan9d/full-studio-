@@ -34,7 +34,7 @@ Bản đầy đủ (có ví dụ MCP/curl/Python/CLI): http://127.0.0.1:3100/huo
   - Tài khoản có số điểm \`≤ Điểm tối thiểu\` sẽ tự bỏ qua tạo video nhưng vẫn dùng tạo ảnh bình thường.
   - Khi Flow báo \`"hoạt động bất thường"\` hoặc hết điểm trên mọi tài khoản Flow → hệ thống tự chuyển dự phòng sang Gemini web.
   - Lỗi UI tạm thời: tự đóng/mở Brave + tạo project mới và thử lại tối đa 2 lần. Gặp CAPTCHA / yêu cầu đăng nhập / vi phạm chính sách → dừng ngay.
-- **Gemini web** (\`gemini-web::gemini-web-video\`): tự nghỉ trong ngày khi chạm \`LIMIT\`.
+- **Gemini web** (\`gemini-web::gemini-web-video\`): hết lượt ngày (mục "Tạo video" bị khoá hoặc báo \`LIMIT\`) thì việc chuyển sang tài khoản kế tiếp, tài khoản đó nghỉ tới giờ đặt lại.
 - **Muse** (\`muse::muse-video\`):
   - Thời lượng 1–10s, tối đa \`WINDOW = 5\` luồng song song, giãn cách gửi 2–5s.
   - KHÔNG truyền \`x\`/\`y\` trực tiếp vào \`canvas_generate_video\` — chờ ~3s sau khi tạo node rồi gọi \`canvas_move_nodes\`. Video Muse không có sao watermark.

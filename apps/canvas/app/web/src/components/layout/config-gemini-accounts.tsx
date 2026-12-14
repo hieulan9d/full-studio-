@@ -1,12 +1,14 @@
 import { App, Button, Input, InputNumber, Tag } from "antd";
-import { LogIn, Plus, RefreshCw, Trash2, UserCheck } from "lucide-react";
+import { Gauge, LogIn, Plus, RefreshCw, Trash2, UserCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-type GeminiState = { maxParallel: number; accounts: { id: string; name: string; email: string; loggedIn: boolean | null; active: boolean; limitedToday?: boolean; busy?: boolean; blocked?: string }[] };
+type UsagePart = { used: number; resetAt: number | null; resetText: string } | null;
+type GeminiState = { maxParallel: number; accounts: { id: string; name: string; email: string; loggedIn: boolean | null; active: boolean; limitedToday?: boolean; restUntil?: number | null; usage?: { at: number; current: UsagePart; weekly: UsagePart } | null; busy?: boolean; blocked?: string }[] };
 type GeminiApi = {
     accounts: () => Promise<GeminiState>;
     check: () => Promise<GeminiState>;
+    usage: () => Promise<GeminiState>;
     add: () => Promise<GeminiState>;
     open: (id: string) => Promise<GeminiState>;
     use: (id: string) => Promise<GeminiState>;
@@ -15,6 +17,12 @@ type GeminiApi = {
     setMaxParallel: (n: number) => Promise<GeminiState>;
 };
 const gemini = (window as unknown as { desktop?: { gemini?: GeminiApi } }).desktop?.gemini;
+
+function when(at: number) {
+    const d = new Date(at);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return { time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, date: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}` };
+}
 
 /** Chỉ có trong app desktop: thêm tài khoản Gemini web, mỗi tài khoản một profile trình duyệt được giữ lại. */
 export function ConfigGeminiAccounts({ active }: { active: boolean }) {
@@ -29,7 +37,9 @@ export function ConfigGeminiAccounts({ active }: { active: boolean }) {
             try {
                 setState(await action());
             } catch (reason) {
-                void message.error(reason instanceof Error ? reason.message : String(reason));
+                void message.error(reason instanceof Error ? reason.message : String(reason), 8);
+                // quét lỗi một tài khoản: các tài khoản khác vẫn đã cập nhật
+                await gemini?.accounts().then(setState, () => undefined);
             } finally {
                 setBusy("");
             }
@@ -53,6 +63,9 @@ export function ConfigGeminiAccounts({ active }: { active: boolean }) {
                 <div className="flex shrink-0 gap-2">
                     <Button icon={<RefreshCw className="size-4" />} loading={busy === "check"} disabled={!!busy} onClick={() => void run("check", gemini.check)}>
                         {t("config.gemini.check")}
+                    </Button>
+                    <Button icon={<Gauge className="size-4" />} loading={busy === "usage"} disabled={!!busy} onClick={() => void run("usage", gemini.usage)}>
+                        {t("config.gemini.scanUsage")}
                     </Button>
                     <Button type="primary" icon={<Plus className="size-4" />} loading={busy === "add"} disabled={!!busy} onClick={() => void run("add", gemini.add)}>
                         {t("config.gemini.add")}
@@ -78,9 +91,21 @@ export function ConfigGeminiAccounts({ active }: { active: boolean }) {
                             {account.active ? <Tag color="green">{t("config.gemini.active")}</Tag> : null}
                             <Tag color={account.loggedIn ? "blue" : "orange"}>{t(`config.gemini.${account.loggedIn == null ? "unknown" : account.loggedIn ? "loggedIn" : "loggedOut"}`)}</Tag>
                             {account.busy ? <Tag color="blue">{t("config.gemini.busy")}</Tag> : null}
-                            {account.limitedToday ? <Tag color="orange">{t("config.gemini.limited")}</Tag> : null}
+                            {account.limitedToday ? <Tag color="orange">{account.restUntil ? t("config.gemini.restUntil", when(account.restUntil)) : t("config.gemini.limited")}</Tag> : null}
                             {account.blocked ? <Tag color="red">{t("config.gemini.blocked")}</Tag> : null}
                         </div>
+                        {(["current", "weekly"] as const).map((key) => {
+                            const part = account.usage?.[key];
+                            if (!part) return null;
+                            const reset = part.resetAt ? t(Date.now() >= part.resetAt ? "config.gemini.resetPassed" : "config.gemini.resetAt", when(part.resetAt)) : part.resetText;
+                            return (
+                                <div key={key} className="mt-1.5 text-sm tabular-nums">
+                                    <span className="font-medium">{t(`config.gemini.${key}Usage`, { used: part.used })}</span>
+                                    {reset ? <span className="ml-2 text-xs text-stone-500">{reset}</span> : null}
+                                </div>
+                            );
+                        })}
+                        {account.usage ? <div className="text-xs text-stone-400">{t("config.gemini.scannedAt", when(account.usage.at))}</div> : null}
                         {account.email && account.email !== account.name ? <div className="mt-1 text-xs text-stone-500">{account.email}</div> : null}
                         {account.blocked ? <div className="mt-1 text-xs text-red-600">{account.blocked.split("\n")[0]}</div> : null}
                     </div>

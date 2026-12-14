@@ -216,7 +216,7 @@ node apps/canvas/desktop/gemini-driver.js --fetch https://gemini.google.com/app/
 - **Chỉ tạo sau khi người dùng duyệt kịch bản**: mỗi lần gửi tốn một lượt. Chỉ chọn được 16:9 hoặc 9:16, không chọn được số giây và độ phân giải. Video thử ra 720×1280, 10 giây, có tiếng, có dấu ngôi sao ở góc dưới phải.
 - Lỗi thì **không tự tạo lại**. Hết giờ chờ hoặc lỗi tải: dùng `--fetch` với địa chỉ cuộc trò chuyện đã in ra. Gemini báo hết hạn mức thì đổi tài khoản khác.
 - Gặp captcha, xác minh, điều khoản mới: dừng, để người dùng xử lý. Tự động hoá trang web có rủi ro điều khoản.
-- Sắp hết hạn mức, Gemini **làm mờ mục "Tạo video"** (thấy 2026-11-28 khi khung hiện tại đã dùng 78%): driver coi là tạm hết lượt, chưa gửi gì, chuyển tài khoản khác; lần sau vẫn thử lại tài khoản đó.
+- Sắp hết hạn mức, Gemini **làm mờ mục "Tạo video"** (thấy 2026-11-28 khi khung hiện tại đã dùng 78%): driver coi là hết lượt, chưa gửi gì, chuyển tài khoản khác và cho tài khoản đó nghỉ tới giờ đặt lại ở `/usage` (không đọc được thì hết ngày); bấm **Dùng**/**Mở** trên canvas để thử lại. Xem hạn mức mọi tài khoản: `gemini-driver.js --usage` (đọc thật một tài khoản 2026-12-14).
 - **AI agent không tạo Gemini qua canvas** (như Flow, người dùng chốt 2026-11-27). Model dưới đây chỉ để người dùng tự bấm tay.
 - Canvas: model **Gemini web (tự động)** → `gemini-web-video` (script `apps/canvas/flow-canvas/gemini-video-script.js`).
 - **Canvas tạo song song** (2026-11-28, mới thử bằng gửi giả): người dùng bấm nhiều node Gemini thì app chia cho nhiều tài khoản, mỗi tài khoản một cửa sổ Brave và một video; chỉnh số chạy cùng lúc ở Cài đặt → Tài khoản Gemini (mặc định 3). Tài khoản hết lượt thì chuyển việc; captcha hoặc đòi đăng nhập thì dừng tài khoản đó, không gửi lại.

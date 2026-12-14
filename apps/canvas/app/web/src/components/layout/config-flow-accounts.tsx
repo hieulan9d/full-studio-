@@ -3,7 +3,7 @@ import { LogIn, Plus, RefreshCw, Trash2, UserCheck } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-type FlowAccount = { id: string; name: string; email: string; credits: number | null; active: boolean; hasProject: boolean; busy?: boolean; blocked?: string };
+type FlowAccount = { id: string; name: string; email: string; credits: number | null; resetAt?: number | null; resetText?: string; active: boolean; hasProject: boolean; busy?: boolean; blocked?: string };
 type FlowState = { maxParallel: number; minCredits: { image: number; video: number }; accounts: FlowAccount[] };
 type FlowApi = {
     accounts: () => Promise<FlowState>;
@@ -17,6 +17,14 @@ type FlowApi = {
     setMaxParallel: (n: number) => Promise<FlowState>;
 };
 const flow = (window as unknown as { desktop?: { flow?: FlowApi } }).desktop?.flow;
+
+function resetLabel(account: FlowAccount, t: (key: string, options?: Record<string, unknown>) => string) {
+    if (!account.resetAt) return account.resetText;
+    const at = new Date(account.resetAt);
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const when = { time: `${pad(at.getHours())}:${pad(at.getMinutes())}`, date: `${pad(at.getDate())}/${pad(at.getMonth() + 1)}` };
+    return t(Date.now() >= account.resetAt ? "config.flow.resetPassed" : "config.flow.resetAt", when);
+}
 
 /** Chỉ có trong app desktop: quản lý nhiều tài khoản Google Flow, xem điểm còn lại, tự đổi khi hết điểm. */
 export function ConfigFlowAccounts({ active }: { active: boolean }) {
@@ -102,6 +110,7 @@ export function ConfigFlowAccounts({ active }: { active: boolean }) {
                                 {account.blocked ? <Tag color="red">{t("config.flow.blocked")}</Tag> : null}
                             </div>
                             <div className="mt-1.5 text-sm font-medium tabular-nums">{account.credits != null ? t("config.flow.credits", { count: account.credits }) : t("config.flow.creditsUnknown")}</div>
+                            {account.resetAt || account.resetText ? <div className="text-xs text-stone-500">{resetLabel(account, t)}</div> : null}
                             {account.email && account.email !== account.name ? <div className="text-xs text-stone-500">{account.email}</div> : null}
                             {account.blocked ? <div className="mt-1 text-xs text-red-600">{account.blocked.split("\n")[0]}</div> : null}
                             {!account.hasProject ? <div className="mt-1 text-xs text-amber-600">{t("config.flow.noProject")}</div> : null}

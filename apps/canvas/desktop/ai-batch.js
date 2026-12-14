@@ -6,6 +6,7 @@
 // Tài khoản hết lượt/điểm: dừng tài khoản đó, việc chuyển sang tài khoản khác.
 // Captcha, "hoạt động bất thường", đòi đăng nhập: dừng tài khoản đó, KHÔNG gửi lại việc đó (để người dùng xem).
 // Bị chặn vì prompt/ảnh: đánh dấu "sua-prompt" để agent sửa rồi chạy lại việc đó.
+const { resetPassed } = require("./flow-reset");
 const { spawn } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -59,11 +60,11 @@ if (require.main === module) {
   try { config = JSON.parse(fs.readFileSync(path.join(dataDir, activeSource + "-driver.json"), "utf8")); } catch {}
   const today = new Date().toDateString();
   const min = config.minCredits?.video ?? 50;
-  let accounts = config.accounts.filter((a) => (activeSource === "gemini" ? a.loggedIn !== false && a.limitedDay !== today : a.projectId && (min <= 0 || a.credits == null || a.credits > min)));
+  let accounts = config.accounts.filter((a) => (activeSource === "gemini" ? a.loggedIn !== false && a.limitedDay !== today && !(a.restUntil > Date.now()) : a.projectId && (min <= 0 || a.credits == null || a.credits > min || resetPassed(a))));
   if (!accounts.length && source === "flow") {
     let gemConfig = { accounts: [] };
     try { gemConfig = JSON.parse(fs.readFileSync(path.join(dataDir, "gemini-driver.json"), "utf8")); } catch {}
-    const gemAccounts = (gemConfig.accounts || []).filter((a) => a.loggedIn !== false && a.limitedDay !== today);
+    const gemAccounts = (gemConfig.accounts || []).filter((a) => a.loggedIn !== false && a.limitedDay !== today && !(a.restUntil > Date.now()));
     if (gemAccounts.length) {
       console.error("[batch] Tất cả tài khoản Flow đã chạm mức điểm dừng -> chuyển cả lô sang Gemini web");
       activeSource = "gemini";

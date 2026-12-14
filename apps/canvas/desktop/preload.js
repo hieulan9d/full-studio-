@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld("desktop", {
     setMaxParallel: (n) => ipcRenderer.invoke("gemini:setMaxParallel", n),
     accounts: () => ipcRenderer.invoke("gemini:accounts"),
     check: () => ipcRenderer.invoke("gemini:check"),
+    usage: () => ipcRenderer.invoke("gemini:usage"),
     add: () => ipcRenderer.invoke("gemini:add"),
     open: (id) => ipcRenderer.invoke("gemini:open", id),
     use: (id) => ipcRenderer.invoke("gemini:use", id),

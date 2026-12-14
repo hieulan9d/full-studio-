@@ -63,6 +63,7 @@ Trước khi gọi bất kỳ dịch vụ nào, kiểm tra dịch vụ đang ch�
   - `flow::flow-omni-1.1-flash`: **3–10 giây**
 - **Tham chiếu:** tối đa 10 ảnh tham chiếu (≤ 2 ảnh mặc định chế độ Khung hình đầu/cuối; nhiều hơn là Thành phần). Không dùng video/âm thanh làm tham chiếu.
 - **Quản lý điểm tín dụng (`minCredits.video`, mặc định `50`):**
+  - Kiểm tra điểm lưu cả giờ đặt lại (`resetAt`); qua giờ đó thì điểm đã lưu không còn dùng để bỏ qua tài khoản.
   - Tài khoản có `credits <= minCredits.video` sẽ tự bị bỏ qua cho **video** (không mở Brave), nhưng vẫn được dùng để tạo **ảnh**.
   - Sau khi tạo xong 1 video mà số điểm còn lại `<= minCredits.video`, driver tự đóng cửa sổ Brave của tài khoản đó.
 - **Tự động chuyển dự phòng sang Gemini web:**
@@ -79,7 +80,7 @@ Trước khi gọi bất kỳ dịch vụ nào, kiểm tra dịch vụ đang ch�
 ### 3.2 Gemini Web Video (`gemini-web::gemini-web-video`)
 - **Model ID:** `gemini-web::gemini-web-video`
 - **Thông số:** chỉ chọn được tỉ lệ `"16:9"` hoặc `"9:16"` (không chọn được số giây; đầu ra thường 10s, 720p, có âm thanh và dấu sao góc dưới phải).
-- **Nghỉ theo ngày:** chỉ đánh dấu tài khoản nghỉ hết ngày (`limitedDay`) khi gặp lỗi hạn mức ngày (`LIMIT`). Nếu Gemini làm mờ nút "Tạo video" do gần chạm khung hạn mức, driver chuyển tài khoản khác mà không khóa cả ngày.
+- **Hết lượt ngày → đổi tài khoản:** Gemini làm mờ mục "Tạo video" hoặc trả lời báo hạn mức (`LIMIT`) thì việc chuyển sang tài khoản kế tiếp; tài khoản đó nghỉ tới giờ đặt lại đọc ở trang hạn mức (`restUntil`), không đọc được thì nghỉ hết ngày (`limitedDay`). Quét hạn mức (không tốn lượt): nút **Quét hạn mức** hoặc `node desktop/gemini-driver.js --usage`. Hết sạch thì lỗi liệt kê lý do của từng tài khoản. Người dùng bấm **Dùng** hoặc **Mở** ở Cài đặt → Tài khoản Gemini để bỏ đánh dấu và thử lại.
 - **Thử lại có giới hạn:** tối đa **2 lần** với lỗi tạm thời (đóng/mở Brave, đợi `3000 * attempt` ms). Không tự thử lại khi gặp CAPTCHA, đăng nhập, xác minh, chính sách.
 
 ### 3.3 Muse Video (`muse::muse-video`)

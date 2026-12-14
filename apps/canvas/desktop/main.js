@@ -18,7 +18,7 @@ ipcMain.handle("desktop:stitch-videos", async (_e, payload) => {
   const res = await videoStitch.stitchOneTakeVideos(payload);
   return { ...res, data: fs.readFileSync(res.diskPath) };
 });
-for (const name of ["generateVideo", "accounts", "check", "add", "open", "use", "rename", "remove", "setMaxParallel"]) ipcMain.handle(`gemini:${name}`, (_e, ...args) => gemini[name](...args));
+for (const name of ["generateVideo", "accounts", "check", "add", "open", "use", "rename", "remove", "setMaxParallel", "usage"]) ipcMain.handle(`gemini:${name}`, (_e, ...args) => gemini[name](...args));
 
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".wasm": "application/wasm", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
 

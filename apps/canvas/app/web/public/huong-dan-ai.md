@@ -97,7 +97,7 @@ Ví dụ payload MCP (`canvas_generate_video` — Flow, có ảnh tham chiếu):
 
 ### 3.2. Gemini Web (`gemini-web::gemini-web-video`)
 - Dùng trực tiếp hoặc làm kênh dự phòng khi Flow hết điểm / bị giới hạn.
-- Khi tài khoản chạm `LIMIT`, hệ thống tự đánh dấu nghỉ trong ngày cho tài khoản đó.
+- Hết lượt ngày (mục "Tạo video" bị khoá hoặc Gemini báo `LIMIT`): việc tự chuyển sang tài khoản kế tiếp; tài khoản đó nghỉ tới giờ đặt lại (không đọc được thì hết ngày).
 
 ### 3.3. Muse (`muse::muse-video`)
 - Thời lượng hỗ trợ: `1–10s`.

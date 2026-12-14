@@ -5,7 +5,7 @@ const FLAGGED = /captcha|google\.com\/sorry|unusual activity|hoạt động bấ
 const OTHER_ACCOUNT = /không đủ điểm|hết điểm|đang bận tạo/i;
 
 // accounts() -> id các tài khoản dùng được (ưu tiên trước đứng trước); limit() -> số cửa sổ chạy cùng lúc; run(id, job) -> Promise
-function createFlowPool({ accounts, limit, run, log = console.log, name = "Flow", moveOn = (e) => !e.stage && OTHER_ACCOUNT.test(String(e.message || e)) }) {
+function createFlowPool({ accounts, limit, run, log = console.log, name = "Flow", none, moveOn = (e) => !e.stage && OTHER_ACCOUNT.test(String(e.message || e)) }) {
   const jobs = []; // việc đang chờ
   const holds = []; // thao tác quản lý tài khoản đang chờ
   const busy = new Set(); // tài khoản đang tạo
@@ -31,7 +31,8 @@ function createFlowPool({ accounts, limit, run, log = console.log, name = "Flow"
       const usable = accounts(item.job).filter((id) => !blocked.has(id) && !item.tried.has(id));
       if (!usable.length) {
         jobs.splice(i--, 1);
-        item.reject(item.error || new Error([...blocked.values()][0] || `Không còn tài khoản ${name} dùng được.`));
+        const last = String(item.error?.message || [...blocked.values()][0] || "");
+        item.reject(none ? new Error(none(last)) : item.error || new Error(last || `Không còn tài khoản ${name} dùng được.`));
         continue;
       }
       const id = busy.size < Math.max(1, limit()) && usable.find((x) => !busy.has(x) && !held.has(x));
