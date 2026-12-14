@@ -48,3 +48,7 @@
 - 2026-12-07: dung video 59-71 (output/phu-khoa-20b/xong), -14.4 LUFS, 24-29 s; cho clip 72 (c3, c4) va 73-78.
 - 2026-12-07: dung them video 72-77; 78 cho node PK78-c1 (chua chay tren canvas).
 - 2026-12-07: dung video 78, du loat 59-78 (20 video).
+- 2026-12-14: loat 79-98 (projects/tu-van-hiem-muon/2026-12-14_phu-khoa-79-98): kich ban 4 clip, kiem 0 canh bao, 80 node pk79-* + anh hm79-nguoidan tren 'Canvas vo han 10'. Cho nguoi dung duyet va bam tao. Khong tim thay thu muc output/ cu (video 21-78).
+- 2026-12-14: dựng 79–92 (14 video, 23,6–25,6 s, -14,4 LUFS). Whisper không nghe ra: 81 'sâu'; 83 'dự trữ' (clip3 86%); 85 'tắc'; 87 'buốt'; 88 'Nghe, Vắc xin'; 89 'trầy xước'; 91 'axit'; 92 'trữ, rã'. 93–98 chờ clip. Lấy clip theo nodeId từ E:/XUAT-VIDEO/AI/projects/<canvas>/manifest.json (không cần nghe để xếp).
+- 2026-12-14: dựng 93 (25,2 s; không nghe ra 'dự trữ', 'chướng') và 94 (25,1 s; 'trở'). Đổi 16 node chưa tạo của 95–98 sang gemini-web::gemini-web-video, người dùng tự bấm tạo.
+- 2026-12-14: dựng 95–98, đủ 20 video 79–98 (23,6–26,4 s, -14,4 LUFS). 97 không nghe ra 'toxoplasma, khay'; 98 'rèm'.
