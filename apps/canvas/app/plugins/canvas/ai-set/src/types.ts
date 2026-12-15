@@ -110,7 +110,9 @@ export type AiSetRequest = {
     /** Xem nhanh: ghép lưới ảnh góc đã có, không gọi model. */
     quickView?: boolean;
     /** Node ảnh có sẵn trên Canvas dùng làm ảnh chuẩn khu vực. */
-    canonicalRefNodeIds?: string[];
+    /** Ảnh chuẩn khu vực từ node ảnh có sẵn: id node (zone = tiêu đề node, hướng 0°) hoặc
+     *  { nodeId, zone?, facingYaw? } để ghi rõ khu vực và hướng nhìn thật của ảnh (nên dùng: ảnh nhìn Nam mà ghi 0° sẽ không khớp camera nhìn Nam). */
+    canonicalRefNodeIds?: (string | { nodeId: string; zone?: string; facingYaw?: number })[];
 };
 
 export type AiSetCameraResult = {

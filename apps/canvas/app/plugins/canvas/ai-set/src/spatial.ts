@@ -21,7 +21,7 @@ export const SPACE_PRESETS: Record<SpacePresetId, SpacePresetConfig> = {
         samplePrompt:
             "Căn hộ hiện đại rộng rãi gồm phòng khách hướng Nam có sofa xám và cửa sổ lớn, thông qua hành lang giữa sang phòng bếp mở bên Đông và phòng làm việc bên Bắc, sàn gỗ sồi ấm",
         systemPrompt:
-            "Top-down 3D architectural cutaway floorplan ~80° overhead, open ceiling, clear doorways & connecting corridors, North=Top, East=Right, even 5500K lighting, zero people, crisp architectural rendering, complete furniture & wall thickness, no text labels, no watermarks.",
+            "STRICT ORTHOGRAPHIC TOP-DOWN 3D cutaway floorplan, camera looking straight down 90°, NOT isometric, NOT tilted, NOT rotated: every wall perfectly horizontal or vertical and parallel to the image edges, open ceiling, clear doorways & connecting corridors, North=Top, East=Right, even 5500K lighting, zero people, crisp architectural rendering, complete furniture & wall thickness, no text labels, no watermarks.",
         ceilingRestoreRule:
             "Restore a complete, realistic full-height interior ceiling with recessed architectural lighting fixtures, full floor-to-ceiling walls, door frames, and authentic interior room acoustics/ambiance (completely remove any cutaway open-top floorplan look).",
     },
@@ -33,7 +33,7 @@ export const SPACE_PRESETS: Record<SpacePresetId, SpacePresetConfig> = {
         samplePrompt:
             "Tàu sân bay hiện đại nhìn từ trên cao: đường băng chéo boong tàu, đảo chỉ huy bên phải (Đông), thang nâng máy bay, khoang chứa tiêm kích mở mặt cắt thông với trung tâm chỉ huy chiến thuật CIC",
         systemPrompt:
-            "High-angle 3D tactical cutaway / aerial military compound master layout ~70°, clear zones, walkways, hatches & command stations, North=Top, East=Right, crisp daylight & tactical lighting, zero people, no HUD text, no labels, no watermarks.",
+            "Straight-down orthographic 3D tactical cutaway / aerial military compound master layout (camera 90° overhead, NOT isometric, NOT tilted, main axes parallel to the image edges), clear zones, walkways, hatches & command stations, North=Top, East=Right, crisp daylight & tactical lighting, zero people, no HUD text, no labels, no watermarks.",
         ceilingRestoreRule:
             "Restore authentic full-scale military structure perspective: full overhead steel bulkheads/pipes/tactical lighting inside CIC or hangar bays, or vast realistic marine sky & horizon above flight decks and compound walkways (completely remove any miniature/cutaway model look).",
     },
@@ -45,7 +45,7 @@ export const SPACE_PRESETS: Record<SpacePresetId, SpacePresetConfig> = {
         samplePrompt:
             "Ngã tư khu phố điện ảnh Á Đông lúc chiều tà: quán cà phê góc phố phía Tây Nam, con hẻm đèn lồng dẫn lên phía Bắc, trạm tàu điện trên cao phía Đông và quảng trường lát đá ở trung tâm",
         systemPrompt:
-            "High-angle bird's-eye 3D site master layout ~70°, clear streets, entrances & spatial landmarks, North=Top, East=Right, natural cinematic lighting, rich architectural detail, zero people, no text overlays, no watermarks.",
+            "Straight-down orthographic bird's-eye 3D site master layout (camera 90° overhead, NOT isometric, NOT tilted, main streets parallel to the image edges), clear streets, entrances & spatial landmarks, North=Top, East=Right, natural cinematic lighting, rich architectural detail, zero people, no text overlays, no watermarks.",
         ceilingRestoreRule:
             "Restore full ground-level / street-level real-world scale with complete building facades rising upward, natural realistic sky, clouds, atmospheric depth, and authentic horizon line (completely remove bird's-eye masterplan framing).",
     },

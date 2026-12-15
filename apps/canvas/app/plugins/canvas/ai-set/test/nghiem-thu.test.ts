@@ -282,6 +282,22 @@ test("Muse end-to-end: ≤4 ảnh gửi đi, prompt chỉ nhắc đúng số ả
     }
 });
 
+// 14b. Kênh ảnh trả lại chính ảnh tham chiếu (lỗi Flow 14/12: trả về ảnh "bản đồ có nón camera")
+test("kênh ảnh trả lại ảnh tham chiếu → góc đó lỗi, không nhận làm ảnh góc máy", async () => {
+    const m = mk({}, 2);
+    const real = m.ctx.ai.generateImage;
+    let k = 0;
+    m.ctx.ai.generateImage = async (prompt: string, options: any = {}) => {
+        const out = await real(prompt, options);
+        return ++k === 1 ? { images: [options.references[1]] } : out; // lần đầu: trả lại ảnh nón camera
+    };
+    const r = await gen(m);
+    const bad = r.cameraResults.filter((x: any) => x.status === "error");
+    assertEq(bad.length, 1, JSON.stringify(r.cameraResults));
+    assert(String(bad[0].error).includes("ảnh tham chiếu"), String(bad[0].error));
+    assertEq(r.cameraResults.filter((x: any) => x.status === "ok").length, 1);
+});
+
 // 15. Provider/dự án khác không lẫn
 test("đổi provider → khóa khác, phải sinh lại; không dùng ảnh Flow cho Muse", async () => {
     const m = mk({}, 2);

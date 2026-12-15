@@ -340,14 +340,21 @@
     return { state: 'running', videos: [], elapsed, seen: g.seen };
   }
 
+  // Ảnh: ảnh tham chiếu vừa tải lên có thể hiện ảnh thu nhỏ MUỘN (sau baseline) và bị nhặt nhầm làm kết quả.
+  // Lớp này KHÔNG tự đoán ảnh nào là tham chiếu (thử 15/12: gộp "ảnh hiện trước ô NN%" vào baseline đã nuốt luôn
+  // ảnh kết quả khi Flow vẽ xong mà không kịp thấy ô NN%, treo mãi). flow-driver.js tải ảnh về, so với ảnh tham chiếu
+  // và gửi lại những ảnh trùng trong j.ignore; ở đây chỉ loại baseline + ignore.
   function poll(j) {
     if (j.kind !== 'image') return pollVideo(j);
+    const running = $$('cdk-virtual-scroll-viewport, .tiles-container').some((v) => /\b\d{1,3}%/.test(txt(v)));
+    const srcs = tileImgSrcs();
+    const base = new Set([...j.baseline, ...(j.ignore || [])].map(keyOf));
     const videos = [];
-    const srcs = j.kind === 'image' ? tileImgSrcs() : videoSrcs();
     for (const u of srcs) {
       const k = keyOf(u);
-      if (u && !j.baseline.some((b) => keyOf(b) === k) && !videos.some((x) => keyOf(x.url) === k)) videos.push({ id: k, url: u });
+      if (u && !base.has(k) && !videos.some((x) => keyOf(x.url) === k)) videos.push({ id: k, url: u });
     }
+    if (running && videos.length < j.expect) return { state: 'running', videos, elapsed: Date.now() - j.t0 };
     const failed = $$('[class*=error],[class*=fail]').map(txt).find((t) => /không thể|thất bại|failed|couldn.t|vi phạm|policy/i.test(t));
     if (videos.length >= j.expect) return { state: 'done', videos };
     if (failed && Date.now() - j.t0 > 8000) return { state: 'failed', error: failed.slice(0, 200), videos };

@@ -211,6 +211,36 @@ async function inject(page) {
   await page.evaluate(pageDriverSrc);
 }
 
+// Ảnh tải về có phải chính một ảnh tham chiếu đã gửi lên không (Flow có thể hiện ảnh tham chiếu trong lưới).
+// Trong Electron so điểm ảnh thu nhỏ 32x18 (chịu được nén lại); ngoài Electron (CLI) chỉ so trùng byte.
+function matchesReference(buf, images) {
+  if (!buf || !images?.length) return "";
+  let nativeImage = null;
+  try { nativeImage = require("electron").nativeImage || null; } catch { /* CLI */ }
+  const thumb = (b) => {
+    const im = nativeImage.createFromBuffer(b);
+    if (im.isEmpty()) return null;
+    const { width, height } = im.getSize();
+    return { ar: width / height, px: im.resize({ width: 32, height: 18, quality: "good" }).toBitmap() };
+  };
+  let mine = null;
+  for (const im of images) {
+    if (!im?.base64) continue;
+    const ref = Buffer.from(im.base64, "base64");
+    if (ref.equals(buf)) return im.name || "?";
+    if (!nativeImage) continue;
+    try {
+      mine = mine || thumb(buf);
+      const other = thumb(ref);
+      if (!mine || !other || Math.abs(mine.ar - other.ar) > 0.02 || mine.px.length !== other.px.length) continue;
+      let sum = 0;
+      for (let i = 0; i < mine.px.length; i++) if (i % 4 !== 3) sum += Math.abs(mine.px[i] - other.px[i]);
+      if (sum / (mine.px.length * 0.75) < 6) return im.name || "?";
+    } catch { /* ảnh lạ: bỏ qua phép so */ }
+  }
+  return "";
+}
+
 // link video là flow.google.com/asb/... cần cookie phiên; fetch trong trang bị chặn nên tải từ Node kèm cookie của trình duyệt
 async function downloadVideo(page, url) {
   const cookies = await page.cookies(url);
@@ -381,7 +411,7 @@ async function generateOnce(job, onProgress) {
     await sleep(5000);
     if (Date.now() - t0 > timeoutMs) throw new Error("Hết thời gian chờ video từ Flow.");
     await inject(page).catch(() => {}); // trang có thể đã tải lại
-    const st = await page.evaluate(`window.__flowUi.poll(${JSON.stringify({ baseline: sub.baseline, expect: sub.expect, t0: sub.t0, kind: sub.kind })})`).catch(() => null);
+    const st = await page.evaluate(`window.__flowUi.poll(${JSON.stringify({ baseline: sub.baseline, ignore: sub.ignore || [], expect: sub.expect, t0: sub.t0, kind: sub.kind })})`).catch(() => null);
     if (!st) continue;
     onProgress?.(st);
     if (st.state === "failed") throw new Error("Flow báo lỗi: " + (st.error || "không rõ"));
@@ -389,9 +419,26 @@ async function generateOnce(job, onProgress) {
       if (job.kind === "image") await sleep(2500); // để ảnh tải đủ độ phân giải trước khi lấy
       console.log(`${tag}: xong, tải ${Math.min(st.videos.length, job.count || 1)} tệp`);
       const out = [];
+      let echoed = false;
       try {
-        for (const v of st.videos.slice(0, job.count || 1)) out.push(job.kind === "image" ? await downloadVideo(page, v.url) : await downloadVideoViaUi(page, v.id, sub.baseline));
+        for (const v of st.videos.slice(0, job.count || 1)) {
+          if (job.kind !== "image") { out.push(await downloadVideoViaUi(page, v.id, sub.baseline)); continue; }
+          const img = await downloadVideo(page, v.url);
+          const ref = matchesReference(img.data, job.images);
+          if (ref) {
+            // ảnh "kết quả" thật ra là ảnh tham chiếu vừa tải lên: bỏ qua và đợi tiếp ảnh do lệnh này tạo
+            console.log(`[flow] ảnh nhặt được trùng ảnh tham chiếu "${ref}" -> bỏ qua, đợi ảnh thật`);
+            sub.ignore = [...(sub.ignore || []), v.url];
+            echoed = true;
+            break;
+          }
+          out.push(img);
+        }
       } catch (e) { e.stage = "download"; throw e; } // Flow đã tạo xong: chỉ được tải lại, không tạo lại
+      if (echoed) {
+        if ((sub.ignore || []).length > 4) throw new Error("Flow chỉ trả lại ảnh tham chiếu, không thấy ảnh mới được tạo.");
+        continue;
+      }
       if (job.kind === "video") {
         const left = await refreshCredits(page).catch(() => null); // cập nhật điểm còn lại (hiện trên menu)
         if (minCredits("video") > 0 && left != null && left <= minCredits("video")) {

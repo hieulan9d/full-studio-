@@ -41,6 +41,30 @@ import type {
     SpacePresetId,
 } from "./types";
 
+/** Ảnh góc máy hiện hành của một uid trên canvas (node ảnh do chính node studio này tạo, không phải "bản cũ"). */
+function recoverCameraView(ctx: CanvasNodeContentProps["ctx"], uid: string): AiSetCamera["view"] | undefined {
+    const ts = (id: string) => Number(/-(\d{10,})-/.exec(id)?.[1] ?? 0);
+    const hit = ctx
+        .getNodes()
+        .filter(
+            (n) =>
+                n.type === "image" &&
+                n.metadata?.aiSetCameraUid === uid &&
+                n.metadata?.status === "success" &&
+                typeof n.metadata?.aiSetInputKey === "string" &&
+                !/bản cũ/.test(n.title || ""),
+        )
+        .sort((a, b) => ts(b.id) - ts(a.id))[0];
+    if (!hit) return undefined;
+    return {
+        nodeId: hit.id,
+        inputKey: String(hit.metadata!.aiSetInputKey),
+        requestId: String(hit.metadata!.aiSetRequestId ?? ""),
+        status: "ok",
+        at: new Date().toISOString(),
+    };
+}
+
 function isLikelyCharacterTitle(title: string): boolean {
     return /nhân\s*vật|nhan\s*vat|character|char\b|người|nguoi|diễn\s*viên|hero|person|actor|cô\s*gái|chàng\s*trai|mẹ|bố/i.test(
         title,
@@ -247,7 +271,15 @@ function AiSetCard({ ctx }: CanvasNodeContentProps) {
                                 (inp.uid && oldCameras.find((o) => o.uid === inp.uid)) ||
                                 (inp.id && oldCameras.find((o) => o.id.toLowerCase() === inp.id!.trim().toLowerCase())) ||
                                 undefined;
-                            if (!prev || used.has(prev.uid)) return cam;
+                            if (!prev || used.has(prev.uid)) {
+                                // uid gửi lên nhưng camera đó không còn trên node (vd. lần trước chỉ gửi 1 camera):
+                                // vẫn giữ uid và tìm lại ảnh góc máy của uid đó trên canvas để dùng lại được.
+                                const want = typeof inp.uid === "string" ? inp.uid.trim() : "";
+                                if (!want || used.has(want) || oldCameras.some((o) => o.uid === want)) return cam;
+                                used.add(want);
+                                const view = recoverCameraView(currentCtx, want);
+                                return { ...cam, uid: want, ...(view ? { view } : {}) };
+                            }
                             used.add(prev.uid);
                             return {
                                 ...cam,
@@ -282,15 +314,30 @@ function AiSetCard({ ctx }: CanvasNodeContentProps) {
                 let canonicalRefs: AiSetCanonicalRef[] | undefined = currentMeta.canonicalRefs;
                 if (reqSnapshot.canonicalRefNodeIds?.length) {
                     const refs = [...(canonicalRefs ?? [])];
-                    for (const nid of reqSnapshot.canonicalRefNodeIds) {
-                        if (refs.some((r) => r.sourceNodeId === nid)) continue;
+                    for (const entry of reqSnapshot.canonicalRefNodeIds) {
+                        const spec = typeof entry === "string" ? { nodeId: entry } : entry;
+                        const nid = spec?.nodeId;
+                        if (!nid) continue;
                         const node = currentCtx.getNode(nid);
                         const img = node ? await extractNodeImageDataUrl(node) : null;
                         if (!node || !img) throw new Error(`Không đọc được ảnh chuẩn từ node ${nid}.`);
+                        // tiêu đề node sinh qua canvas có thể kèm tiền tố "【Text 1】" và xuống dòng: bỏ đi
+                        const zone = (spec.zone ?? node.title ?? "").replace(/【[^】]*】/g, " ").replace(/\s+/g, " ").trim();
+                        const facingYaw = Number.isFinite(spec.facingYaw) ? ((Math.round(spec.facingYaw!) % 360) + 360) % 360 : 0;
+                        const old = refs.findIndex((r) => r.sourceNodeId === nid);
+                        if (old >= 0) {
+                            const r = refs[old];
+                            // đã có: chỉ cập nhật khi khu vực/hướng/ảnh đổi (version+1 để các góc dùng nó thành "cũ")
+                            const cid = contentIdForDataUrl(img.dataUrl);
+                            if (r.zone !== zone || r.facingYaw !== facingYaw || r.contentId !== cid) {
+                                refs[old] = { ...r, zone, facingYaw, contentId: cid, version: r.version + 1 };
+                            }
+                            continue;
+                        }
                         refs.push({
                             uid: `ref-${Math.random().toString(36).slice(2, 8)}`,
-                            zone: (node.title || "").trim(),
-                            facingYaw: 0,
+                            zone,
+                            facingYaw,
                             visibleObjects: "",
                             sourceNodeId: nid,
                             sourceKind: "image",

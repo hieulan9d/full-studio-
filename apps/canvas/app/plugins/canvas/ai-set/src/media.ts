@@ -552,6 +552,12 @@ export async function generateParallelCameraViews(params: {
         );
         const outUrl = res.images?.[0];
         if (!outUrl) throw new Error(`Không nhận được ảnh trả về cho góc ${cam.id} (${cam.name})`);
+        // Kênh ảnh đôi khi trả lại chính ảnh tham chiếu (bản đồ, nón camera...) thay cho ảnh mới: không nhận là góc máy
+        const outId = contentIdForDataUrl(outUrl);
+        const echoIdx = plan.refs.findIndex((r) => contentIdForDataUrl(r) === outId);
+        if (echoIdx >= 0) {
+            throw new Error(`Kênh ảnh trả lại ảnh tham chiếu ${echoIdx + 1} thay cho góc ${cam.id} (${cam.name}); bấm Thử lại.`);
+        }
         const dims = await getImageDimensions(outUrl);
         timer.firstResult();
 
